@@ -26,6 +26,9 @@ type SitemapSubmitResult = {
 const rootDir = resolve(dirname(new URL(import.meta.url).pathname), '..');
 const DEFAULT_SITEMAP_URL = 'https://kurerok.ru/sitemap-index.xml';
 const DEFAULT_SITE_URL = 'https://kurerok.ru/';
+const VKUSVILL_SITEMAP_URL = 'https://kurerok.ru/sitemap-vkusvill-0.xml';
+const VKUSVILL_COMPANY = 'https://kurerok.ru/companies/vkusvill/';
+const VKUSVILL_COUNT = 702;
 const DEFAULT_ENDPOINT_BASE = 'https://www.googleapis.com/webmasters/v3/sites';
 
 const readOption = (name: string): string | undefined => {
@@ -63,12 +66,13 @@ const parseNonNegativeInteger = (value: string | undefined, fallback: number): n
 	return parsed;
 };
 
-const fetchText = async (url: string): Promise<{ status: number; text: string }> => {
+const fetchText = async (url: string, redirect: RequestRedirect = 'follow'): Promise<{ status: number; text: string }> => {
 	let lastError: unknown;
 	for (let attempt = 1; attempt <= 3; attempt += 1) {
 		try {
 			const response = await fetch(url, {
 				method: 'GET',
+				redirect,
 				signal: AbortSignal.timeout(30_000),
 			});
 			return {
@@ -88,6 +92,49 @@ const fetchText = async (url: string): Promise<{ status: number; text: string }>
 
 const extractLocs = (xml: string): string[] =>
 	[...xml.matchAll(/<loc>\s*([^<]+?)\s*<\/loc>/g)].map((match) => match[1]!.trim());
+
+const readVkusvillSitemap = async () => {
+	// This is a leaf file. Never follow a redirect or fetch a nested sitemap here.
+	const { status, text } = await fetchText(VKUSVILL_SITEMAP_URL, 'error');
+	if (status !== 200) throw new Error(`VkusVill sitemap HTTP ${status}`);
+
+	// Accept only the urlset structure produced by emit-dist-sitemaps.ts. Reject
+	// extra nodes, duplicate loc elements and truncated records before submission.
+	const body = text.trim().replace(/^<\?xml version="1\.0" encoding="UTF-8"\?>\s*/, '')
+		.match(/^<urlset xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9">([\s\S]*)<\/urlset>$/)?.[1];
+	const record = new RegExp([
+		'<url>', '<loc>[^<>\\s]+</loc>', '(?:<lastmod>\\d{4}-\\d{2}-\\d{2}</lastmod>)?',
+		'(?:<changefreq>(?:always|hourly|daily|weekly|monthly|yearly|never)</changefreq>)?',
+		'(?:<priority>(?:0\\.\\d|1\\.0)</priority>)?', '</url>',
+	].join(''), 'g');
+	if (!body || body.replace(/>\s+</g, '><').replace(record, '').trim()) {
+		throw new Error('Invalid VkusVill sitemap XML');
+	}
+	const urls = extractLocs(body);
+	if (urls.length !== VKUSVILL_COUNT || new Set(urls).size !== VKUSVILL_COUNT) {
+		throw new Error(`Expected exactly ${VKUSVILL_COUNT} unique VkusVill URLs`);
+	}
+	if (!urls.includes(VKUSVILL_COMPANY)) throw new Error('Missing VkusVill company URL');
+	const allowed = /^https:\/\/kurerok\.ru\/(?:v\/vkusvill-[a-z0-9-]+|vkusvill\/[a-z0-9-]+\/[a-z0-9-]+)\/$/;
+	if (urls.some(url => url !== VKUSVILL_COMPANY && !allowed.test(url))) {
+		throw new Error('Unexpected origin or path in VkusVill sitemap');
+	}
+
+	// Match the exact catalogue to catch substitutions within allowed prefixes.
+	const { detailJobs } = await import('../src/data/jobs');
+	const { getVacancyCanonicalPath } = await import('../src/utils/vacancyUrl');
+	const { byCity, groups, pointHref } = await import('../src/utils/vkusvillLocations');
+	const expected = new Set([
+		'/companies/vkusvill/',
+		...detailJobs.filter(job => job.applyLink === 'lead-form:vkusvill').map(getVacancyCanonicalPath),
+		...Array.from(byCity.values()).flatMap(rows => rows.map(pointHref)),
+		...groups.map(group => group.href),
+	].map(path => new URL(path, DEFAULT_SITE_URL).href));
+	if (expected.size !== VKUSVILL_COUNT || urls.some(url => !expected.has(url))) {
+		throw new Error('Published sitemap does not match the VkusVill catalogue');
+	}
+	return { sitemapFiles: [VKUSVILL_SITEMAP_URL], urls, rootStatus: status };
+};
 
 const readSitemapUrls = async (
 	sitemapUrl: string,
@@ -150,10 +197,15 @@ const submitSitemap = async (
 const date = readOption('--date') ?? process.env.RECRAWL_DATE ?? currentMoscowDate();
 const siteUrl = readOption('--site-url') ?? process.env.GSC_SITE_URL ?? DEFAULT_SITE_URL;
 const sitemapUrl = readOption('--sitemap') ?? process.env.GOOGLE_SITEMAP_URL ?? DEFAULT_SITEMAP_URL;
+const vkusvill = hasFlag('--vkusvill') || sitemapUrl === VKUSVILL_SITEMAP_URL;
+if (vkusvill && (sitemapUrl !== VKUSVILL_SITEMAP_URL || siteUrl !== DEFAULT_SITE_URL || readOption('--endpoint') !== undefined)) {
+	throw new Error('VkusVill requires its exact sitemap URL, site and Google endpoint');
+}
 const outputPath = resolvePath(
-	readOption('--out') ?? `output/google-sitemap-submit/google-sitemap-submit-${date}.json`,
+	readOption('--out') ?? `output/google-sitemap-submit/google-sitemap-submit-${vkusvill ? 'vkusvill-' : ''}${date}.json`,
 );
 const requiredUrls = readRepeatedOption('--require-url');
+if (vkusvill) requiredUrls.push(VKUSVILL_COMPANY);
 const requiredPattern = readOption('--require-pattern');
 const minRequiredPatternCount = parseNonNegativeInteger(
 	readOption('--min-required-pattern-count'),
@@ -162,7 +214,7 @@ const minRequiredPatternCount = parseNonNegativeInteger(
 const dryRun = hasFlag('--dry-run') || !hasFlag('--confirm-submit');
 const endpoint = readOption('--endpoint') ?? buildEndpoint(siteUrl, sitemapUrl);
 
-const sitemap = await readSitemapUrls(sitemapUrl);
+const sitemap = vkusvill ? await readVkusvillSitemap() : await readSitemapUrls(sitemapUrl);
 const sitemapUrlSet = new Set(sitemap.urls);
 const requiredUrlChecks = Object.fromEntries(
 	requiredUrls.map((url) => [url, sitemapUrlSet.has(url)]),
@@ -201,7 +253,7 @@ if (missingRequiredUrls.length > 0 || failedPatternChecks.length > 0) {
 	);
 }
 
-const accessToken = getAccessToken();
+const accessToken = dryRun ? undefined : getAccessToken();
 if (!dryRun && !accessToken) {
 	throw new Error(
 		'Missing Google Search Console access token. Set GOOGLE_SEARCH_CONSOLE_ACCESS_TOKEN or GOOGLE_WEBMASTERS_ACCESS_TOKEN.',

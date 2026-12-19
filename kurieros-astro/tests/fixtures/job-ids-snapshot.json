@@ -38442,5 +38442,893 @@
   {
     "id": 3799333,
     "slug": "yandex-delivery-cargo-driver-ulyanovsk-auto"
+  },
+  {
+    "id": 3800013,
+    "slug": "vkusvill-auto-courier-moskva-auto"
+  },
+  {
+    "id": 3800023,
+    "slug": "vkusvill-auto-courier-sankt-peterburg-auto"
+  },
+  {
+    "id": 3800033,
+    "slug": "vkusvill-auto-courier-ekaterinburg-auto"
+  },
+  {
+    "id": 3800053,
+    "slug": "vkusvill-auto-courier-kazan-auto"
+  },
+  {
+    "id": 3800063,
+    "slug": "vkusvill-auto-courier-nizhniy-novgorod-auto"
+  },
+  {
+    "id": 3800073,
+    "slug": "vkusvill-auto-courier-chelyabinsk-auto"
+  },
+  {
+    "id": 3800083,
+    "slug": "vkusvill-auto-courier-samara-auto"
+  },
+  {
+    "id": 3800103,
+    "slug": "vkusvill-auto-courier-rostov-na-donu-auto"
+  },
+  {
+    "id": 3800113,
+    "slug": "vkusvill-auto-courier-ufa-auto"
+  },
+  {
+    "id": 3800133,
+    "slug": "vkusvill-auto-courier-voronezh-auto"
+  },
+  {
+    "id": 3800143,
+    "slug": "vkusvill-auto-courier-perm-auto"
+  },
+  {
+    "id": 3803773,
+    "slug": "vkusvill-auto-courier-kommunarka-moskva-auto"
+  },
+  {
+    "id": 3805863,
+    "slug": "vkusvill-auto-courier-trehgorka-auto"
+  },
+  {
+    "id": 3807533,
+    "slug": "vkusvill-auto-courier-penza-auto"
+  },
+  {
+    "id": 3807553,
+    "slug": "vkusvill-auto-courier-domodedovo-auto"
+  },
+  {
+    "id": 3809533,
+    "slug": "vkusvill-auto-courier-himki-auto"
+  },
+  {
+    "id": 3812673,
+    "slug": "vkusvill-auto-courier-bryansk-auto"
+  },
+  {
+    "id": 3812973,
+    "slug": "vkusvill-auto-courier-dolgoprudnyy-auto"
+  },
+  {
+    "id": 3813173,
+    "slug": "vkusvill-auto-courier-zaharovo-auto"
+  },
+  {
+    "id": 3813263,
+    "slug": "vkusvill-auto-courier-moskovskiy-auto"
+  },
+  {
+    "id": 3813823,
+    "slug": "vkusvill-auto-courier-sverdlovskiy-auto"
+  },
+  {
+    "id": 3814033,
+    "slug": "vkusvill-auto-courier-korolev-auto"
+  },
+  {
+    "id": 3814513,
+    "slug": "vkusvill-auto-courier-ivanteevka-auto"
+  },
+  {
+    "id": 3817383,
+    "slug": "vkusvill-auto-courier-zhukovskiy-auto"
+  },
+  {
+    "id": 3817773,
+    "slug": "vkusvill-auto-courier-kursk-auto"
+  },
+  {
+    "id": 3819303,
+    "slug": "vkusvill-auto-courier-kaluga-auto"
+  },
+  {
+    "id": 3819413,
+    "slug": "vkusvill-auto-courier-tambov-auto"
+  },
+  {
+    "id": 3821123,
+    "slug": "vkusvill-auto-courier-tarychevo-auto"
+  },
+  {
+    "id": 3822813,
+    "slug": "vkusvill-auto-courier-novinki-auto"
+  },
+  {
+    "id": 3823323,
+    "slug": "vkusvill-auto-courier-drozhzhino-auto"
+  },
+  {
+    "id": 3826213,
+    "slug": "vkusvill-auto-courier-desenovskoe-auto"
+  },
+  {
+    "id": 3826783,
+    "slug": "vkusvill-auto-courier-chehov-auto"
+  },
+  {
+    "id": 3827083,
+    "slug": "vkusvill-auto-courier-krasnoznamensk-auto"
+  },
+  {
+    "id": 3828593,
+    "slug": "vkusvill-auto-courier-mozhaysk-auto"
+  },
+  {
+    "id": 3829583,
+    "slug": "vkusvill-auto-courier-naberezhnye-chelny-auto"
+  },
+  {
+    "id": 3831733,
+    "slug": "vkusvill-auto-courier-tomilino-moskovskaya-oblast-auto"
+  },
+  {
+    "id": 3832063,
+    "slug": "vkusvill-auto-courier-putilkovo-auto"
+  },
+  {
+    "id": 3832323,
+    "slug": "vkusvill-auto-courier-tver-auto"
+  },
+  {
+    "id": 3833933,
+    "slug": "vkusvill-auto-courier-smolensk-auto"
+  },
+  {
+    "id": 3836073,
+    "slug": "vkusvill-auto-courier-aleksandrov-auto"
+  },
+  {
+    "id": 3836083,
+    "slug": "vkusvill-auto-courier-ozeretskoe-auto"
+  },
+  {
+    "id": 3837713,
+    "slug": "vkusvill-auto-courier-volokolamsk-auto"
+  },
+  {
+    "id": 3837763,
+    "slug": "vkusvill-auto-courier-kolomna-auto"
+  },
+  {
+    "id": 3838903,
+    "slug": "vkusvill-auto-courier-lyubertsy-auto"
+  },
+  {
+    "id": 3839373,
+    "slug": "vkusvill-auto-courier-tula-auto"
+  },
+  {
+    "id": 3839643,
+    "slug": "vkusvill-auto-courier-aprelevka-auto"
+  },
+  {
+    "id": 3840403,
+    "slug": "vkusvill-auto-courier-ryazan-auto"
+  },
+  {
+    "id": 3842823,
+    "slug": "vkusvill-auto-courier-ramenskoe-auto"
+  },
+  {
+    "id": 3842903,
+    "slug": "vkusvill-auto-courier-nemchinovka-auto"
+  },
+  {
+    "id": 3846003,
+    "slug": "vkusvill-auto-courier-zelenograd-auto"
+  },
+  {
+    "id": 3846953,
+    "slug": "vkusvill-auto-courier-voskresenskoe-auto"
+  },
+  {
+    "id": 3849703,
+    "slug": "vkusvill-auto-courier-vnukovskoe-auto"
+  },
+  {
+    "id": 3851213,
+    "slug": "vkusvill-auto-courier-hotkovo-auto"
+  },
+  {
+    "id": 3851603,
+    "slug": "vkusvill-auto-courier-nekrasovskiy-auto"
+  },
+  {
+    "id": 3851793,
+    "slug": "vkusvill-auto-courier-kosherovo-auto"
+  },
+  {
+    "id": 3853243,
+    "slug": "vkusvill-auto-courier-novorossiysk-auto"
+  },
+  {
+    "id": 3853283,
+    "slug": "vkusvill-auto-courier-lytkarino-auto"
+  },
+  {
+    "id": 3855543,
+    "slug": "vkusvill-auto-courier-pushkino-auto"
+  },
+  {
+    "id": 3855613,
+    "slug": "vkusvill-auto-courier-mytischi-auto"
+  },
+  {
+    "id": 3856453,
+    "slug": "vkusvill-auto-courier-serpuhov-auto"
+  },
+  {
+    "id": 3856633,
+    "slug": "vkusvill-auto-courier-velikiy-novgorod-auto"
+  },
+  {
+    "id": 3856943,
+    "slug": "vkusvill-auto-courier-vidnoe-auto"
+  },
+  {
+    "id": 3857183,
+    "slug": "vkusvill-auto-courier-odintsovo-auto"
+  },
+  {
+    "id": 3857953,
+    "slug": "vkusvill-auto-courier-bobrovo-moskovskaya-oblast-auto"
+  },
+  {
+    "id": 3858153,
+    "slug": "vkusvill-auto-courier-naro-fominsk-auto"
+  },
+  {
+    "id": 3859183,
+    "slug": "vkusvill-auto-courier-istra-auto"
+  },
+  {
+    "id": 3863343,
+    "slug": "vkusvill-auto-courier-andreevka-moskovskaya-oblast-auto"
+  },
+  {
+    "id": 3864313,
+    "slug": "vkusvill-auto-courier-dzerzhinskiy-auto"
+  },
+  {
+    "id": 3865103,
+    "slug": "vkusvill-auto-courier-solnechnogorsk-auto"
+  },
+  {
+    "id": 3866703,
+    "slug": "vkusvill-auto-courier-butovo-auto"
+  },
+  {
+    "id": 3867473,
+    "slug": "vkusvill-auto-courier-dzerzhinsk-auto"
+  },
+  {
+    "id": 3867703,
+    "slug": "vkusvill-auto-courier-oktyabrskiy-moskovskaya-oblast-auto"
+  },
+  {
+    "id": 3870773,
+    "slug": "vkusvill-auto-courier-sosenskoe-auto"
+  },
+  {
+    "id": 3871693,
+    "slug": "vkusvill-auto-courier-scherbinka-auto"
+  },
+  {
+    "id": 3872103,
+    "slug": "vkusvill-auto-courier-dmitrov-auto"
+  },
+  {
+    "id": 3873253,
+    "slug": "vkusvill-auto-courier-kotelniki-auto"
+  },
+  {
+    "id": 3873363,
+    "slug": "vkusvill-auto-courier-misaylovo-auto"
+  },
+  {
+    "id": 3874813,
+    "slug": "vkusvill-auto-courier-lipetsk-auto"
+  },
+  {
+    "id": 3874983,
+    "slug": "vkusvill-auto-courier-ivanovo-auto"
+  },
+  {
+    "id": 3875513,
+    "slug": "vkusvill-auto-courier-arhangelsk-auto"
+  },
+  {
+    "id": 3875973,
+    "slug": "vkusvill-auto-courier-razvilka-auto"
+  },
+  {
+    "id": 3876373,
+    "slug": "vkusvill-auto-courier-lopatino-auto"
+  },
+  {
+    "id": 3877363,
+    "slug": "vkusvill-auto-courier-kraskovo-moskovskaya-oblast-auto"
+  },
+  {
+    "id": 3879893,
+    "slug": "vkusvill-auto-courier-obninsk-auto"
+  },
+  {
+    "id": 3882093,
+    "slug": "vkusvill-auto-courier-dubna-auto"
+  },
+  {
+    "id": 3882363,
+    "slug": "vkusvill-auto-courier-sergiev-posad-auto"
+  },
+  {
+    "id": 3882653,
+    "slug": "vkusvill-auto-courier-ilinskoe-auto"
+  },
+  {
+    "id": 3883213,
+    "slug": "vkusvill-auto-courier-telmana-auto"
+  },
+  {
+    "id": 3883873,
+    "slug": "vkusvill-auto-courier-saratov-auto"
+  },
+  {
+    "id": 3884813,
+    "slug": "vkusvill-auto-courier-bittsa-auto"
+  },
+  {
+    "id": 3885833,
+    "slug": "vkusvill-auto-courier-orel-auto"
+  },
+  {
+    "id": 3886013,
+    "slug": "vkusvill-auto-courier-pushkin-auto"
+  },
+  {
+    "id": 3887413,
+    "slug": "vkusvill-auto-courier-troitsk-moskva-auto"
+  },
+  {
+    "id": 3887983,
+    "slug": "vkusvill-auto-courier-gatchina-auto"
+  },
+  {
+    "id": 3888173,
+    "slug": "vkusvill-auto-courier-yurlovo-auto"
+  },
+  {
+    "id": 3889963,
+    "slug": "vkusvill-auto-courier-zvenigorod-auto"
+  },
+  {
+    "id": 3890203,
+    "slug": "vkusvill-auto-courier-balashiha-auto"
+  },
+  {
+    "id": 3890323,
+    "slug": "vkusvill-auto-courier-bugry-auto"
+  },
+  {
+    "id": 3890463,
+    "slug": "vkusvill-auto-courier-pervomayskoe-moskva-auto"
+  },
+  {
+    "id": 3891413,
+    "slug": "vkusvill-auto-courier-podolsk-auto"
+  },
+  {
+    "id": 3893543,
+    "slug": "vkusvill-auto-courier-pervomayskiy-udmurtskaya-respublika-auto"
+  },
+  {
+    "id": 3893623,
+    "slug": "vkusvill-auto-courier-lobnya-auto"
+  },
+  {
+    "id": 3894093,
+    "slug": "vkusvill-auto-courier-dedovsk-auto"
+  },
+  {
+    "id": 3895013,
+    "slug": "vkusvill-auto-courier-stupino-auto"
+  },
+  {
+    "id": 3895473,
+    "slug": "vkusvill-auto-courier-vladimir-auto"
+  },
+  {
+    "id": 3896413,
+    "slug": "vkusvill-auto-courier-orenburg-auto"
+  },
+  {
+    "id": 3896453,
+    "slug": "vkusvill-auto-courier-schelkovo-auto"
+  },
+  {
+    "id": 3897993,
+    "slug": "vkusvill-auto-courier-tuchkovo-moskovskaya-oblast-auto"
+  },
+  {
+    "id": 3898233,
+    "slug": "vkusvill-auto-courier-krasnogorsk-auto"
+  },
+  {
+    "id": 3898963,
+    "slug": "vkusvill-auto-courier-reutov-auto"
+  },
+  {
+    "id": 3899473,
+    "slug": "vkusvill-auto-courier-astrahan-auto"
+  },
+  {
+    "id": 3900012,
+    "slug": "vkusvill-bike-courier-moskva-bicycle"
+  },
+  {
+    "id": 3900022,
+    "slug": "vkusvill-bike-courier-sankt-peterburg-bicycle"
+  },
+  {
+    "id": 3900032,
+    "slug": "vkusvill-bike-courier-ekaterinburg-bicycle"
+  },
+  {
+    "id": 3900052,
+    "slug": "vkusvill-bike-courier-kazan-bicycle"
+  },
+  {
+    "id": 3900062,
+    "slug": "vkusvill-bike-courier-nizhniy-novgorod-bicycle"
+  },
+  {
+    "id": 3900072,
+    "slug": "vkusvill-bike-courier-chelyabinsk-bicycle"
+  },
+  {
+    "id": 3900082,
+    "slug": "vkusvill-bike-courier-samara-bicycle"
+  },
+  {
+    "id": 3900102,
+    "slug": "vkusvill-bike-courier-rostov-na-donu-bicycle"
+  },
+  {
+    "id": 3900112,
+    "slug": "vkusvill-bike-courier-ufa-bicycle"
+  },
+  {
+    "id": 3900132,
+    "slug": "vkusvill-bike-courier-voronezh-bicycle"
+  },
+  {
+    "id": 3900142,
+    "slug": "vkusvill-bike-courier-perm-bicycle"
+  },
+  {
+    "id": 3903772,
+    "slug": "vkusvill-bike-courier-kommunarka-moskva-bicycle"
+  },
+  {
+    "id": 3905862,
+    "slug": "vkusvill-bike-courier-trehgorka-bicycle"
+  },
+  {
+    "id": 3907532,
+    "slug": "vkusvill-bike-courier-penza-bicycle"
+  },
+  {
+    "id": 3907552,
+    "slug": "vkusvill-bike-courier-domodedovo-bicycle"
+  },
+  {
+    "id": 3909532,
+    "slug": "vkusvill-bike-courier-himki-bicycle"
+  },
+  {
+    "id": 3912672,
+    "slug": "vkusvill-bike-courier-bryansk-bicycle"
+  },
+  {
+    "id": 3912972,
+    "slug": "vkusvill-bike-courier-dolgoprudnyy-bicycle"
+  },
+  {
+    "id": 3913172,
+    "slug": "vkusvill-bike-courier-zaharovo-bicycle"
+  },
+  {
+    "id": 3913262,
+    "slug": "vkusvill-bike-courier-moskovskiy-bicycle"
+  },
+  {
+    "id": 3913822,
+    "slug": "vkusvill-bike-courier-sverdlovskiy-bicycle"
+  },
+  {
+    "id": 3914032,
+    "slug": "vkusvill-bike-courier-korolev-bicycle"
+  },
+  {
+    "id": 3914512,
+    "slug": "vkusvill-bike-courier-ivanteevka-bicycle"
+  },
+  {
+    "id": 3917382,
+    "slug": "vkusvill-bike-courier-zhukovskiy-bicycle"
+  },
+  {
+    "id": 3917772,
+    "slug": "vkusvill-bike-courier-kursk-bicycle"
+  },
+  {
+    "id": 3919302,
+    "slug": "vkusvill-bike-courier-kaluga-bicycle"
+  },
+  {
+    "id": 3919412,
+    "slug": "vkusvill-bike-courier-tambov-bicycle"
+  },
+  {
+    "id": 3921122,
+    "slug": "vkusvill-bike-courier-tarychevo-bicycle"
+  },
+  {
+    "id": 3922812,
+    "slug": "vkusvill-bike-courier-novinki-bicycle"
+  },
+  {
+    "id": 3923322,
+    "slug": "vkusvill-bike-courier-drozhzhino-bicycle"
+  },
+  {
+    "id": 3926212,
+    "slug": "vkusvill-bike-courier-desenovskoe-bicycle"
+  },
+  {
+    "id": 3926782,
+    "slug": "vkusvill-bike-courier-chehov-bicycle"
+  },
+  {
+    "id": 3927082,
+    "slug": "vkusvill-bike-courier-krasnoznamensk-bicycle"
+  },
+  {
+    "id": 3928592,
+    "slug": "vkusvill-bike-courier-mozhaysk-bicycle"
+  },
+  {
+    "id": 3929582,
+    "slug": "vkusvill-bike-courier-naberezhnye-chelny-bicycle"
+  },
+  {
+    "id": 3931732,
+    "slug": "vkusvill-bike-courier-tomilino-moskovskaya-oblast-bicycle"
+  },
+  {
+    "id": 3932062,
+    "slug": "vkusvill-bike-courier-putilkovo-bicycle"
+  },
+  {
+    "id": 3932322,
+    "slug": "vkusvill-bike-courier-tver-bicycle"
+  },
+  {
+    "id": 3933932,
+    "slug": "vkusvill-bike-courier-smolensk-bicycle"
+  },
+  {
+    "id": 3936072,
+    "slug": "vkusvill-bike-courier-aleksandrov-bicycle"
+  },
+  {
+    "id": 3936082,
+    "slug": "vkusvill-bike-courier-ozeretskoe-bicycle"
+  },
+  {
+    "id": 3937712,
+    "slug": "vkusvill-bike-courier-volokolamsk-bicycle"
+  },
+  {
+    "id": 3937762,
+    "slug": "vkusvill-bike-courier-kolomna-bicycle"
+  },
+  {
+    "id": 3938902,
+    "slug": "vkusvill-bike-courier-lyubertsy-bicycle"
+  },
+  {
+    "id": 3939372,
+    "slug": "vkusvill-bike-courier-tula-bicycle"
+  },
+  {
+    "id": 3939642,
+    "slug": "vkusvill-bike-courier-aprelevka-bicycle"
+  },
+  {
+    "id": 3940402,
+    "slug": "vkusvill-bike-courier-ryazan-bicycle"
+  },
+  {
+    "id": 3942822,
+    "slug": "vkusvill-bike-courier-ramenskoe-bicycle"
+  },
+  {
+    "id": 3942902,
+    "slug": "vkusvill-bike-courier-nemchinovka-bicycle"
+  },
+  {
+    "id": 3946002,
+    "slug": "vkusvill-bike-courier-zelenograd-bicycle"
+  },
+  {
+    "id": 3946952,
+    "slug": "vkusvill-bike-courier-voskresenskoe-bicycle"
+  },
+  {
+    "id": 3949702,
+    "slug": "vkusvill-bike-courier-vnukovskoe-bicycle"
+  },
+  {
+    "id": 3951212,
+    "slug": "vkusvill-bike-courier-hotkovo-bicycle"
+  },
+  {
+    "id": 3951602,
+    "slug": "vkusvill-bike-courier-nekrasovskiy-bicycle"
+  },
+  {
+    "id": 3951792,
+    "slug": "vkusvill-bike-courier-kosherovo-bicycle"
+  },
+  {
+    "id": 3953242,
+    "slug": "vkusvill-bike-courier-novorossiysk-bicycle"
+  },
+  {
+    "id": 3953282,
+    "slug": "vkusvill-bike-courier-lytkarino-bicycle"
+  },
+  {
+    "id": 3955542,
+    "slug": "vkusvill-bike-courier-pushkino-bicycle"
+  },
+  {
+    "id": 3955612,
+    "slug": "vkusvill-bike-courier-mytischi-bicycle"
+  },
+  {
+    "id": 3956452,
+    "slug": "vkusvill-bike-courier-serpuhov-bicycle"
+  },
+  {
+    "id": 3956632,
+    "slug": "vkusvill-bike-courier-velikiy-novgorod-bicycle"
+  },
+  {
+    "id": 3956942,
+    "slug": "vkusvill-bike-courier-vidnoe-bicycle"
+  },
+  {
+    "id": 3957182,
+    "slug": "vkusvill-bike-courier-odintsovo-bicycle"
+  },
+  {
+    "id": 3957952,
+    "slug": "vkusvill-bike-courier-bobrovo-moskovskaya-oblast-bicycle"
+  },
+  {
+    "id": 3958152,
+    "slug": "vkusvill-bike-courier-naro-fominsk-bicycle"
+  },
+  {
+    "id": 3959182,
+    "slug": "vkusvill-bike-courier-istra-bicycle"
+  },
+  {
+    "id": 3963342,
+    "slug": "vkusvill-bike-courier-andreevka-moskovskaya-oblast-bicycle"
+  },
+  {
+    "id": 3964312,
+    "slug": "vkusvill-bike-courier-dzerzhinskiy-bicycle"
+  },
+  {
+    "id": 3965102,
+    "slug": "vkusvill-bike-courier-solnechnogorsk-bicycle"
+  },
+  {
+    "id": 3966702,
+    "slug": "vkusvill-bike-courier-butovo-bicycle"
+  },
+  {
+    "id": 3967472,
+    "slug": "vkusvill-bike-courier-dzerzhinsk-bicycle"
+  },
+  {
+    "id": 3967702,
+    "slug": "vkusvill-bike-courier-oktyabrskiy-moskovskaya-oblast-bicycle"
+  },
+  {
+    "id": 3970772,
+    "slug": "vkusvill-bike-courier-sosenskoe-bicycle"
+  },
+  {
+    "id": 3971692,
+    "slug": "vkusvill-bike-courier-scherbinka-bicycle"
+  },
+  {
+    "id": 3972102,
+    "slug": "vkusvill-bike-courier-dmitrov-bicycle"
+  },
+  {
+    "id": 3973252,
+    "slug": "vkusvill-bike-courier-kotelniki-bicycle"
+  },
+  {
+    "id": 3973362,
+    "slug": "vkusvill-bike-courier-misaylovo-bicycle"
+  },
+  {
+    "id": 3974812,
+    "slug": "vkusvill-bike-courier-lipetsk-bicycle"
+  },
+  {
+    "id": 3974982,
+    "slug": "vkusvill-bike-courier-ivanovo-bicycle"
+  },
+  {
+    "id": 3975512,
+    "slug": "vkusvill-bike-courier-arhangelsk-bicycle"
+  },
+  {
+    "id": 3975972,
+    "slug": "vkusvill-bike-courier-razvilka-bicycle"
+  },
+  {
+    "id": 3976372,
+    "slug": "vkusvill-bike-courier-lopatino-bicycle"
+  },
+  {
+    "id": 3977362,
+    "slug": "vkusvill-bike-courier-kraskovo-moskovskaya-oblast-bicycle"
+  },
+  {
+    "id": 3979892,
+    "slug": "vkusvill-bike-courier-obninsk-bicycle"
+  },
+  {
+    "id": 3982092,
+    "slug": "vkusvill-bike-courier-dubna-bicycle"
+  },
+  {
+    "id": 3982362,
+    "slug": "vkusvill-bike-courier-sergiev-posad-bicycle"
+  },
+  {
+    "id": 3982652,
+    "slug": "vkusvill-bike-courier-ilinskoe-bicycle"
+  },
+  {
+    "id": 3983212,
+    "slug": "vkusvill-bike-courier-telmana-bicycle"
+  },
+  {
+    "id": 3983872,
+    "slug": "vkusvill-bike-courier-saratov-bicycle"
+  },
+  {
+    "id": 3984812,
+    "slug": "vkusvill-bike-courier-bittsa-bicycle"
+  },
+  {
+    "id": 3985832,
+    "slug": "vkusvill-bike-courier-orel-bicycle"
+  },
+  {
+    "id": 3986012,
+    "slug": "vkusvill-bike-courier-pushkin-bicycle"
+  },
+  {
+    "id": 3987412,
+    "slug": "vkusvill-bike-courier-troitsk-moskva-bicycle"
+  },
+  {
+    "id": 3987982,
+    "slug": "vkusvill-bike-courier-gatchina-bicycle"
+  },
+  {
+    "id": 3988172,
+    "slug": "vkusvill-bike-courier-yurlovo-bicycle"
+  },
+  {
+    "id": 3989962,
+    "slug": "vkusvill-bike-courier-zvenigorod-bicycle"
+  },
+  {
+    "id": 3990202,
+    "slug": "vkusvill-bike-courier-balashiha-bicycle"
+  },
+  {
+    "id": 3990322,
+    "slug": "vkusvill-bike-courier-bugry-bicycle"
+  },
+  {
+    "id": 3990462,
+    "slug": "vkusvill-bike-courier-pervomayskoe-moskva-bicycle"
+  },
+  {
+    "id": 3991412,
+    "slug": "vkusvill-bike-courier-podolsk-bicycle"
+  },
+  {
+    "id": 3993542,
+    "slug": "vkusvill-bike-courier-pervomayskiy-udmurtskaya-respublika-bicycle"
+  },
+  {
+    "id": 3993622,
+    "slug": "vkusvill-bike-courier-lobnya-bicycle"
+  },
+  {
+    "id": 3994092,
+    "slug": "vkusvill-bike-courier-dedovsk-bicycle"
+  },
+  {
+    "id": 3995012,
+    "slug": "vkusvill-bike-courier-stupino-bicycle"
+  },
+  {
+    "id": 3995472,
+    "slug": "vkusvill-bike-courier-vladimir-bicycle"
+  },
+  {
+    "id": 3996412,
+    "slug": "vkusvill-bike-courier-orenburg-bicycle"
+  },
+  {
+    "id": 3996452,
+    "slug": "vkusvill-bike-courier-schelkovo-bicycle"
+  },
+  {
+    "id": 3997992,
+    "slug": "vkusvill-bike-courier-tuchkovo-moskovskaya-oblast-bicycle"
+  },
+  {
+    "id": 3998232,
+    "slug": "vkusvill-bike-courier-krasnogorsk-bicycle"
+  },
+  {
+    "id": 3998962,
+    "slug": "vkusvill-bike-courier-reutov-bicycle"
+  },
+  {
+    "id": 3999472,
+    "slug": "vkusvill-bike-courier-astrahan-bicycle"
   }
 ]

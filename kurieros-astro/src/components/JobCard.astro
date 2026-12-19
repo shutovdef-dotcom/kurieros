@@ -1,4 +1,7 @@
 ---
+import { byCity } from '../utils/vkusvillLocations';
+import { hasVkusvillDailyEstimate, vkusvillEstimateLabel } from '../data/sources/vkusvill';
+import { formatRussianPlural } from '../utils/format';
 import { ozonDataAttrs } from '../utils/ozonAttrs';
 import { getApplyCta } from '../utils/applyCta';
 import { getApplyHref, getApplyPartnerDomain, isExternalApplyLink } from '../utils/applyRoute';
@@ -26,6 +29,8 @@ const isLeadFormApply = leadFormEligibility?.eligible === true;
 const isLeadFormUnavailable = isLeadFormMarker && !isLeadFormApply;
 const leadFormType = isLeadFormApply ? job.applyLink.slice('lead-form:'.length) : null;
 const detailHref = getVacancyDetailPath(job);
+const localPoints = leadFormType === 'vkusvill' ? byCity.get(job.location)?.length ?? 0 : 0;
+const dailyEstimate = leadFormType === 'vkusvill' && hasVkusvillDailyEstimate(job.location);
 
 const applyHref = getApplyHref(job, detailHref);
 const applyExternal = !isLeadFormApply && isExternalApplyLink(applyHref);
@@ -59,6 +64,7 @@ const searchText = [
 
 <div
 	class="job-card"
+	data-vkusvill={leadFormType === "vkusvill" ? "true" : undefined}
 	data-id={job.id}
 	data-slug={job.slug}
 	data-vacancy-source-slug={job.sourceSlug}
@@ -77,10 +83,16 @@ const searchText = [
 				{/* Use <VacancyTKey> for any new vacancies.* keys; co-emits proper data attribute */}
 				<div>
 					<VacancyTKey jobId={job.id} field="title" fallback={job.title} as="a" class="job-title" href={detailHref} />
-					<VacancyTKey jobId={job.id} field="company" fallback={job.company} as="div" class="company-name" />
+					{leadFormType === 'vkusvill' ? <div class="vv-feature">По рекомендации курьера</div> :
+					<VacancyTKey jobId={job.id} field="company" fallback={job.company} as="div" class="company-name" />}
 					{job.shortDescription && <VacancyTKey jobId={job.id} field="shortDescription" fallback={job.shortDescription} as="p" class="job-short-desc" />}
 				</div>
-				<VacancyTKey jobId={job.id} field="salary" fallback={job.salary} as="div" class="salary-tag" />
+				{dailyEstimate ? (
+					<div class="salary-tag">
+						<VacancyTKey jobId={job.id} field="salary" fallback={job.salary} />
+						<small class="vv-estimate">{vkusvillEstimateLabel(job.transport)}</small>
+					</div>
+				) : <VacancyTKey jobId={job.id} field="salary" fallback={job.salary} as="div" class="salary-tag" />}
 			</div>
 		</div>
 	</div>
@@ -93,7 +105,14 @@ const searchText = [
 			<VacancyTKey jobId={job.id} field="location" fallback={job.location} />
 		</div>
 		<div class="tags">
-			{job.labels.map((label: string, i: number) => (
+			{localPoints > 0 ? (
+				<a class="vv-card-map" href={detailHref + '#vv-map'}>
+					<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+						<path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16m6-14v16" />
+					</svg>
+					{localPoints} {formatRussianPlural(localPoints, ['точка','точки','точек'])} на карте
+				</a>
+			) : job.labels.map((label: string, i: number) => (
 				<VacancyTKey jobId={job.id} field={`label_${i}` as const} fallback={label} class="tag" />
 			))}
 		</div>
@@ -186,6 +205,14 @@ const searchText = [
   .job-card :global(.salary-tag) { grid-area: pay; align-self: start; justify-self: end; margin: 5px 0 0; padding: 0; background: none; border: 0; border-radius: 0; color: var(--ink-700); font-size: 21px; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -.025em; overflow-wrap: anywhere; line-height: 1.25; text-align: right; white-space: normal; max-width: 100%; }
   .job-card :global(.job-short-desc) { grid-area: description; color: var(--ink-500); font-size: 14px; line-height: 1.5; margin: 4px 0 0; display: block; -webkit-line-clamp: unset; line-clamp: unset; overflow: visible; }
   .tags { grid-area: tags; display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .vv-estimate { display: block; margin-top: 3px; color: var(--vv-text); font-size: .82rem; font-weight: 500; letter-spacing: normal; }
+  .vv-card-map {
+    position: relative; z-index: 2; display: inline-flex; align-items: center; gap: 7px;
+    padding: 8px 10px; margin-block: -3px; color: var(--vv-text); font-size: 14px; font-weight: 600;
+    background: color-mix(in srgb, var(--vv-text) 9%, transparent); border-radius: 9px;
+    line-height: 1.4; text-decoration: none;
+  }
+  .vv-card-map:hover { color: var(--vv-text); text-decoration: underline; }
   .job-card :global(.tag) { color: var(--ink-600); font-size: 12px; font-weight: 400; line-height: 1.5; background: var(--ink-50); border: 0; border-radius: 6px; padding: 4px 9px; overflow-wrap: anywhere; }
 
   .job-columns { grid-area: columns; display: flex; flex-direction: row; align-items: center; gap: 7px; color: var(--ink-600); font-size: 13px; line-height: 1.5; margin-top: 7px; border: 0; padding: 0; }

@@ -338,6 +338,8 @@ for (const job of jobsData) {
   if (job.sourceSlug === 'yandex-delivery-cargo-driver') continue;
   // Bank review pools do not establish experience with the MTS call centre.
   if (job.sourceSlug === 'mts-bank-operator') continue;
+  // Referral points do not provide evidence of courier reviews.
+  if (job.sourceSlug.startsWith('vkusvill-')) continue;
   const bucket = jobsByBrand.get(job.company);
   if (bucket) {
     bucket.push(job);

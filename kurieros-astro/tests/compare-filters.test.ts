@@ -1,5 +1,5 @@
 /**
- * Static-source invariants for `src/scripts/compare/filters.ts`.
+ * Filter behavior and static-source invariants for `src/scripts/compare/filters.ts`.
  *
  * The compare-page filter logic was converted from a `?raw` JS fragment
  * (`filters.js`, string-concatenated into an inline `<script>`) into a
@@ -17,14 +17,46 @@
  * this test fails and forces the new callsite through the wrapper too.
  */
 
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { readFileSync } from 'fs';
 import { dirname, join } from 'path';
 import { fileURLToPath } from 'url';
+import jobs from '../src/data/jobs';
+import { createFilters } from '../src/scripts/compare/filters';
+import { mapCompareJob } from '../src/utils/compareJob';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
 const FILTERS_PATH = join(ROOT, '..', 'src', 'scripts', 'compare', 'filters.ts');
 const SOURCE = readFileSync(FILTERS_PATH, 'utf8');
+
+it('keeps VkusVill e-bikes in the city bicycle comparison and excludes cars', async () => {
+  const city = Object.assign(new EventTarget(), { value: 'Москва' });
+  const transport = Object.assign(new EventTarget(), { value: 'bicycle' });
+  const filters = new Map([['compare-city-filter', city], ['compare-transport-filter', transport]]);
+  const rows = [
+    'samokat-courier-moskva-bicycle',
+    'vkusvill-auto-courier-moskva-auto',
+    'vkusvill-bike-courier-moskva-bicycle',
+    'vkusvill-bike-courier-sankt-peterburg-bicycle',
+  ].map(slug => mapCompareJob(jobs.find(job => job.slug === slug)!));
+  const renderComparisonTable = vi.fn();
+  vi.stubGlobal('document', { getElementById: (id: string) => filters.get(id) });
+  try {
+    createFilters({
+      catalog: {
+        ensureFullCatalog: async () => rows,
+        getJob: vi.fn(), hasJob: vi.fn(), jobCount: vi.fn(), getState: vi.fn(),
+      },
+      renderer: { renderComparisonTable },
+      renderSelectedComparison: vi.fn(),
+    });
+    transport.dispatchEvent(new Event('change'));
+    await vi.waitFor(() => expect(renderComparisonTable).toHaveBeenCalledOnce());
+    expect(renderComparisonTable).toHaveBeenCalledWith([rows[2], rows[0]]);
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});
 
 describe('compare/filters.ts — H7 unhandled rejection guard', () => {
   it('defines safeApplyFilters as a wrapper that attaches .catch', () => {

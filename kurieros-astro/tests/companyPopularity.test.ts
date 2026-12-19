@@ -11,7 +11,8 @@ describe('company popularity sorting', () => {
   it('shows recognizable delivery employers before high-volume generated brands', () => {
     const sortedSlugs = sortCompaniesByPopularity(companiesFromJobs).map((company) => company.slug);
 
-    expect(sortedSlugs.slice(0, 5)).toEqual([
+    expect(sortedSlugs.slice(0, 6)).toEqual([
+      'vkusvill',
       'kuper-ex-sbermarket',
       'yandex-eda',
       'samokat',

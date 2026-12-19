@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import VkusvillLocations from '../components/VkusvillLocations.astro';
 import JobGrid from '../components/JobGrid.astro';
 import JobFilters from '../components/JobFilters.astro';
 import CityInsights from '../components/CityInsights.astro';
@@ -209,6 +210,7 @@ const listingCurrencies = Array.from(new Set(filteredJobs.map((job) => job.curre
 const maxSalaryCurrency = listingCurrencies.length === 1 ? listingCurrencies[0] : null;
 const maxSalary = maxSalaryCurrency
 	? filteredJobs.reduce((acc, job) => {
+			if (job.applyLink === "lead-form:vkusvill") return acc;
 			const value = parseSalary(job.salary);
 			return value > acc ? value : acc;
 		}, 0)
@@ -422,6 +424,7 @@ const pageSchemaGraph = buildPageSchemaGraph({
 
 		{type === 'city' && !isEmptyListing && (
 			<section id="city-info" aria-label="О работе в городе">
+				<VkusvillLocations city={data.name} />
 				{metroStationLinks.length > 0 && (
 					<details class="metro-directory">
 						<summary>Станции метро {data.prep}</summary>

@@ -65,6 +65,9 @@ const resolveBlockedReasons = (job: JobPostingSourceCandidate): string[] => {
 export const resolveVerifiedJobPostingEvidence = (
   job: JobPostingSourceCandidate,
 ): VerifiedJobPostingEvidence => {
+  if (job.applyLink === 'lead-form:vkusvill') {
+    return { eligible: false, evidence: job, mode: 'blocked', reasons: ['unconfirmed_location'] };
+  }
   const sourcePostedAt = toIsoDate(job.postedAt);
   if (
     job.isActive &&

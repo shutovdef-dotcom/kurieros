@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import jobsData, { detailJobs } from '../src/data/jobs';
+import jobsData, { buildJobsFromVacancies, detailJobs } from '../src/data/jobs';
+import { retiredVacancyRoutes } from '../src/data/retiredVacancyRoutes';
+import { tBankSources } from '../src/data/sources/tbank';
 import { getCompanyHomepage } from '../src/data/companyHomepages';
 import { slugifyCity } from '../src/utils/cities';
 import {
@@ -131,11 +133,42 @@ describe('Yandex vacancy feed pilot', () => {
 		expect(pilot.report.exclusionsByReason.nonIndexableLanding).toBe(0);
 		expect(pilot.report.exclusionsByReason.duplicateOfferName).toBeGreaterThan(0);
 		expect(pilot.report.exclusionsByReason.notInQualifiedSet).toBeGreaterThan(0);
-		expect(pilot.report.duplicateNames).toEqual(
-			expect.arrayContaining([
-				expect.objectContaining({ vendor: 'Т-Банк', count: expect.any(Number) }),
-			]),
-		);
+		const emitted = new Set(pilot.offers.map((offer) => offer.url));
+		const duplicateUrls = pilot.report.duplicateNames.flatMap((group) => {
+			expect(group.count).toBeGreaterThan(1);
+			expect(new Set(group.urls).size).toBe(group.count);
+			return group.urls;
+		});
+		expect(duplicateUrls).toHaveLength(pilot.report.exclusionsByReason.duplicateOfferName);
+		for (const url of duplicateUrls) expect(emitted.has(url), url).toBe(false);
+	});
+
+	it('keeps active representatives but excludes suspended offers before duplicate detection', () => {
+		const representatives = pilot.offers.filter((offer) => offer.vendor === 'Т-Банк');
+		expect(representatives.length).toBeGreaterThan(0);
+		for (const offer of representatives) {
+			expect(detailJobByUrl.get(offer.url)?.sourceSlug).toBe('tbank-representative');
+		}
+		const visibleOrDuplicate = new Set([
+			...pilot.offers.map((offer) => offer.url),
+			...pilot.report.duplicateNames.flatMap((group) => group.urls),
+		]);
+		for (const route of retiredVacancyRoutes) {
+			expect(visibleOrDuplicate.has(`${siteUrl}/v/${route.slug}/`), route.slug).toBe(false);
+		}
+	});
+
+	it('still detects the original T-Bank operator duplicates in the isolated source catalogue', () => {
+		const rows = buildJobsFromVacancies(tBankSources);
+		const original = buildYandexVacancyFeedPilot({
+			jobs: rows, detailJobs: rows, sources: tBankSources, siteUrl,
+			generatedAt: new Date('2026-07-10T12:00:00+03:00'),
+		});
+		const operatorUrls = retiredVacancyRoutes
+			.filter((route) => route.sourceSlug === 'tbank-outbound-b2b-operator')
+			.map((route) => `${siteUrl}/v/${route.slug}/`);
+		expect(original.report.duplicateNames).toMatchObject([{ vendor: 'Т-Банк', count: 188 }]);
+		expect(original.report.duplicateNames[0]!.urls.slice().sort()).toEqual(operatorUrls.sort());
 	});
 
 	it('rejects a pilot that regresses to a hash URL, unknown landing, or tracking employer site', () => {

@@ -1,0 +1,171 @@
+---
+import { pointHref, street, type Point } from '../utils/vkusvillLocations';
+
+type Props = { point: Point; rows?: never; transport?: never } |
+  { rows: Point[]; transport?: string; point?: never };
+const { point, rows, transport } = Astro.props;
+const locations = point ? [point] : rows;
+const mapUrl = point && `https://yandex.ru/maps/?pt=${point.lon},${point.lat}&z=17&l=map`;
+---
+{locations.length > 0 && (
+  <div class="vv-map" data-vv-map data-city={locations[0].city} data-transport={transport}
+    data-points={JSON.stringify(locations.map(p => [p.id, p.lat, p.lon, street(p), pointHref(p)]))}>
+    <div class="vv-map-canvas" data-single={point ? 'true' : undefined} role="region"
+      aria-label={point ? 'Карта точки ВкусВилла, ' + street(point) : 'Карта точек ВкусВилла, ' + locations[0].city}></div>
+    <div class="vv-map-selected" data-vv-selected></div>
+    <div class="vv-map-caption">
+      <span aria-live="polite" data-map-status></span>
+      {mapUrl && <a class="vv-map-open" target="_blank" rel="noopener noreferrer" href={mapUrl}>Открыть в Яндекс Картах ↗</a>}
+    </div>
+    <noscript>Для показа интерактивной карты включите JavaScript.</noscript>
+  </div>
+)}
+<script>
+  const yandexKey = String(import.meta.env.PUBLIC_YANDEX_MAPS_KEY ?? '').trim();
+  for (const root of document.querySelectorAll<HTMLElement>('[data-vv-map]')) {
+    const status = root.querySelector<HTMLElement>('[data-map-status]')!;
+    const canvas = root.querySelector<HTMLElement>('.vv-map-canvas')!;
+    let filter: Set<string> | undefined;
+    let update: ((ids?: Set<string>) => void) | undefined;
+
+    root.addEventListener('vv-filter', event => {
+      filter = new Set((event as CustomEvent<{ids: string[]}>).detail.ids);
+      update?.(filter);
+    });
+    const useBackup = async () => {
+      update = undefined;
+      canvas.replaceChildren();
+      try {
+        const { createPointMap } = await import('../scripts/vkusvillPointMap');
+        status.textContent = '';
+        update = createPointMap(root, canvas, status);
+        update(filter);
+      } catch {
+        canvas.hidden = true;
+        status.textContent = canvas.dataset.single
+          ? 'Не удалось загрузить карту.'
+          : 'Не удалось загрузить карту. Выберите адрес в списке.';
+      }
+    };
+    const observer = new IntersectionObserver(async entries => {
+      if (!entries.some(entry => entry.isIntersecting)) return;
+      observer.disconnect();
+      status.textContent = 'Загружаем карту…';
+      if (yandexKey) {
+        try {
+          const { createYandexMap } = await import('../scripts/vkusvillYandexMap');
+          update = await createYandexMap(yandexKey, root, canvas, useBackup);
+          status.textContent = '';
+          update(filter);
+          return;
+        } catch { /* Missing SDK or disabled by browser settings. */ }
+      }
+      await useBackup();
+    });
+    observer.observe(root);
+  }
+</script>
+
+<style>
+  .vv-map { isolation: isolate; min-width: 0; }
+  .vv-map-canvas {
+    height: clamp(252px, 100svh - 398px, 500px);
+    border-radius: 16px;
+    background: #e6efe9;
+    border: 1px solid #cbd9ce;
+    overflow: hidden;
+  }
+  .vv-map-canvas[data-single] { height: 280px; }
+  .vv-map-caption { display: flex; flex-wrap: wrap; align-items: baseline; gap: .5rem; font-size: .9rem; }
+  .vv-map-caption > :not(:empty) { padding-top: .65rem; }
+  .vv-map-open { font-weight: 650; color: var(--brand-500); }
+  .vv-map-canvas :global(.vv-pin) {
+    background: #08733c;
+    border-radius: 50%;
+    border: 3px solid white;
+    box-sizing: border-box;
+    display: grid;
+    place-items: center;
+    color: white;
+    box-shadow: 0 2px 6px #002d1d59;
+    font: 700 15px/1 system-ui, sans-serif;
+  }
+  .vv-map-canvas :global(button.vv-pin) {
+    transform: translate(-50%, -50%);
+    cursor: pointer;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+  }
+  .vv-map-canvas :global(.vv-pin-point)::before {
+    content: '';
+    width: 25px;
+    height: 25px;
+    background: url('/logos/vkusvill.svg') center/contain no-repeat;
+  }
+  .vv-map-canvas :global(.vv-pin-group) {
+    box-shadow: 0 0 0 5px #08733c45, 0 2px 8px #002d1d59;
+    background: #064e38;
+  }
+  .vv-map-canvas :global(.vv-pin:is(:focus-visible, :hover, [aria-pressed=true])) {
+    background: #1340a9;
+    outline: 3px solid #fff;
+    outline-offset: 3px;
+  }
+  .vv-map-canvas :global(.vv-map-zoom) { display: grid; }
+  .vv-map-canvas :global(.vv-map-zoom button) {
+    font: 500 24px/1 system-ui,sans-serif;
+    width: 40px;
+    height: 42px;
+    color: var(--ink-800);
+    border: 0;
+    background: var(--ink-0);
+    cursor: pointer;
+  }
+  .vv-map-canvas :global(.vv-map-zoom button:first-child) { border-radius: 12px 12px 0 0; }
+  .vv-map-canvas :global(.vv-map-zoom button:last-child) { border-radius: 0 0 12px 12px; border-top: 1px solid var(--ink-200); }
+  .vv-map-selected :global(.vv-popup) {
+    scroll-margin: 90px 0 160px;
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 18px;
+    align-items: center;
+    border-radius: 16px;
+    padding: 14px;
+    margin-top: 12px;
+    border: 1px solid var(--ink-200);
+    background: var(--ink-50);
+    color: var(--ink-800);
+  }
+  .vv-map-selected :global(.vv-popup strong) { width: 100%; padding-right: 36px; overflow-wrap: anywhere; }
+  .vv-map-selected :global(.vv-popup a) { color: var(--brand-500); font-size: .94rem; font-weight: 600; }
+  .vv-map-selected :global(button) { cursor: pointer; border: 0; }
+  .vv-map-selected :global(.vv-dismiss) { position: absolute; right: 2px; top: 2px; width: 44px; height: 44px; background: transparent; color: var(--ink-700); font-size: 24px; }
+  .vv-map-selected :global([data-lead-form-type]) {
+    margin-left: auto;
+    border-radius: 12px;
+    padding: 12px 18px;
+    color: #fff;
+    font: inherit;
+    font-weight: 650;
+    background: #086641;
+  }
+  @media (max-width: 600px) {
+    .vv-map-selected :global([data-lead-form-type]) { width: 100%; }
+  }
+  .vv-map-canvas :global(.vv-popup) { display: grid; gap: 10px; font: 600 15px/1.35 system-ui, sans-serif; color: #16283a; }
+  .vv-map-canvas :global(.vv-popup a) { color: #1151a2; text-decoration: underline; }
+  .vv-map-canvas :global(.vv-popup button) {
+    color: white;
+    font: inherit;
+    border: 0;
+    background: #08733c;
+    border-radius: 10px;
+    padding: 11px 16px;
+    cursor: pointer;
+  }
+  .vv-map-canvas :global(.leaflet-control-zoom a) { color: #16283a; }
+  .vv-map-canvas :global(.leaflet-control-attribution) { color: #16283a; background: #fffffff0; }
+  .vv-map-canvas :global(.leaflet-control-attribution a) { color: #1151a2; }
+</style>

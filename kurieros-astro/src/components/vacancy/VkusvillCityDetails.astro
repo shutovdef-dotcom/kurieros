@@ -1,0 +1,247 @@
+---
+import type { GeneratedJob } from '../../data/vacancyTypes';
+import { hasVkusvillDailyEstimate } from '../../data/sources/vkusvill';
+import type { VacancyHowToStep } from '../../utils/vacancyHowTo';
+import VacancyTKey from '../VacancyTKey.astro';
+import VkusvillBikeOptions from './VkusvillBikeOptions.astro';
+import VkusvillIncomeDetails from './VkusvillIncomeDetails.astro';
+
+interface Props {
+	job: GeneratedJob;
+	title: string;
+	steps: VacancyHowToStep[];
+	otherRoleHref?: string;
+	applyLabel: string;
+	salaryMaxNumeric: number;
+}
+
+const { job, title, steps, otherRoleHref, applyLabel, salaryMaxNumeric } = Astro.props;
+const auto = job.transport === 'auto';
+const hasDailyEstimate = hasVkusvillDailyEstimate(job.location);
+const shift = auto
+	? 'Вы забираете готовые заказы в магазине или на складе ВкусВилла и развозите их в термосумке. На машине удобно брать объёмные покупки и доставлять их в разные части района.'
+	: 'Вы забираете готовые заказы в магазине или на складе ВкусВилла и развозите их по соседним адресам. На коротких маршрутах по району удобно передвигаться на велосипеде и не тратить время на поиск парковки.';
+---
+<div class="vv-details">
+	<article>
+		<h2>{auto ? 'Смена автокурьера' : 'Смена велокурьера'}</h2>
+		<p id="vacancy-quick-summary-text">
+			<VacancyTKey jobId={job.id} field="description" fallback={shift} />
+		</p>
+
+		<section class="feature">
+			<svg class="clock" viewBox="0 0 24 24" aria-hidden="true">
+				<circle cx="12" cy="12" r="9" />
+				<path d="M12 7v5l3 2" />
+			</svg>
+			<div>
+				<h3>Можно совмещать с учёбой или работой</h3>
+				<p>Если в выбранной точке есть свободные часы, договоритесь с куратором о доставках по вечерам или в отдельные дни.</p>
+			</div>
+		</section>
+		<section class="feature">
+			<svg viewBox="0 0 24 24" aria-hidden="true">
+				<path d="M18 8V4L5 6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2H3" />
+				<path d="M21 12h-4a2 2 0 0 0 0 4h4" />
+			</svg>
+			<div>
+				<h3>Оплата за каждую доставку</h3>
+				<p>{hasDailyEstimate
+					? 'В Москве и области можно получать деньги каждый день. Сумма зависит от точки, времени на маршруте и числа доставленных заказов.'
+					: 'У каждой точки свои условия. Узнайте у куратора, сколько платят за заказ, как часто переводят деньги и сколько доставок обычно бывает в ваши часы.'}</p>
+			</div>
+		</section>
+
+		{hasDailyEstimate && <VkusvillIncomeDetails />}
+		<div class="questions">
+			<details>
+				<summary>{auto ? 'Какая машина подойдёт?' : 'ВкусВилл выдаёт электровелосипед?'}</summary>
+				<p>{auto
+					? 'Подойдёт исправный личный автомобиль. Возьмите водительское удостоверение и смартфон с интернетом. Заранее узнайте, где можно остановиться для погрузки.'
+					: <VkusvillBikeOptions city={job.location} />}</p>
+			</details>
+			<details>
+				<summary>Как оценить доход за смену?</summary>
+				<p>Узнайте, сколько заказов курьеры обычно развозят за ваши часы. Умножьте это число на тариф за доставку.
+					{auto
+						? ' Учтите расходы на топливо, парковку и обслуживание машины.'
+						: ' Если работаете на своём электровелосипеде, учтите расходы на зарядку и обслуживание.'}
+				</p>
+			</details>
+			<details>
+				<summary>Что подготовить к первой смене?</summary>
+				<p>Уточните у куратора, как оформить самозанятость и нужна ли медкнижка.
+					{hasDailyEstimate
+						? auto
+							? ' В Москве и области ВкусВилл предлагает место для отдыха и обеда. Уточните, где оно находится на выбранной точке.'
+							: ' Для велокурьеров в Москве и области ВкусВилл указывает компенсацию расходов на медкнижку и страхование от несчастных случаев. Спросите, как их оформить.'
+						: ' Спросите, где получить термосумку и какие расходы компенсирует ВкусВилл на вашей точке.'}
+				</p>
+			</details>
+			<details>
+				<summary>Зачем в анкете ИНН?</summary>
+				<p>ВкусВилл просит ИНН для заявки по рекомендации курьера. КурьерОК передаст анкету только с вашего согласия. Пригласивший курьер может получить вознаграждение.
+					<a href="/privacy/#vkusvill">Как обрабатываются данные</a>
+				</p>
+			</details>
+		</div>
+		{job.sourceUrl && <a class="source" href={job.sourceUrl} target="_blank" rel="noopener noreferrer">
+			Условия для {auto ? 'автокурьеров' : 'велокурьеров'} на сайте ВкусВилла <span aria-hidden="true">↗</span>
+		</a>}
+	</article>
+
+	<aside aria-labelledby="vacancy-howto-title">
+		<h2 id="vacancy-howto-title">{title}</h2>
+		<ol>
+			{steps.map(step => <li>
+				<h3>{step.name}</h3>
+				<p>{step.text}</p>
+			</li>)}
+		</ol>
+		<button type="button" class="vv-apply"
+			data-apply-cta
+			data-apply-position="vacancy_sidebar"
+			data-apply-company={job.company}
+			data-apply-city={job.location}
+			data-apply-transport={job.transport}
+			data-apply-employment={job.details.employment_type}
+			data-apply-salary-max={salaryMaxNumeric || ''}
+			data-apply-vacancy-id={job.id}
+			data-apply-vacancy-slug={job.slug}
+			data-apply-source-slug={job.sourceSlug}
+			data-lead-form-type="vkusvill"
+		>{applyLabel}</button>
+		{otherRoleHref && <a class="other-role" href={otherRoleHref}>
+			{auto ? 'Условия для велокурьера' : 'Условия для автокурьера'} <span aria-hidden="true">→</span>
+		</a>}
+	</aside>
+</div>
+
+<style>
+	.vv-details {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		align-items: start;
+		gap: clamp(16px, 2.2vw, 28px);
+		margin-block: 1.25rem 2rem;
+		color: var(--vacancy-ink);
+		overflow-wrap: anywhere;
+	}
+	article, aside {
+		min-width: 0;
+		border: 1px solid var(--vacancy-border);
+		border-radius: 20px;
+		background: var(--vacancy-card);
+		padding: clamp(16px, 2.5vw, 30px);
+	}
+	aside { background: var(--vv-surface); border-color: var(--vv-edge); }
+	h2, h3 { margin: 0; color: var(--vacancy-ink); line-height: 1.3; }
+	h2 { font-size: clamp(1.25rem, 2vw, 1.55rem); letter-spacing: -.025em; }
+	h3 { font-size: 1.04rem; letter-spacing: -.012em; }
+	p { margin: 6px 0 0; color: var(--vacancy-muted); line-height: 1.55; font-size: 1rem; }
+	h2 + p { margin-top: 12px; }
+	.feature {
+		display: grid;
+		grid-template-columns: 2.3rem minmax(0, 1fr);
+		align-items: start;
+		gap: 12px;
+		margin-block: 20px;
+	}
+	.feature svg {
+		display: block;
+		box-sizing: border-box;
+		width: 100%;
+		padding: 7px;
+		border-radius: 12px;
+		color: var(--vv-accent);
+		background: var(--vv-surface);
+		fill: none;
+		stroke: currentColor;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+		stroke-width: 1.8;
+	}
+	.feature .clock { color: #854808; background: #ffedc8; }
+	:global(:where(html, body).dark-mode) .clock { color: #ffcf7e; background: #473318; }
+	.questions { border-bottom: 1px solid var(--vacancy-border); }
+	details { border-top: 1px solid var(--vacancy-border); }
+	summary {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 12px;
+		cursor: pointer;
+		padding-block: 15px;
+		list-style: none;
+		font-weight: 650;
+		line-height: 1.4;
+	}
+	summary::-webkit-details-marker { display: none; }
+	summary::after {
+		content: '';
+		flex: 0 0 8px;
+		height: 8px;
+		margin: -3px 4px 0 0;
+		border: solid var(--vv-accent);
+		border-width: 0 2px 2px 0;
+		transform: rotate(45deg);
+	}
+	details[open] summary::after { transform: rotate(225deg); margin-top: 4px; }
+	summary:hover, details[open] summary { color: var(--vv-accent); }
+	details p { margin: 0 0 16px; }
+	ol { list-style: none; padding: 0; counter-reset: stage; margin: 22px 0; }
+	ol li { position: relative; padding-left: 42px; }
+	ol li + li { margin-top: 20px; }
+	ol li::before {
+		position: absolute;
+		left: 0;
+		top: -3px;
+		display: grid;
+		place-items: center;
+		counter-increment: stage;
+		content: counter(stage);
+		height: 29px;
+		width: 29px;
+		background: #107444;
+		color: white;
+		font-weight: 700;
+		font-size: .9rem;
+		border-radius: 50%;
+	}
+	ol li:not(:last-child)::after {
+		content: '';
+		position: absolute;
+		left: 14px;
+		top: 32px;
+		bottom: -11px;
+		border-left: 2px dotted var(--vv-edge);
+	}
+	ol p { margin-top: 4px; font-size: .95rem; line-height: 1.5; }
+	a { color: var(--vv-accent); font-weight: 650; text-underline-offset: .18em; }
+	a:hover, details a { text-decoration: underline; }
+	.source, .other-role { display: block; margin-top: 16px; font-size: .94rem; line-height: 1.45; }
+	.other-role { text-align: center; }
+	.vv-apply {
+		width: 100%;
+		min-height: 50px;
+		padding: 12px 16px;
+		border-radius: 12px;
+		color: white;
+		font: inherit;
+		font-weight: 700;
+		background: #107444;
+		border: 0;
+		cursor: pointer;
+	}
+	.vv-apply:hover { background: #095a34; }
+	@media (min-width: 861px) {
+		.vv-details { grid-template-columns: minmax(0, 1.5fr) minmax(320px, 1fr); }
+	}
+	@media (max-width: 520px) {
+		.feature { grid-template-columns: 2rem minmax(0, 1fr); gap: 10px; }
+		.feature svg { padding: 5px; }
+		.feature h3 { min-height: 2rem; display: flex; align-items: center; }
+		.feature div { display: contents; }
+		.feature p { grid-column: 1 / -1; margin: 0; }
+	}
+</style>

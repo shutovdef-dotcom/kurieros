@@ -11,6 +11,21 @@
   color: var(--ink-700);
   font-weight: 400;
 }
+:root body[data-design="astra-blue"]:not(.dark-mode) {
+  color-scheme: light;
+  --page-canvas: #eff4f9;
+  --ink-50: #ecf2f8;
+  --ink-150: #dae3ec;
+  --ink-200: #cdd9e5;
+  --ink-300: #a4b5c8;
+  --ink-500: #475b70;
+  --ink-600: #30455a;
+  --ink-700: #14283e;
+  --ink-800: #0e2035;
+  --brand-500: #1754bc;
+  --action-blue: #1a55bb;
+  --action-blue-hover: #123f92;
+}
 :root body[data-design="astra-blue"].dark-mode {
   --action-blue: #3264bf;
   --action-blue-hover: #295bb5;
@@ -450,9 +465,52 @@
     overflow-wrap: anywhere;
   }
   :root body[data-design="astra-blue"] .city-listing .job-filter-row { gap: 8px; }
+  :root body[data-design="astra-blue"] .home-shell #vacancies { margin-top: 16px; padding-top: 0; }
+  :root body[data-design="astra-blue"] .home-shell #vacancies .job-list-heading {
+    position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden;
+  }
   :root body[data-design="astra-blue"] .jobs-grid .job-card .job-title { margin-top: 10px; font-size: 20px; }
   :root body[data-design="astra-blue"] .jobs-grid .job-card .salary-tag { margin-top: 5px; font-size: 22px; }
   :root body[data-design="astra-blue"] .jobs-grid .job-card .job-short-desc { margin-top: 6px; }
   :root body[data-design="astra-blue"] .job-card .job-actions { gap: 6px 12px; margin-top: 10px; }
   :root body[data-design="astra-blue"] .job-card .apply-btn { padding-inline: 10px; }
+}
+
+/* Referral cards retain the stretched detail link and independent actions. */
+:root body[data-design="astra-blue"] .jobs-grid .job-card[data-vkusvill] {
+  --vv-text: #065b38;
+  background: linear-gradient(110deg, #e0f7eb, #f8fffb 85%);
+  border: 1px solid #77be99;
+  box-shadow: inset 4px 0 #199453;
+}
+:root body[data-design="astra-blue"].dark-mode .jobs-grid .job-card[data-vkusvill] {
+  --vv-text: #89e8b3;
+  background: linear-gradient(110deg, #12342b, #17262b 85%);
+  border-color: #34785a;
+}
+:root body[data-design="astra-blue"] .jobs-grid .job-card[data-vkusvill] .vv-feature {
+  grid-area: company; color: var(--vv-text); font-size: .84rem; font-weight: 650; margin-top: 4px;
+}
+:root body[data-design="astra-blue"] .jobs-grid .job-card[data-vkusvill] .apply-btn {
+  background: #107444; color: white; border-color: transparent;
+}
+:root body[data-design="astra-blue"] .jobs-grid .job-card[data-vkusvill] .apply-btn:hover {
+  background: #095a34;
+}
+
+:root body[data-design="astra-blue"]:not(.dark-mode) .jobs-grid .job-card {
+  box-shadow: 0 3px 12px rgb(21 46 72 / 5%);
+}
+:root body[data-design="astra-blue"]:not(.dark-mode) .jobs-grid .job-card[data-vkusvill] {
+  box-shadow: inset 4px 0 #138750, 0 3px 12px rgb(11 73 47 / 6%);
+}
+:root body[data-design="astra-blue"] .jobs-grid .job-card[data-vkusvill]:is(:hover, :focus-within) {
+  border-color: #189258;
+}
+:root body[data-design="astra-blue"] .jobs-grid .job-card[data-vkusvill] .job-title:hover {
+  color: var(--vv-text);
+}
+:root body[data-design="astra-blue"]:not(.dark-mode) .job-filter-select {
+  border-color: #b7c8da;
+  box-shadow: 0 2px 3px rgb(16 39 61 / 3%);
 }

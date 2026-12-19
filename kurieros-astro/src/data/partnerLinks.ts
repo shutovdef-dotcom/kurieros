@@ -39,12 +39,13 @@ export const YANDEX_GO_UZ_APPLY = 'https://my.saleads.pro/s/5weJq';
 
 // === Купер (ex. СберМаркет) =========================================
 export const KUPER_LOGO = '/logos/kuper.png';
-export const KUPER_FOOT_AND_BIKE_APPLY =
-  'https://trk.ppdu.ru/click/qHQDwLuc?erid=2SDnjeL6Zwp&landingId=2739';
-export const KUPER_PACKER_APPLY =
-  'https://trk.ppdu.ru/click/qHQDwLuc?erid=2SDnjeL6Zwp&landingId=2740';
-export const KUPER_AUTO_APPLY =
-  'https://trk.ppdu.ru/click/qHQDwLuc?erid=2SDnjeL6Zwp&landingId=2741';
+// Pampadu 3046, approved placement kurerok.ru. Each role has a separate form.
+const kuperLanding = (id: number) =>
+  `https://trk.ppdu.ru/click?uid=119136&oid=3046&erid=2SDnjeL6Zwp&landingId=${id}&siteId=22074`;
+export const KUPER_FOOT_APPLY = kuperLanding(3267);
+export const KUPER_PACKER_APPLY = kuperLanding(3268);
+export const KUPER_AUTO_APPLY = kuperLanding(3269);
+export const KUPER_BIKE_APPLY = kuperLanding(3270);
 
 // === Т-Банк =========================================================
 export const T_BANK_LOGO = '/logos/t-bank.png';

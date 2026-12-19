@@ -1,0 +1,42 @@
+<details class="vv-income" data-vv-income>
+  <summary>Подробные условия</summary>
+  <div data-nosnippet>
+    <p>По оценке действующего курьера, при высоком спросе опытные курьеры могут получить до 15 000 ₽ за 14 часов. Доход зависит от числа заказов и тарифа на точке.</p>
+    <p><strong>Как получается 500 000 ₽ за декабрь или январь?</strong> Это гипотетический расчёт. Если все 31 день без выходных получать по 15 000 ₽, получится 31 × 15 000 ₽ = 465 000 ₽. До 500 000 ₽ понадобилось бы ещё 35 000 ₽ бонусами за новогодние акции. Такие бонусы не подтверждены. Ни бонусы, ни итоговая сумма не гарантированы.</p>
+    <p>Мы не рекомендуем работать по 14 часов без выходных. Планируйте перерывы и дни отдыха, а при расчёте дохода учитывайте расходы на транспорт.</p>
+  </div>
+</details>
+<style>
+  .vv-income {
+    --line: var(--vv-line, var(--vacancy-border));
+    --accent: var(--vv-link, var(--vv-accent));
+    border-top: 1px solid var(--line);
+    margin-top: 18px;
+    color: var(--vv-ink, var(--vacancy-ink));
+  }
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    cursor: pointer;
+    padding-block: 15px;
+    list-style: none;
+    font-weight: 650;
+    line-height: 1.4;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary::after {
+    content: '';
+    flex: 0 0 8px;
+    height: 8px;
+    margin: -3px 4px 0 0;
+    border: solid var(--accent);
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+  }
+  [open] summary::after { transform: rotate(225deg); margin-top: 4px; }
+  summary:hover, [open] summary { color: var(--accent); }
+  p { color: var(--vv-muted, var(--vacancy-muted)); margin: 0 0 14px; line-height: 1.55; }
+  strong { color: var(--vv-ink, var(--vacancy-ink)); }
+</style>

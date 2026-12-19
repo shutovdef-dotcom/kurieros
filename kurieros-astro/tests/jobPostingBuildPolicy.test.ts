@@ -22,8 +22,17 @@ const readSchemas = (html: string): Record<string, unknown>[] =>
     });
 
 describe.skipIf(!distExists)('JobPosting rollout build policy', () => {
-  it('emits JobPosting for every indexable active vacancy page', () => {
-    const eligibleJobs = detailJobs.filter((job) => getVacancyIndexability(job).indexable);
+  it('indexes referral locations without claiming a confirmed opening', () => {
+    const referralJobs = detailJobs.filter(job => job.applyLink === 'lead-form:vkusvill');
+    expect(referralJobs.length).toBeGreaterThan(0);
+    for (const job of referralJobs) {
+      expect(getVacancyIndexability(job).indexable).toBe(true);
+      expect(readSchemas(readPath(getVacancyCanonicalPath(job))).some(item => item['@type'] === 'JobPosting')).toBe(false);
+    }
+  });
+
+  it('emits JobPosting for indexable active vacancy pages', () => {
+    const eligibleJobs = detailJobs.filter((job) => getVacancyIndexability(job).indexable && job.applyLink !== 'lead-form:vkusvill');
     const eligiblePaths = eligibleJobs.map((job) => getVacancyCanonicalPath(job)).sort();
 
     expect(eligiblePaths).toHaveLength(new Set(eligiblePaths).size);
@@ -32,7 +41,7 @@ describe.skipIf(!distExists)('JobPosting rollout build policy', () => {
 
   it('keeps the Google Indexing API manifest aligned with emitted JobPosting pages', () => {
     const currentIndexablePaths = detailJobs
-      .filter((job) => getVacancyIndexability(job).indexable)
+      .filter((job) => getVacancyIndexability(job).indexable && job.applyLink !== 'lead-form:vkusvill')
       .map((job) => getVacancyCanonicalPath(job))
       .sort();
     const gscEligiblePaths = [...vacancyIndexabilityManifest.googleIndexingApiEligiblePaths].sort();

@@ -121,6 +121,9 @@ const priorityForPath = (pathname: string): { priority: number; changefreq: stri
 };
 
 const groupForPath = (pathname: string): string => {
+  // Keep the entire VkusVill cohort in one reportable sitemap, with no duplicates.
+  if (pathname === '/companies/vkusvill/' || pathname.startsWith('/v/vkusvill-') ||
+      pathname.startsWith('/vkusvill/')) return 'vkusvill';
   if (pathname.startsWith('/v/')) return 'vacancies';
   if (pathname.startsWith('/rabota-kurerom-')) return 'listings';
   if (exactHubPaths.has(pathname)) return 'hubs';
@@ -208,6 +211,7 @@ const removeExistingSitemaps = async (): Promise<void> => {
 
 const groupOrder = [
   'vacancies',
+  'vkusvill',
   'listings',
   'hubs',
   'companies',

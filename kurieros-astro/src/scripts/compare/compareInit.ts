@@ -73,6 +73,14 @@ export function initComparePage(data: CompareData): void {
     const storedIds = compareList.readStoredCompareIds();
     const needsCatalog = storedIds.some((id) => !catalog.hasJob(id));
     if (needsCatalog) {
+      // The server-rendered examples may belong to another city. While the
+      // stored selections load, do not offer controls for those examples.
+      const loading = document.createElement('p');
+      loading.className = 'compare-empty-state';
+      loading.setAttribute('role', 'status');
+      loading.textContent = 'Загружаем выбранные вакансии…';
+      grid?.replaceChildren(loading);
+      if (grid) applyScopedStyles(grid);
       // The `.then` callback mutates `grid.innerHTML` (via the renderer) and
       // can throw — without a `.catch` that becomes an unhandled rejection
       // the runtime quietly discards. Same `safe*` discipline as
@@ -87,6 +95,7 @@ export function initComparePage(data: CompareData): void {
           renderer.renderComparisonTable(compareList.getSelectedJobs());
         })
         .catch((err: unknown) => {
+          loading.textContent = 'Не удалось загрузить вакансии. Обновите страницу.';
           console.error('[compare] renderSelectedComparison failed:', err);
         });
       return;

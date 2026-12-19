@@ -1,0 +1,138 @@
+---
+import { byCity, landmark, pointHref, street, type Point } from '../utils/vkusvillLocations';
+import VkusvillPointMap from './VkusvillPointMap.astro';
+
+interface Props { city: string; station?: string; transport?: string; rows?: Point[] }
+const { city, station, transport, rows } = Astro.props;
+const local = rows ?? (byCity.get(city) ?? []).filter(p => !station || (p.metro?.kind === 'метро' && p.metro.name === station));
+const hasTransit = local.some(p => p.metro);
+---
+{local.length > 0 && <section id="vv-map" class="vv-locations" aria-label="Адреса ВкусВилла">
+	<div class="vv-heading">
+		<h2>{station ? 'ВкусВилл рядом с метро ' + station : 'Точки ВкусВилла'} <span data-vv-count aria-live="polite">{local.length}</span></h2>
+		<div class="vv-switch" role="group" aria-label="Как показать точки" hidden>
+			<button type="button" data-vv-view="list" aria-pressed="true" aria-controls="vv-addresses">
+				<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5h13M8 12h13M8 19h13M3 5h.2M3 12h.2M3 19h.2" /></svg>
+				Список
+			</button>
+			<button type="button" data-vv-view="map" aria-pressed="false" aria-controls="vv-map-panel">
+				<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16m6-14v16" /></svg>
+				Карта
+			</button>
+		</div>
+	</div>
+	{local.length > 1 && <label class="vv-search">
+		<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6" /></svg>
+		<input type="search" aria-label="Поиск по адресам ВкусВилла" placeholder={hasTransit ? 'Улица, метро или район' : 'Улица или номер дома'} />
+	</label>}
+	<ul id="vv-addresses" aria-label="Список точек">
+		{local.map(p => <li data-vv-location={p.id}>
+			<a href={pointHref(p)}>{street(p)}{landmark(p) && <small>{landmark(p)}</small>}</a>
+			{transport && <button class="vv-choose" type="button" aria-label={'Выбрать адрес ' + street(p)} data-lead-form-type="vkusvill" data-apply-company="ВкусВилл" data-apply-city={city} data-apply-transport={transport} data-vkusvill-point-id={p.id}>Выбрать</button>}
+		</li>)}
+	</ul>
+	<div id="vv-map-panel" hidden><VkusvillPointMap rows={local} transport={transport} /></div>
+	<p hidden data-vv-empty role="status">Такой точки нет в списке. Попробуйте другую улицу.</p>
+	<p class="vv-note">Набор и вид транспорта уточняйте у ВкусВилла.{hasTransit && ' Расстояние до станции указано по прямой.'}</p>
+</section>}
+<script>
+	import { normalizeLocation } from '../utils/vkusvillSearch';
+	for (const box of document.querySelectorAll<HTMLElement>('.vv-locations')) {
+		const input = box.querySelector<HTMLInputElement>('.vv-search input');
+		const list = box.querySelector<HTMLElement>('#vv-addresses')!;
+		const panel = box.querySelector<HTMLElement>('#vv-map-panel')!;
+		const buttons = box.querySelectorAll<HTMLButtonElement>('[data-vv-view]');
+		const count = box.querySelector<HTMLElement>('[data-vv-count]')!;
+		const empty = box.querySelector<HTMLElement>('[data-vv-empty]')!;
+		const rows = Array.from(list.querySelectorAll<HTMLElement>('[data-vv-location]'), row => ({
+			row,
+			id: row.dataset.vvLocation!,
+			text: normalizeLocation(Array.from(row.querySelector('a')!.childNodes).map(node => node.textContent).join(' ')),
+		}));
+		let onMap = false;
+		const setView = (map:boolean) => {
+			onMap = map;
+			for (const button of buttons) button.setAttribute('aria-pressed',String((button.dataset.vvView === 'map') === map));
+			list.hidden = map || !empty.hidden;
+			panel.hidden = !map || !empty.hidden;
+		};
+		box.querySelector<HTMLElement>('.vv-switch')!.hidden = false;
+		for (const button of buttons) button.addEventListener('click', () => {
+			setView(button.dataset.vvView === 'map');
+			if (onMap && panel.getBoundingClientRect().bottom > window.innerHeight - 80) {
+				box.scrollIntoView({block:'start', behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
+			}
+		});
+		const filter = () => {
+			const terms = normalizeLocation(input?.value ?? '').split(' ');
+			const ids: string[] = [];
+			for (const {row,id,text} of rows) {
+				row.hidden = !terms.every(term => text.includes(term));
+				if (!row.hidden) ids.push(id);
+			}
+			count.textContent = String(ids.length);
+			empty.hidden = ids.length > 0;
+			setView(onMap);
+			list.scrollTop = 0;
+			panel.querySelector('[data-vv-map]')?.dispatchEvent(new CustomEvent('vv-filter',{detail:{ids}}));
+		};
+		input?.addEventListener('input', filter);
+		if (input?.value) filter();
+		const openFromLink = () => {
+			if (location.hash === '#vv-map') setView(true);
+		};
+		openFromLink();
+		window.addEventListener('hashchange', openFromLink);
+		// After returning to the list the hash can still be #vv-map.
+		for (const link of document.querySelectorAll('a[href="#vv-map"]')) {
+			link.addEventListener('click', event => {
+				if (event instanceof MouseEvent && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) setView(true);
+			});
+		}
+	}
+</script>
+<style>
+.vv-locations {
+	--green: #08643f;
+	--soft: #e4f6ed;
+	scroll-margin-top: 88px;
+	padding: clamp(14px, 3vw, 26px);
+	background: var(--ink-0);
+	border: 1px solid var(--ink-200);
+	border-radius: 20px;
+	box-shadow: 0 5px 22px rgb(18 52 64 / 5%);
+	margin: 1.25rem 0 2rem;
+	color: var(--ink-700);
+	overflow-wrap: anywhere;
+	min-width: 0;
+}
+:global(:where(html, body).dark-mode) .vv-locations { --green: #91edbc; --soft: #163d32; }
+[hidden] { display: none !important; }
+.vv-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .85rem; margin-bottom: 1rem; }
+h2 { font-size: clamp(1.2rem, 3vw, 1.48rem); line-height: 1.35; margin: 0; color: var(--ink-800); }
+[data-vv-count] { padding: .18rem .54rem; color: var(--green); background: var(--soft); border-radius: 9px; font-size: .75em; font-variant-numeric: tabular-nums; vertical-align: .1em; }
+.vv-switch { display: flex; gap: 4px; background: var(--ink-50); padding: 4px; border-radius: 14px; }
+button { font: inherit; font-size: .92rem; font-weight: 600; cursor: pointer; border: 0; border-radius: 10px; min-height: 44px; }
+.vv-switch button { background: transparent; color: var(--ink-600); padding: 8px 16px; display: flex; gap: 8px; align-items: center; justify-content: center; white-space: nowrap; flex: 1 0 auto; }
+.vv-switch [aria-pressed="true"], .vv-choose:hover { color: white; background: #086641; box-shadow: 0 2px 6px #06472b25; }
+svg { flex-shrink: 0; width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.vv-search { display: flex; align-items: center; position: relative; margin-bottom: 12px; }
+.vv-search svg { position: absolute; left: 14px; color: var(--ink-500); pointer-events: none; }
+input { font: inherit; width: 100%; padding: 12px 12px 12px 42px; border: 1px solid var(--ink-300); border-radius: 12px; background: transparent; color: inherit; font-size: 16px; }
+input::placeholder { opacity: 1; color: var(--ink-500); }
+ul { list-style: none; padding: 0; max-height: clamp(14rem, 100svh - 408px, 26rem); overflow: auto; margin: 0; }
+li { display: flex; align-items: center; gap: 8px; border-top: 1px solid var(--ink-150); padding: 9px 5px; scroll-margin-block: 8px; }
+li:first-child { border: none; }
+li:hover { background: color-mix(in srgb, var(--soft) 45%, transparent); }
+li a { flex: 1; font-weight: 600; font-size: 1rem; line-height: 1.35; color: var(--ink-800); text-decoration: none; padding: 4px 0; }
+li a:hover { color: var(--green); text-decoration: underline; }
+small { display: block; font-size: .85rem; line-height: 1.5; font-weight: 400; margin-top: 4px; color: var(--ink-500); }
+.vv-note, [data-vv-empty] { font-size: .9rem; line-height: 1.5; margin: 12px 0 0; color: var(--ink-600); }
+.vv-choose { color: var(--green); background: var(--soft); padding: 8px 14px; }
+@media (max-width: 600px) {
+	.vv-switch { width: 100%; }
+	.vv-switch button { padding-inline: 8px; }
+	.vv-choose { padding-inline: 9px; font-size: .85rem; }
+	li { padding-inline: 1px; }
+}
+</style>

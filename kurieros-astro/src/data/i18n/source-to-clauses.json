@@ -3669,6 +3669,154 @@
       ]
     ]
   },
+  "vkusvill-auto-courier": {
+    "shortDescription": [
+      [
+        "c_652780c5",
+        "."
+      ],
+      [
+        "c_b981e886",
+        "."
+      ]
+    ],
+    "description": [
+      [
+        "c_9fef50ef",
+        "."
+      ],
+      [
+        "c_1dab6886",
+        "."
+      ],
+      [
+        "c_ce1dc165",
+        "."
+      ]
+    ],
+    "requirements": [
+      [
+        [
+          "c_8b408d51",
+          "."
+        ]
+      ],
+      [
+        [
+          "c_00bf3372",
+          "."
+        ]
+      ],
+      [
+        [
+          "c_30f34c67",
+          "."
+        ]
+      ]
+    ],
+    "benefits": [
+      [
+        [
+          "c_c397e355",
+          "."
+        ]
+      ],
+      [
+        [
+          "c_7b67a496",
+          "."
+        ]
+      ]
+    ],
+    "requiredDocuments": [
+      [
+        [
+          "c_c11bfc92",
+          "."
+        ]
+      ],
+      [
+        [
+          "c_04b91eaf",
+          "."
+        ]
+      ]
+    ]
+  },
+  "vkusvill-bike-courier": {
+    "shortDescription": [
+      [
+        "c_df3b922e",
+        "."
+      ],
+      [
+        "c_b7c68576",
+        "."
+      ],
+      [
+        "c_4285782f",
+        "."
+      ]
+    ],
+    "description": [
+      [
+        "c_73789ff0",
+        "."
+      ],
+      [
+        "c_2c508814",
+        "."
+      ]
+    ],
+    "requirements": [
+      [
+        [
+          "c_a23cf6ef",
+          "."
+        ]
+      ],
+      [
+        [
+          "c_fad49082",
+          "."
+        ]
+      ],
+      [
+        [
+          "c_30f34c67",
+          "."
+        ]
+      ]
+    ],
+    "benefits": [
+      [
+        [
+          "c_c397e355",
+          "."
+        ]
+      ],
+      [
+        [
+          "c_7b67a496",
+          "."
+        ]
+      ]
+    ],
+    "requiredDocuments": [
+      [
+        [
+          "c_c11bfc92",
+          "."
+        ]
+      ],
+      [
+        [
+          "c_04b91eaf",
+          "."
+        ]
+      ]
+    ]
+  },
   "voxys-call-center-operator": {
     "shortDescription": [
       [

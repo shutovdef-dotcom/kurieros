@@ -6,8 +6,11 @@ on:
       sitemap_url:
         description: Sitemap URL to submit to Google Search Console.
         required: false
-        type: string
+        type: choice
         default: https://kurerok.ru/sitemap-index.xml
+        options:
+          - https://kurerok.ru/sitemap-index.xml
+          - https://kurerok.ru/sitemap-vkusvill-0.xml
   workflow_run:
     workflows: ["Deploy Astro to Timeweb"]
     types: [completed]
@@ -49,8 +52,13 @@ jobs:
         run: |
           set -euo pipefail
           sitemap_url="${INPUT_SITEMAP_URL:-https://kurerok.ru/sitemap-index.xml}"
-          if ! printf '%s' "$sitemap_url" | grep -Eq '^https://kurerok\.ru/sitemap-index\.xml$'; then
-            echo "::error::Only https://kurerok.ru/sitemap-index.xml is allowed, got: $sitemap_url"
+          if [[ "$sitemap_url" == 'https://kurerok.ru/sitemap-vkusvill-0.xml' ]]; then
+            if [[ "$GITHUB_EVENT_NAME" != 'workflow_dispatch' || "$GITHUB_REF" != 'refs/heads/main' ]]; then
+              echo '::error::The VkusVill sitemap can only be submitted manually from main.'
+              exit 1
+            fi
+          elif [[ "$sitemap_url" != 'https://kurerok.ru/sitemap-index.xml' ]]; then
+            echo '::error::Unsupported sitemap URL.'
             exit 1
           fi
           echo "sitemap_url=$sitemap_url" >> "$GITHUB_OUTPUT"
@@ -92,6 +100,7 @@ jobs:
         run: npm ci
 
       - name: Submit sitemap index to Google Search Console
+        if: steps.params.outputs.sitemap_url == 'https://kurerok.ru/sitemap-index.xml'
         env:
           GOOGLE_SEARCH_CONSOLE_ACCESS_TOKEN: ${{ steps.google-auth.outputs.access_token }}
         run: |
@@ -102,6 +111,15 @@ jobs:
             --require-url=https://kurerok.ru/sravnenie-zarplat-kurerov-sankt-peterburg/ \
             --require-pattern='^https://kurerok\.ru/sravnenie-zarplat-kurerov-' \
             --min-required-pattern-count=1000
+
+      - name: Submit the verified VkusVill sitemap to Google Search Console
+        if: github.event_name == 'workflow_dispatch' && steps.params.outputs.sitemap_url == 'https://kurerok.ru/sitemap-vkusvill-0.xml'
+        env:
+          GOOGLE_SEARCH_CONSOLE_ACCESS_TOKEN: ${{ steps.google-auth.outputs.access_token }}
+        run: |
+          npm run google:sitemap:submit -- \
+            --confirm-submit --vkusvill \
+            --sitemap=https://kurerok.ru/sitemap-vkusvill-0.xml
 
       - name: Upload sitemap submit report
         if: always()

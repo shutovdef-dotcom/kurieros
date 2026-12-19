@@ -5,6 +5,10 @@ import Footer from '../../components/Footer.astro';
 import VacancyStickyApply from '../../components/VacancyStickyApply.astro';
 import ReviewsBlock from '../../components/ReviewsBlock.astro';
 import VacancyBreadcrumb from '../../components/vacancy/VacancyBreadcrumb.astro';
+import VkusvillLandingHero from '../../components/vacancy/VkusvillLandingHero.astro';
+import VkusvillCityDetails from '../../components/vacancy/VkusvillCityDetails.astro';
+import { getVacancyDetailPath } from '../../utils/vacancyUrl';
+import VkusvillLocations from '../../components/VkusvillLocations.astro';
 import VacancyHero from '../../components/vacancy/VacancyHero.astro';
 import VacancyFactsTable from '../../components/vacancy/VacancyFactsTable.astro';
 import VacancyContentSections from '../../components/vacancy/VacancyContentSections.astro';
@@ -74,6 +78,10 @@ const isLeadFormUnavailable = isLeadFormMarker && !isLeadFormApply;
 const leadFormType = isLeadFormApply ? job.applyLink.slice('lead-form:'.length) : null;
 const hasApplyLink = !isLeadFormMarker && Boolean(job.applyLink && job.applyLink !== '#');
 const companyUrl = `/companies/${slugifyCompany(job.company)}/`;
+const isVkusvill = job.applyLink === 'lead-form:vkusvill';
+const otherVkusvillRole = isVkusvill && detailJobs.find(item =>
+	item.applyLink === job.applyLink && item.location === job.location && item.transport !== job.transport,
+);
 const matchingSource = vacancySources.find((source) => source.id === job.sourceId);
 const isCargoPartnership = matchingSource?.howToTemplate === 'cargo_driver';
 const matchingOffer =
@@ -191,7 +199,7 @@ const comparisonClause = comparisonAlternatives.length
 	: '';
 
 const buildVacancyDescription = (withBenefits: boolean): string =>
-	isCargoPartnership ? job.shortDescription : [
+	isVkusvill ? `${job.title}. Условия доставки, график и оплата. Найдите удобный адрес в списке или на карте и оставьте заявку по рекомендации курьера.` : isCargoPartnership ? job.shortDescription : [
 		`${job.salary} • ${job.details.schedule.toLowerCase()} • ${job.details.payment_freq.toLowerCase()}.`,
 		`${job.title}.`,
 		`${withBenefits ? benefitClause : ''}${comparisonClause}Отклик на вакансию ${companyShortName}.`,
@@ -323,7 +331,7 @@ const pickKbItemsForVacancy = (limit: number): KnowledgeItem[] => {
 		.map((entry) => entry.item);
 };
 
-const selectedKbItems = isCargoPartnership ? [] : pickKbItemsForVacancy(6);
+const selectedKbItems = isCargoPartnership || isVkusvill ? [] : pickKbItemsForVacancy(6);
 
 // Apply CTA — single source of truth in src/utils/applyCta.ts.
 // Drift between this and the JobCard copy of the computation directly
@@ -363,8 +371,8 @@ const howToSteps = buildVacancyHowToSteps({
 });
 const stepCountWord =
 	howToSteps.length === 1 ? 'шаг' : howToSteps.length < 5 ? 'шага' : 'шагов';
-const howToTitle = `Старт за ${howToSteps.length} ${stepCountWord}: ${job.title}`;
-const howToDescription = howToTemplate === 'cargo_driver'
+const howToTitle = isVkusvill ? 'Как подать заявку' : `Старт за ${howToSteps.length} ${stepCountWord}: ${job.title}`;
+const howToDescription = isVkusvill ? 'Выбор точки, заявка по рекомендации и согласование условий доставки.' : howToTemplate === 'cargo_driver'
 	? 'Порядок подключения к партнёру сервиса: анкета, проверка автомобиля и документов, условия сотрудничества и первые поездки.'
 	: `Пошаговый план: с чего начать работу в ${job.company}${jobCities[0] ? ` (${jobCities[0]})` : ''}, что подготовить и в какой срок реально выйти на первую смену.`;
 
@@ -374,6 +382,7 @@ const howToDescription = howToTemplate === 'cargo_driver'
 // `job.title` already includes the company + city, so we don't repeat
 // them in the opening sentence.
 const quickFactSummary = (() => {
+	if (isVkusvill) return job.shortDescription || job.title;
 	const parts: string[] = [];
 	parts.push(`${job.title}.`);
 	parts.push(`Доход — ${job.salary}, выплаты ${job.details.payment_freq.toLowerCase()}.`);
@@ -414,7 +423,7 @@ const sameRoleOtherCities = selectTopN(
 );
 
 const jobPostingSchema =
-	vacancyIndexability.indexable &&
+	!isVkusvill && vacancyIndexability.indexable &&
 	job.roleTitle &&
 	datePosted
 	? buildJobPostingSchema({
@@ -484,7 +493,7 @@ const jobPostingSchema =
 const pageSchemaGraph = [
 	{
 		'@type': 'WebPage',
-		name: isCargoPartnership ? job.title : `${job.title} — Вакансия в ${job.company}`,
+		name: isVkusvill || isCargoPartnership ? job.title : `${job.title} — Вакансия в ${job.company}`,
 		description: vacancyDescription,
 		url: Astro.url.href,
 		...(contentUpdatedIso ? { dateModified: contentUpdatedIso } : {}),
@@ -499,13 +508,14 @@ const pageSchemaGraph = [
 			cssSelector: ['#vacancy-quick-summary-text'],
 		},
 	},
-	buildVacancyHowToSchema({
+	// The shared schema specifies a one-day turnaround, which is not established for referrals.
+	...(isVkusvill ? [] : [buildVacancyHowToSchema({
 		title: howToTitle,
 		description: howToDescription,
 		steps: howToSteps,
-	}),
+	})]),
 	...(jobPostingSchema ? [jobPostingSchema] : []),
-	...(isCargoPartnership ? [] : [buildVacancyFaqSchema(selectedKbItems)]),
+	...(isCargoPartnership || isVkusvill ? [] : [buildVacancyFaqSchema(selectedKbItems)]),
 	buildBreadcrumbSchema(
 		[
 			{ name: 'Главная', url: '/' },
@@ -530,81 +540,100 @@ const pageSchemaGraph = [
 
 	<main
 		class="vacancy-page"
+		data-vv-city={isVkusvill || undefined}
 		data-vacancy-source-slug={job.sourceSlug}
 		data-vacancy-indexability={vacancyIndexability.reason}
-		data-jobposting-rollout="aggressive_all_vacancies"
+		data-jobposting-rollout={isVkusvill ? 'unconfirmed_location' : 'aggressive_all_vacancies'}
 		data-analytics-company={job.company}
 		data-analytics-city={job.location}
 		data-analytics-transport={job.transport}
 	>
 		<div class="container container-narrow">
-			<VacancyBreadcrumb
-				job={job}
-				companyUrl={companyUrl}
-				cityClusterLink={cityClusterLink}
-			/>
-
-			<VacancyHero
-				job={job}
-				companyUrl={companyUrl}
-				cityLinks={cityLinks}
-				updatedDate={updatedDate}
-				isLeadFormApply={isLeadFormApply}
-				isLeadFormUnavailable={isLeadFormUnavailable}
-				leadFormType={leadFormType}
-				salaryMaxNumeric={salaryMaxNumeric}
-				applyLabel={applyLabel}
-				employmentTypeText={employmentTypeText}
-			/>
-
-			<VacancyFactsTable factCards={factCards} />
-			{cityClusterLink && <VacancyCityClusterLink link={cityClusterLink} />}
-			<VacancySubjectVariants variants={job.subjectVariants} jobSlug={job.slug} />
-
-			<div class="vacancy-content-grid">
-				<div class="vacancy-main">
-					<VacancyContentSections job={job} />
-
-					{!isCargoPartnership && <VacancyKnowledgeBase
-						companyName={job.company}
-						updatedDate={updatedDate}
-						items={selectedKbItems}
-					/>}
-
-					<VacancyQuickSummary summary={quickFactSummary} isPartnership={isCargoPartnership} />
-
-					<VacancyHowTo
+			{isVkusvill ? (
+				<>
+					<VkusvillLandingHero jobs={[job]} employmentTypeText={employmentTypeText} />
+					<VkusvillLocations city={job.location} transport={job.transport} />
+					<VkusvillCityDetails
+						job={job}
 						title={howToTitle}
-						description={howToDescription}
 						steps={howToSteps}
+						otherRoleHref={otherVkusvillRole ? getVacancyDetailPath(otherVkusvillRole) : undefined}
+						applyLabel={applyLabel}
+						salaryMaxNumeric={salaryMaxNumeric}
+					/>
+					<VacancySimilar jobs={similarJobs} />
+					<VacancyOtherCities jobs={sameRoleOtherCities} currentCity={job.location} />
+				</>
+			) : (
+				<>
+					<VacancyBreadcrumb
+						job={job}
+						companyUrl={companyUrl}
+						cityClusterLink={cityClusterLink}
 					/>
 
-					{incomeScenarios && (
-						<VacancyIncomeScenarios
-							formattedHourlyRate={formattedHourlyRate ?? ''}
-							scenarios={incomeScenarios}
-							requiresSelfEmployedRegistration={requiresSelfEmployedRegistration}
+					<VacancyHero
+						job={job}
+						companyUrl={companyUrl}
+						cityLinks={cityLinks}
+						updatedDate={updatedDate}
+						isLeadFormApply={isLeadFormApply}
+						isLeadFormUnavailable={isLeadFormUnavailable}
+						leadFormType={leadFormType}
+						salaryMaxNumeric={salaryMaxNumeric}
+						applyLabel={applyLabel}
+						employmentTypeText={employmentTypeText}
+					/>
+					<VacancyFactsTable factCards={factCards} />
+					{cityClusterLink && <VacancyCityClusterLink link={cityClusterLink} />}
+					<VacancySubjectVariants variants={job.subjectVariants} jobSlug={job.slug} />
+
+					<div class="vacancy-content-grid">
+						<div class="vacancy-main">
+							<VacancyContentSections job={job} />
+
+							{!isCargoPartnership && <VacancyKnowledgeBase
+								companyName={job.company}
+								updatedDate={updatedDate}
+								items={selectedKbItems}
+							/>}
+
+							<VacancyQuickSummary summary={quickFactSummary} isPartnership={isCargoPartnership} />
+
+							<VacancyHowTo
+								title={howToTitle}
+								description={howToDescription}
+								steps={howToSteps}
+							/>
+
+							{incomeScenarios && (
+								<VacancyIncomeScenarios
+									formattedHourlyRate={formattedHourlyRate ?? ''}
+									scenarios={incomeScenarios}
+									requiresSelfEmployedRegistration={requiresSelfEmployedRegistration}
+								/>
+							)}
+
+							<VacancySimilar jobs={similarJobs} />
+
+							<VacancyOtherCities jobs={sameRoleOtherCities} currentCity={jobCities[0] ?? 'здесь'} />
+						</div>
+
+						<VacancySidebar
+							job={job}
+							isLeadFormApply={isLeadFormApply}
+							isLeadFormUnavailable={isLeadFormUnavailable}
+							leadFormType={leadFormType}
+							salaryMaxNumeric={salaryMaxNumeric}
+							applyLabel={applyLabel}
+							employmentTypeText={employmentTypeText}
+							calculatorModel={calculatorModel}
 						/>
-					)}
+					</div>
 
-					<VacancySimilar jobs={similarJobs} />
-
-					<VacancyOtherCities jobs={sameRoleOtherCities} currentCity={jobCities[0] ?? 'здесь'} />
-				</div>
-
-				<VacancySidebar
-					job={job}
-					isLeadFormApply={isLeadFormApply}
-					isLeadFormUnavailable={isLeadFormUnavailable}
-					leadFormType={leadFormType}
-					salaryMaxNumeric={salaryMaxNumeric}
-					applyLabel={applyLabel}
-					employmentTypeText={employmentTypeText}
-					calculatorModel={calculatorModel}
-				/>
-			</div>
-
-			<ReviewsBlock jobId={job.id} company={job.company} />
+					<ReviewsBlock jobId={job.id} company={job.company} />
+				</>
+			)}
 		</div>
 		<VacancyStickyApply
 			job={job}
@@ -688,5 +717,28 @@ const pageSchemaGraph = [
 		--vacancy-shadow: var(--shadow-md);
 		--vacancy-shadow-strong: var(--shadow-lg);
 		background: var(--ink-50);
+	}
+	:global(:root body[data-design="astra-blue"]) main.vacancy-page[data-vv-city] { padding-top: 8px; }
+	.vacancy-page[data-vv-city] {
+		--vv-accent: #09693d;
+		--vv-edge: #add8bf;
+		--vv-surface: #effaf3;
+		--vacancy-ink: #172539;
+		--vacancy-muted: #39495b;
+		--vacancy-card: #fff;
+		--vacancy-border: #d7e1e9;
+	}
+	:global(:where(html, body).dark-mode) .vacancy-page[data-vv-city] {
+		--vv-accent: #86e5ae;
+		--vv-edge: #306749;
+		--vv-surface: #102e25;
+		--vacancy-ink: #f3f7fa;
+		--vacancy-muted: #c5d2de;
+		--vacancy-card: #1b2532;
+		--vacancy-border: #344356;
+	}
+	:global(:root body[data-design="astra-blue"]) .vacancy-page[data-vv-city] :global(.vacancy-sticky-apply) {
+		background: #107444;
+		color: #fff;
 	}
 </style>

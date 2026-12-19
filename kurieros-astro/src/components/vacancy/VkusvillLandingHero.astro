@@ -1,0 +1,282 @@
+---
+import type { GeneratedJob } from '../../data/vacancyTypes';
+import { hasVkusvillDailyEstimate, vkusvillEstimateLabel } from '../../data/sources/vkusvill';
+import { getCityHref } from '../../utils/cities';
+import { formatRussianPlural } from '../../utils/format';
+import { getLeadFormEligibility } from '../../utils/leadFormEligibility';
+import { getApplyCta } from '../../utils/applyCta';
+import { byCity, type Point } from '../../utils/vkusvillLocations';
+import VkusvillTransportIcon from './VkusvillTransportIcon.astro';
+import vacancyShareUrl from '../../scripts/vacancyShare.js?url';
+
+interface Props {
+  jobs: GeneratedJob[];
+  point?: Point;
+  label?: string;
+  count?: number;
+  employmentTypeText?: string;
+}
+const { jobs, point, label, count, employmentTypeText } = Astro.props;
+const [first] = jobs;
+const city = first.location;
+const cityRole = !label;
+const places = count ?? byCity.get(city)?.length ?? 0;
+const mapText = point ? 'Показать на карте' : places + ' ' + formatRussianPlural(places, ['точка','точки','точек']) + ' на карте';
+const estimate = hasVkusvillDailyEstimate(city);
+const title = cityRole ? first.title.replace(' — ' + city, '') : 'Курьер ВкусВилл';
+const intro = !cityRole
+  ? 'Личное авто или электровелосипед — свой или от ВкусВилла.'
+  : first.transport === 'auto'
+    ? 'Развозите заказы на своём авто в удобном районе.'
+    : 'Возьмите электровелосипед ВкусВилла или работайте на своём.';
+const timing = estimate ? 'Возможны ежедневные выплаты.' : 'Согласуйте часы доставки на точке.';
+const shareTargets = [
+  ['telegram', 'Telegram'], ['whatsapp', 'WhatsApp'], ['vk', 'ВКонтакте'],
+  ['max', 'МАХ'], ['copy', 'Скопировать ссылку'], ['native', 'Ещё…'],
+];
+---
+<div class="vv-trail">
+  <nav aria-label="Хлебные крошки">
+    <a href="/">КурьерОК</a>
+    <span aria-hidden="true">/</span>
+    <a href={getCityHref(city)}>{city}</a>
+    <span aria-hidden="true">/</span>
+    <a href="/companies/vkusvill/">ВкусВилл</a>
+  </nav>
+
+  {cityRole && <div class="share-wrap">
+    <button type="button" class="vv-share" aria-label="Поделиться вакансией" aria-controls="share-menu"
+      aria-expanded="false" data-share-vacancy data-share-slug={first.slug}
+      data-share-title={first.title} data-share-salary={estimate ? first.salary + '. ' + vkusvillEstimateLabel(first.transport) : first.salary}>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
+        <path d="M8.6 13.5l6.8 4m0-11l-6.8 4"/>
+      </svg>
+      <span>Поделиться</span>
+    </button>
+    <div class="share-dropdown" id="share-menu" hidden>
+      {shareTargets.map(([target, name]) =>
+        <button type="button" class:list={['share-option', { 'share-option-native': target === 'native' }]}
+          data-share-target={target} hidden={target === 'native'}>{name}</button>
+      )}
+    </div>
+    <span class="sr-only" role="status" data-share-status></span>
+  </div>}
+</div>
+
+<header class="vv-landing" data-vv-hero>
+  <div class="vv-heading">
+    <h1>
+      <span class="vv-title">{title}</span>
+      <span class:list={['vv-location', {'vv-location-long': !!label || city.length > 20}]}>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M20 10c0 5-6 10-8 12C10 20 4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.8"/>
+        </svg>
+        {label ? city + ', ' + label : city}
+      </span>
+    </h1>
+    <div class="vv-bag">
+      <img src="/svg/vkusvill-delivery.svg" alt="" width="424" height="372" decoding="async" />
+      {cityRole && <span class="vv-patch"><VkusvillTransportIcon auto={first.transport === 'auto'} /></span>}
+    </div>
+  </div>
+  <div class="vv-offer">
+    {estimate && !cityRole ? (
+      <dl class="vv-rates" aria-label="Оценки дохода за день">
+        {jobs.map(job => <div data-vv-rate={job.transport}>
+          <dt>{job.transport === 'auto' ? 'Авто' : 'Вело'}</dt>
+          <dd><strong>{job.salary}</strong><small>{vkusvillEstimateLabel(job.transport)}</small></dd>
+        </div>)}
+      </dl>
+    ) : (
+      <>
+        <strong class="vv-salary">{first.salary}</strong>
+        <p class="vv-caption">{estimate
+          ? vkusvillEstimateLabel(first.transport) + ' для Москвы и области. Сумма зависит от длительности смены и числа заказов.'
+          : 'Тариф и частоту выплат уточните на выбранной точке.'}</p>
+      </>
+    )}
+    <p class="vv-intro">{intro} {cityRole && timing}</p>
+    {!cityRole && <h2 id="vv-apply">Откликнуться по рекомендации</h2>}
+    <div class:list={['vv-actions', { 'vv-modes': !cityRole }]}>
+      {jobs.map(job => {
+        const {applyLabel, salaryMaxNumeric} = getApplyCta(job);
+        const auto = job.transport === 'auto';
+        const available = getLeadFormEligibility(job).eligible;
+        return (
+          <button type="button" class:list={['vv-action', {'apply-btn-hero': cityRole}]}
+            disabled={!available}
+            aria-label={cityRole || !available ? undefined : auto ? 'Откликнуться автокурьером' : 'Откликнуться велокурьером'}
+            data-apply-cta
+            data-apply-position={cityRole ? 'vacancy_hero' : 'vkusvill_location'}
+            data-apply-company={job.company}
+            data-apply-city={city}
+            data-apply-transport={job.transport}
+            data-apply-employment={employmentTypeText ?? job.details.employment_type}
+            data-apply-salary-max={salaryMaxNumeric || ''}
+            data-apply-vacancy-id={job.id}
+            data-apply-vacancy-slug={job.slug}
+            data-apply-source-slug={job.sourceSlug}
+            data-vkusvill-point-id={point?.id}
+            data-lead-form-type={available ? 'vkusvill' : undefined}>
+            {!cityRole && <VkusvillTransportIcon auto={auto} />}
+            {!available ? 'Отклик недоступен' : cityRole ? applyLabel : auto ? 'Автокурьер' : 'Велокурьер'}
+            {cityRole && available && <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 12h16m-7-7 7 7-7 7"/>
+            </svg>}
+          </button>
+        );
+      })}
+      <a class="vv-points-link" href={point ? '#vv-place-title' : '#vv-map'} aria-label={mapText}>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16m6-14v16" />
+        </svg>
+        <span class="vv-map-full">{mapText}</span>
+        <span class="vv-map-short">На карте</span>
+      </a>
+    </div>
+    <p class="vv-caption">{cityRole ? 'Заявка по рекомендации курьера.' : point ? 'Адрес уже выбран.' : 'Укажите адрес в анкете.'} Наличие мест уточняйте при звонке.</p>
+  </div>
+</header>
+{cityRole && <script is:inline type="module" src={vacancyShareUrl}></script>}
+
+<style>
+  .vv-trail, .vv-trail nav, .vv-share, .vv-location, .vv-action, .vv-points-link {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .vv-trail { justify-content: space-between; font-size: .9rem; color: var(--ink-600); min-height: 44px; margin-bottom: 10px; }
+  .vv-trail nav { flex-wrap: wrap; row-gap: 2px; }
+  .vv-trail a { color: inherit; text-decoration: none; }
+  .vv-trail a:hover { text-decoration: underline; }
+  button { font: inherit; cursor: pointer; border: 0; color: inherit; background: none; }
+  .share-wrap { position: relative; }
+  .vv-share { min-height: 44px; padding: 0 6px; justify-content: center; }
+  .share-dropdown { position: absolute; z-index: 4; right: 0; top: 100%; background: var(--ink-0); border: 1px solid var(--ink-200); box-shadow: var(--shadow-md); padding: 6px; border-radius: 14px; min-width: 210px; }
+  .share-option { text-align: left; padding: 10px; width: 100%; min-height: 42px; border-radius: 10px; }
+  .share-option:hover, .vv-share:hover { background: var(--ink-100); }
+  .vv-landing {
+    --fg: #10382d;
+    --accent: #04633a;
+    --subtle: #38594e;
+    --edge: #b6dfcb;
+    --paper: #effbf2;
+    --wash: #cbf3d9;
+    --button: #04723e;
+    --on-button: white;
+    --on-hover: #00532d;
+    --space: clamp(22px, 3.2vw, 40px);
+    position: relative;
+    background: linear-gradient(110deg, var(--paper) 35%, var(--wash));
+    color: var(--fg);
+    border: 1px solid var(--edge);
+    border-radius: 24px;
+    padding: var(--space);
+    overflow-wrap: anywhere;
+    line-height: 1.45;
+  }
+  :global(:where(body, html).dark-mode) .vv-landing {
+    --fg: #f3fff6;
+    --accent: #94f4b3;
+    --subtle: #c1e1d3;
+    --edge: #306749;
+    --paper: #0e2e25;
+    --wash: #14523c;
+    --button: #8af0ac;
+    --on-button: #093824;
+    --on-hover: #adffc8;
+  }
+  .vv-heading, .vv-offer { width: 61%; }
+  .vv-bag { position: absolute; right: 2%; width: 37%; top: 50%; transform: translateY(-50%); }
+  .vv-bag img { display: block; width: 100%; height: auto; }
+  .vv-patch {
+    display: grid;
+    place-items: center;
+    position: absolute;
+    bottom: 8%;
+    right: 9%;
+    width: 24%;
+    aspect-ratio: 1;
+    color: #093824;
+    background: #ffe597;
+    border-radius: 50%;
+    box-shadow: 0 3px 4px #053c2a26;
+    outline: 3px solid white;
+    transform: rotate(7deg);
+  }
+  .vv-patch :global(svg) { width: 68%; height: 68%; }
+  .vv-landing h1, .vv-landing p, .vv-landing h2 { margin: 0; }
+  .vv-landing[data-vv-hero] h1 { font-size: clamp(1.95rem, 3.65vw, 3.1rem); line-height: 1.06; letter-spacing: -.042em; font-weight: 780; color: var(--fg); }
+  .vv-location { font-size: clamp(1rem, 1.55vw, 1.25rem); color: var(--subtle); letter-spacing: -.01em; font-weight: 550; margin-top: 12px; line-height: 1.3; align-items: flex-start; }
+  .vv-location svg { flex: none; height: 1.3em; color: var(--accent); }
+  .vv-salary { display: block; font-size: clamp(1.65rem, 2.7vw, 2.3rem); font-weight: 750; line-height: 1.15; letter-spacing: -.03em; color: var(--accent); margin: 20px 0 6px; }
+  .vv-rates { margin: 14px 0 0; line-height: 1.3; }
+  .vv-rates div { display: grid; grid-template-columns: 3.2rem minmax(0, 1fr); align-items: baseline; gap: 6px; }
+  .vv-rates div + div { border-top: 1px solid var(--edge); margin-top: 7px; padding-top: 7px; }
+  .vv-rates dt { font-weight: 650; }
+  .vv-rates dd { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; margin: 0; }
+  .vv-rates strong { font-size: clamp(1.04rem, 1.6vw, 1.3rem); color: var(--accent); letter-spacing: -.02em; }
+  .vv-rates small { font-size: .85rem; color: var(--subtle); }
+  .vv-caption { font-size: .9rem; line-height: 1.45; color: var(--subtle); }
+  .vv-landing .vv-intro { margin: 14px 0 18px; font-size: 1.08rem; line-height: 1.5; text-wrap: pretty; }
+  #vv-apply { scroll-margin-top: 104px; font-size: 1rem; line-height: 1.3; margin-bottom: 10px; color: var(--fg); }
+  .vv-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; }
+  .vv-action, .vv-points-link { min-height: 50px; border-radius: 13px; font-size: 1rem; font-weight: 680; padding: 10px 20px; justify-content: center; }
+  .vv-action { background: var(--button); color: var(--on-button); }
+  .vv-action:hover { background: var(--on-hover); }
+  .vv-action:disabled { opacity: .7; cursor: default; }
+  .vv-points-link { color: var(--accent); border: 1px solid currentColor; text-decoration: none; }
+  .vv-points-link:hover { background: var(--wash); }
+  .vv-map-short { display: none; }
+  .vv-modes .vv-action { padding-inline: 14px; }
+  .vv-modes .vv-points-link { padding: 8px 0; min-height: 44px; border: 0; font-size: .93rem; }
+  @media (max-width: 980px) {
+    .vv-heading, .vv-offer { width: 65%; }
+    .vv-bag { width: 32%; }
+    .vv-action, .vv-points-link { padding-inline: 14px; }
+  }
+  @media (max-width: 760px) {
+    .vv-landing { --space: clamp(16px, 4vw, 24px); border-radius: 18px; }
+    .vv-heading, .vv-offer { width: auto; }
+    .vv-heading { display: grid; grid-template-columns: minmax(0, 1fr) min(33%, 144px); align-items: center; column-gap: 4px; }
+    .vv-heading h1 { display: contents; }
+    .vv-title { grid-row: 1; }
+    .vv-location { grid-row: 2; grid-column: 1; }
+    .vv-bag { position: relative; width: 100%; top: auto; right: auto; transform: none; grid-row: 1 / 3; grid-column: 2; }
+    .vv-patch { width: 33%; outline-width: 1.5px; }
+    .vv-landing[data-vv-hero] h1 { font-size: clamp(1.55rem, 6.7vw, 2rem); }
+    .vv-location { margin-top: 9px; gap: 4px; font-size: .96rem; }
+    .vv-location svg { width: 17px; }
+    .vv-salary { margin-top: 14px; font-size: clamp(1.45rem, 6vw, 1.7rem); }
+    .vv-landing .vv-intro { font-size: .975rem; margin: 10px 0 14px; line-height: 1.42; }
+    .vv-caption { font-size: .84rem; }
+    .vv-actions { flex-wrap: nowrap; gap: 8px; }
+    .vv-action, .vv-points-link { flex: 1 0 auto; padding: 10px; gap: 6px; min-height: 46px; }
+    .vv-modes { display: grid; grid-template-columns: 1fr 1fr; }
+    .vv-modes .vv-points-link { grid-column: 1 / -1; padding: 4px; }
+  }
+  @media (max-width: 540px) {
+    .vv-heading:has(.vv-location-long) .vv-location { grid-column: 1 / -1; }
+    .vv-heading:has(.vv-location-long) .vv-bag { grid-row: 1; margin-block: -10px; }
+    .vv-trail { font-size: .8rem; margin-bottom: 6px; }
+    .vv-share { width: 40px; }
+    .vv-share span, .vv-map-full { display: none; }
+    .vv-map-short { display: inline; }
+    .vv-modes { gap: 3px 6px; margin-bottom: 4px; }
+    .vv-modes .vv-map-full { display: inline; }
+    .vv-modes .vv-map-short { display: none; }
+    .vv-action, .vv-points-link, .vv-modes .vv-action { padding-inline: 6px; font-size: .94rem; }
+  }
+  @media (max-width: 380px) {
+    .vv-rates { margin-top: 9px; }
+    .vv-rates div { grid-template-columns: 2.5rem minmax(0, 1fr); }
+    .vv-rates small { font-size: .8rem; }
+    .vv-actions { gap: 6px; }
+    .vv-location-long { margin-top: 4px; }
+    .vv-modes { row-gap: 2px; }
+    .vv-landing .vv-intro { margin-block: 8px 10px; }
+    .vv-action :global(svg) { display: none; }
+    .vv-trail nav { gap: 2px 6px; }
+  }
+</style>

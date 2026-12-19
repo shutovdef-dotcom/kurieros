@@ -1,9 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
   buildJobTranslationsBySource,
+  buildJobsFromVacancies,
   detailJobs,
 } from '../src/data/jobs';
 import { vacancySources } from '../src/data/vacancies';
+import { retiredVacancyRoutes } from '../src/data/retiredVacancyRoutes';
+import { burgerKingSource } from '../src/data/sources/burger-king';
+import { tBankSources } from '../src/data/sources/tbank';
 import { ozonVacancySources } from '../src/data/ozonOffers';
 import archivedFreshBaseline from '../src/data/seoTitleTestBaseline.json';
 import expandedBaseline from '../src/data/seoExpandedTitleBaseline.json';
@@ -114,17 +118,36 @@ describe('search title experiments', () => {
       expect(rows.reduce((sum, row) => sum + row.baseline.clicks, 0)).toBe(arm.clicks);
     }
 
+    // Keep checking all original title claims, including the 13 paused URLs.
+    // Only the two affected sources may supply historical rows.
+    const historicalJobs = buildJobsFromVacancies([
+      burgerKingSource,
+      ...tBankSources.filter((source) => source.slug === 'tbank-outbound-b2b-operator'),
+    ], 'ru', { surface: 'detail' });
+    const historyBySlug = new Map(historicalJobs.map((job) => [job.slug, job]));
+    const retiredBySlug = new Map(retiredVacancyRoutes.map((route) => [route.slug, route]));
     const cohortIds = new Set<number>();
+    const pausedSources: string[] = [];
     for (const row of expandedBaseline.cohorts) {
-      const job = jobsBySlug.get(row.slug);
+      const active = jobsBySlug.get(row.slug);
+      const retired = retiredBySlug.get(row.slug);
+      if (retired) {
+        expect(active, row.slug).toBeUndefined();
+        expect(retired, row.slug).toMatchObject({
+          reason: 'partner_form_unavailable', sourceSlug: row.sourceSlug, city: row.city,
+          id: expectedIdsBySlug.get(row.slug),
+        });
+        pausedSources.push(row.sourceSlug);
+      }
+      const job = retired ? historyBySlug.get(row.slug) : active;
       const experiment = getVacancyTitleExperiment(row.slug);
       const armEmoji = emojiByArm[row.arm];
       const titleIncome = incomeArms.has(row.arm);
       const title = row.title;
 
-      expect(job, `${row.slug} resolves to an active detail job`).toBeDefined();
+      expect(job, `${row.slug} resolves to its original detail job`).toBeDefined();
       expect(job?.id).toBeGreaterThan(0);
-      expect(cohortIds.has(job!.id), `${row.slug} has a unique active ID`).toBe(false);
+      expect(cohortIds.has(job!.id), `${row.slug} has a unique historical ID`).toBe(false);
       cohortIds.add(job!.id);
       const frozenId = expectedIdsBySlug.get(row.slug);
       if (frozenId !== undefined) expect(job?.id).toBe(frozenId);
@@ -174,6 +197,9 @@ describe('search title experiments', () => {
       }
     }
     expect(cohortIds.size).toBe(691);
+    expect(pausedSources).toHaveLength(13);
+    expect(pausedSources.filter((slug) => slug === 'burger-king-cook-cashier')).toHaveLength(11);
+    expect(pausedSources.filter((slug) => slug === 'tbank-outbound-b2b-operator')).toHaveLength(2);
   });
 
   it('uses current partner facts for the Horugvino source and does not add an unassigned Kemerovo title', () => {

@@ -5,6 +5,7 @@ import { getCityHref } from '../../utils/cities';
 import { formatRussianPlural } from '../../utils/format';
 import { formatMoneyPerMonth } from '../../utils/money';
 import { getVacancyDetailPath } from '../../utils/vacancyUrl';
+import VkusvillCityDirectory from './VkusvillCityDirectory.astro';
 import {
   orderGuideCities,
   pickGuideVacancyExamples,
@@ -18,6 +19,7 @@ type Props = {
 };
 
 const { company, guide, updatedDate, featuredReviews } = Astro.props as Props;
+const isVkusvill = company.slug === 'vkusvill';
 const isCargoPartnership = company.name === 'Яндекс Доставка';
 
 const salaryLabel =
@@ -131,6 +133,8 @@ const decisionRows = [
       </aside>
     </section>
 
+    {isVkusvill && <VkusvillCityDirectory jobs={company.jobs} />}
+
     <section class="eg-verdict" aria-labelledby="company-guide-verdict">
       <div class="eg-section-head">
         <p class="eg-kicker">Короткий вывод</p>
@@ -177,7 +181,7 @@ const decisionRows = [
       </ol>
     </section>
 
-    <section class="eg-vacancies" id="company-vacancies" aria-labelledby="company-guide-vacancies">
+    {!isVkusvill && <section class="eg-vacancies" id="company-vacancies" aria-labelledby="company-guide-vacancies">
       <div class="eg-section-head eg-section-head-row">
         <div>
           <p class="eg-kicker">Вакансии</p>
@@ -201,9 +205,9 @@ const decisionRows = [
           </article>
         ))}
       </div>
-    </section>
+    </section>}
 
-    {visibleCities.length > 0 && (
+    {!isVkusvill && visibleCities.length > 0 && (
       <section class="eg-cities" aria-labelledby="company-guide-cities">
         <div class="eg-section-head">
           <p class="eg-kicker">Города</p>

@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "id": "all-vacancy-title-redesign-cpa-release-2026-10-13",
-  "reviewReason": "User-authorized combined release: 104 unverified MTS city routes, 15 paused Voxys and 179 X5 routes with disabled partner link are retained as noindex pages; 21 verified cargo routes added. All 6685 prior vacancy URLs remain available, zero missing; 6408 active JobPosting pages. Sitemap shrinks by 278 URLs including the inactive company hub. Canonicals checked and unchanged blog release retained.",
+  "id": "vkusvill-and-paused-offers-2026-12-19",
+  "reviewReason": "Reviewed all 758 additions and 397 removals against the live sitemaps. The new cohort contains 222 role pages, 391 addresses, 88 local collections and a company page, plus 28 city and 28 salary pages. Four paused partner offers retain 394 historical URLs and 3 inactive company URLs with noindex. The remaining 6014 JobPosting URLs are unchanged. Referral locations remain outside JobPosting pending verified hiring.",
   "reviewedSurfaceUrlSetHashes": [
-    "a376b9aa9f19521a983f30ddeecf7a465cc40b829b5fd9919255ac1424014412"
+    "91a0fa9f043d76d20e0b79a677610e2b9c17a98961163dc3a76bff7da391dc0f"
   ],
   "blogReleaseSlugs": [
     "skolko-zarabatyvaet-kurer-yandex-eda-2026"
@@ -15,54 +15,54 @@
   "report": {
     "schemaVersion": 1,
     "routes": {
-      "total": 9113,
-      "indexable": 8808,
-      "noindex": 305,
-      "urlSetHash": "fbdd67852e4bfdf6f3cc85d674c1a9692d2e4294b7fd3b6dc370367f7b5e6c51",
-      "indexableUrlSetHash": "51da76af17ac5651423f484b5c7e3f51a84779524773872e53483c8cf672e948"
+      "total": 9874,
+      "indexable": 9169,
+      "noindex": 705,
+      "urlSetHash": "bbfd9c8e248783b309e525d52ed32f2a26cdf498a2fb597d243dc3151edf660c",
+      "indexableUrlSetHash": "6330f525689e922cafdc47ea91cff35d5c0a0ed8852d1d04b602b54a36b0f17c"
     },
     "sitemap": {
-      "pageUrlCount": 8800,
-      "urlSetHash": "a376b9aa9f19521a983f30ddeecf7a465cc40b829b5fd9919255ac1424014412",
-      "rawXmlHash": "eb2915a90a1f1cc8e789c96ab6d14421ff4f7b914d68f336d1ccda3c2e208502",
+      "pageUrlCount": 9161,
+      "urlSetHash": "91a0fa9f043d76d20e0b79a677610e2b9c17a98961163dc3a76bff7da391dc0f",
+      "rawXmlHash": "9968c16ecfeb56651550ba16fda30f493ce9cf12b7d9d5f257ecd6a362b421d7",
       "blogUrlCount": 2,
       "blogUrlSetHash": "dff6d05907464ff6b9f39ac6197cafb28493c188a4c6d85c05cee01d41bb758f",
-      "nonBlogUrlCount": 8798,
-      "nonBlogUrlSetHash": "978d39311d0dd55e4a0bacac8264e4cbf26aad9fbceb5c5d40551878258bf588",
+      "nonBlogUrlCount": 9159,
+      "nonBlogUrlSetHash": "4f6ddba656a0349af6b3f066abec5c285e3511206b7df43d8e9097340e57e26d",
       "canonicalConflicts": []
     },
     "structuredData": {
-      "jobPostingPages": 6408,
-      "jobPostingItems": 6408,
-      "breadcrumbPages": 8804,
-      "breadcrumbItems": 8804
+      "jobPostingPages": 6014,
+      "jobPostingItems": 6014,
+      "breadcrumbPages": 8686,
+      "breadcrumbItems": 8686
     },
     "vacancies": {
-      "total": 6706,
-      "indexable": 6408,
-      "noindex": 298,
-      "jobPostingPages": 6408,
-      "breadcrumbPages": 6408,
+      "total": 6928,
+      "indexable": 6236,
+      "noindex": 692,
+      "jobPostingPages": 6014,
+      "breadcrumbPages": 6236,
       "indexabilityReasons": {
-        "google_full_restore": 5778,
-        "gsc_vacancy_intent": 18,
-        "gsc_valid_jobposting": 27,
-        "local_score": 509,
-        "top_city_allowlist": 76
+        "google_full_restore": 5646,
+        "gsc_vacancy_intent": 16,
+        "gsc_valid_jobposting": 26,
+        "local_score": 476,
+        "top_city_allowlist": 72
       }
     },
     "feeds": {
       "legacy": {
-        "offers": 9324,
-        "normalizedLandingUrls": 6300,
-        "sets": 837,
-        "physicalPictures": 12
+        "offers": 8987,
+        "normalizedLandingUrls": 5963,
+        "sets": 827,
+        "physicalPictures": 11
       },
       "pilot": {
-        "offers": 951,
-        "normalizedLandingUrls": 951,
+        "offers": 918,
+        "normalizedLandingUrls": 918,
         "sets": 50,
-        "physicalPictures": 12
+        "physicalPictures": 11
       }
     }
   }

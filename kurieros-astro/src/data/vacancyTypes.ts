@@ -4,6 +4,7 @@ export type TransportMode = 'foot' | 'auto' | 'bicycle' | 'remote' | 'office' | 
 export type TransportProvision =
   | 'own'
   | 'company'
+  | 'own_or_company'
   | 'not_required'
   | 'own_or_partner_rental';
 
@@ -43,6 +44,7 @@ export type IncomeCalculatorConfig = {
 export type VacancyHowToTemplate =
   | 'courier'
   | 'cargo_driver'
+  | 'vkusvill_referral'
   | 'bank_representative'
   | 'call_center'
   | 'office_employee'
@@ -191,7 +193,8 @@ export type VacancySource = {
    */
   content: VacancyContent;
   defaults: {
-    ageFrom: number;
+    /** Null when the source has not stated a minimum age. */
+    ageFrom: number | null;
     medicalBook?: MedicalBookRequirement;
     employmentFormats: EmploymentFormat[];
     schedule: string;

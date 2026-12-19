@@ -14,7 +14,7 @@ interface Props {
 const { job, companyUrl, cityClusterLink } = Astro.props;
 ---
 
-<nav class="breadcrumb" aria-label="Breadcrumb">
+<nav class="breadcrumb" aria-label="Навигация по вакансии">
 	<a href="/" data-t="nav.main">Главная</a> &gt;
 	{cityClusterLink && (
 		<>
@@ -26,14 +26,14 @@ const { job, companyUrl, cityClusterLink } = Astro.props;
 
 <style>
 	.breadcrumb {
-		margin-bottom: 2rem;
+		margin-bottom: 1.3rem;
 		font-size: 0.875rem;
 		color: var(--vacancy-muted);
 	}
-	.breadcrumb a {
-		color: var(--vacancy-action);
+	.breadcrumb :global(a) {
+		color: var(--brand-500);
 		text-decoration: none;
-		font-weight: 700;
+		font-weight: 500;
 	}
 	/* Dark-mode override: `--vacancy-action` resolves to `--dm-green-surface`
 	   (~#1d3a26) which is almost identical to the body background
@@ -42,11 +42,11 @@ const { job, companyUrl, cityClusterLink } = Astro.props;
 	:global(:where(html, body).dark-mode) .breadcrumb {
 		color: rgba(231, 234, 240, 0.72);
 	}
-	:global(:where(html, body).dark-mode) .breadcrumb a {
+	:global(:where(html, body).dark-mode) .breadcrumb :global(a) {
 		color: var(--brand-500, #6fd093);
 	}
-	:global(:where(html, body).dark-mode) .breadcrumb a:hover,
-	:global(:where(html, body).dark-mode) .breadcrumb a:focus-visible {
+	:global(:where(html, body).dark-mode) .breadcrumb :global(a):hover,
+	:global(:where(html, body).dark-mode) .breadcrumb :global(a):focus-visible {
 		color: var(--brand-600, #8adfa9);
 	}
 </style>

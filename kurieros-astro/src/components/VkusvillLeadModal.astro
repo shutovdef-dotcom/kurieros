@@ -1,0 +1,108 @@
+---
+const api = String(import.meta.env.PUBLIC_VKUSVILL_LEAD_API ?? '').trim();
+---
+<dialog id="vkusvill-lead-modal" class="ym-hide-content" data-api={api} aria-labelledby="vv-title" aria-describedby="vv-context">
+	<div class="vv-content">
+		<button class="vv-close" type="button" data-vv-close aria-label="Закрыть анкету">
+			<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M6 18L18 6"/></svg>
+		</button>
+		<p class="vv-brand">ВкусВилл</p>
+		<h2 id="vv-title">Заявка по рекомендации</h2>
+		<p id="vv-context"></p>
+		<p id="vv-status" role="status" tabindex="-1"></p>
+		<!-- Disable native network submission even before the script runs. -->
+		<form id="vkusvill-lead-form" method="dialog" autocomplete="off" hidden>
+			<fieldset disabled>
+				<legend class="sr-only">Данные кандидата</legend>
+				<label>Точка доставки
+					<select name="pointId" required></select>
+				</label>
+				<p class="vv-note">В анкете ВкусВилла нет поля для транспорта. При звонке уточните, на чём хотите доставлять заказы.</p>
+				<label>Фамилия и имя
+					<input type="text" class="ym-disable-keys" name="name" required maxlength="160" autocomplete="name" placeholder="Например, Иванов Иван" />
+				</label>
+				<div class="vv-pair">
+					<label>Телефон
+						<input class="ym-disable-keys" name="phone" type="tel" required maxlength="25" autocomplete="tel" placeholder="+7 900 000-00-00" />
+					</label>
+					<label>Гражданство
+						<input type="text" class="ym-disable-keys" name="citizenship" required maxlength="100" placeholder="Например, Россия" />
+					</label>
+				</div>
+				<label>Ваш ИНН
+					<input type="text" class="ym-disable-keys" name="inn" inputmode="numeric" required pattern="[0-9]{12}" maxlength="12" placeholder="12 цифр" autocomplete="off" />
+				</label>
+				<p class="vv-note">ИНН нужен для <a href="https://forms.yandex.ru/cloud/67c05818eb61466824a59758/" target="_blank" rel="noopener noreferrer">анкеты ВкусВилла</a>. КурьерОК передаёт данные через Cloudflare Workers и Яндекс Формы. КурьерОК не сохраняет анкету. По ИНН блокируем повторные заявки на 24 часа.</p>
+				<label class="vv-check">
+					<input type="checkbox" name="consent" required />
+					<span>Даю согласие на обработку данных анкеты КурьерОК и передачу во ВкусВилл для рассмотрения заявки. <a href="/privacy/#vkusvill" target="_blank" rel="noopener">Как используются данные</a></span>
+				</label>
+				<label class="vv-check">
+					<input type="checkbox" name="authorize" required />
+					<span>Поручаю КурьерОК заполнить и отправить за меня анкету с данными пригласившего курьера. По <a href="https://vkusvill-courier-programs.website.yandexcloud.net/" target="_blank" rel="noopener noreferrer">условиям программы</a> он может получить вознаграждение.</span>
+				</label>
+				<p id="vv-error" role="alert"></p>
+				<button type="submit" class="vv-primary">Отправить заявку</button>
+			</fieldset>
+		</form>
+		<button type="button" class="vv-primary" data-vv-close hidden>Закрыть</button>
+	</div>
+</dialog>
+
+<script>
+	import '../scripts/vkusvillLeadModal.js';
+</script>
+
+<style>
+	:global(html:has(#vkusvill-lead-modal[open])) { overflow: hidden; }
+	dialog {
+		position: fixed;
+		inset: 0;
+		width: min(510px, calc(100vw - 24px));
+		max-width: none;
+		max-height: calc(100vh - 32px);
+		max-height: calc(100dvh - 32px);
+		margin: auto;
+		padding: 0;
+		border: 1px solid var(--ink-200);
+		border-radius: 20px;
+		background: var(--ink-0);
+		color: var(--ink-700);
+		box-shadow: 0 16px 70px rgb(0 0 0 / 24%);
+		overscroll-behavior: contain;
+		overflow-y: auto;
+	}
+	dialog::backdrop { background: rgb(9 17 30 / 62%); }
+	.vv-content { padding: clamp(18px, 5vw, 28px); font-size: 15px; line-height: 1.45; }
+	button { font: inherit; cursor: pointer; }
+	.vv-close {
+		position: absolute; top: 8px; right: 8px; width: 44px; height: 44px;
+		display: grid; place-items: center; border: 0; border-radius: 50%; color: var(--ink-600); background: transparent;
+	}
+	.vv-close:hover { background: var(--ink-50); }
+	p, h2 { margin: 0; }
+	.vv-brand { color: #177441; font-weight: 700; }
+	:global(.dark-mode) .vv-brand { color: #80dbad; }
+	h2 { font-size: clamp(20px, 5vw, 24px); line-height: 1.2; margin: 6px 12px 4px 0; }
+	#vv-context, .vv-note { color: var(--ink-500); }
+	#vv-status:not(:empty) { padding: 14px; background: var(--ink-50); border-radius: 12px; margin-top: 20px; }
+	#vv-error:not(:empty) { background: var(--danger-bg); color: var(--danger-fg); padding: 10px; border-radius: 10px; }
+	#vv-error:empty { display: none; }
+	fieldset, .vv-pair { display: grid; gap: 14px; min-width: 0; padding: 0; border: 0; margin: 0; }
+	fieldset { margin-top: 18px; }
+	@media (min-width: 480px) { .vv-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+	label { display: grid; gap: 5px; font-size: 14px; font-weight: 500; min-width: 0; }
+	input:not([type="checkbox"]), select {
+		width: 100%; min-width: 0; max-width: 100%; border: 1px solid var(--ink-300); border-radius: 10px;
+		background: var(--ink-0); color: var(--ink-700); font: inherit; font-size: 16px; font-weight: 400;
+		padding: 10px 12px; min-height: 46px; text-overflow: ellipsis;
+	}
+	.vv-note { margin-top: -6px; font-size: 13px; }
+	.vv-check { grid-template-columns: 19px 1fr; gap: 10px; font-size: 13px; font-weight: 400; cursor: pointer; }
+	.vv-check input { width: 19px; height: 19px; margin: 1px 0; accent-color: #08733c; }
+	a { color: #08643f; text-decoration: underline; }
+	:global(.dark-mode) a { color: #91edbc; }
+	.vv-primary { width: 100%; min-height: 48px; background: #08733c; color: white; border-radius: 11px; border: 0; font-weight: 650; }
+	.vv-primary:hover { background: #065b31; }
+	.vv-primary[data-vv-close] { margin-top: 18px; }
+</style>

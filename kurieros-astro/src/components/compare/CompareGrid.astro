@@ -163,17 +163,11 @@ const colsClass = `compare-grid--cols-${Math.min(compareJobs.length, 12)}`;
     font-weight: 700;
     color: var(--text-muted);
     font-size: 0.95rem;
-    background: #fdfdfd;
+    background: var(--ink-50);
     position: sticky;
     left: 0;
     z-index: 10;
     box-shadow: 10px 0 18px var(--scrim-shadow-soft);
-  }
-
-  @media (prefers-color-scheme: dark) {
-    .feature-col {
-      background: var(--ink-900);
-    }
   }
 
   .compare-head .compare-cell {
@@ -348,7 +342,7 @@ const colsClass = `compare-grid--cols-${Math.min(compareJobs.length, 12)}`;
     .compare-grid {
       --feature-col-width: 112px;
       --feature-col-min: 96px;
-      --job-col-min: 96px;
+      --job-col-min: 146px;
     }
 
     .compare-cell {
@@ -386,7 +380,7 @@ const colsClass = `compare-grid--cols-${Math.min(compareJobs.length, 12)}`;
     .compare-grid {
       --feature-col-width: 96px;
       --feature-col-min: 84px;
-      --job-col-min: 88px;
+      --job-col-min: 144px;
     }
 
     .company-logo {
@@ -398,9 +392,34 @@ const colsClass = `compare-grid--cols-${Math.min(compareJobs.length, 12)}`;
     .remove-col-btn {
       top: -0.5rem;
       right: -0.5rem;
-      width: 22px;
-      height: 22px;
+      width: 34px;
+      height: 34px;
     }
+  }
+
+  @media (max-width: 768px) {
+    /* With one or two saved jobs each label spans both values. Longer
+       tables keep the pinned label and scroll within the table wrapper. */
+    .compare-grid:is(.compare-grid--cols-1, .compare-grid--cols-2) {
+      grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+    }
+    .compare-grid:is(.compare-grid--cols-1, .compare-grid--cols-2) .feature-col {
+      grid-column: 1 / -1;
+      padding: 8px 12px;
+      box-shadow: none;
+      color: var(--ink-600);
+      background: var(--ink-50);
+    }
+    .compare-grid:is(.compare-grid--cols-1, .compare-grid--cols-2) :is(.compare-head,.compare-actions) .feature-col {
+      display: none;
+    }
+    .compare-grid .compare-cell { hyphens: none; line-height: 1.4; }
+    .compare-grid .job-col { font-size: .88rem; padding: 12px; }
+    .compare-grid .job-card-mini h3 { font-size: .92rem; line-height: 1.35; }
+    .compare-grid .remove-col-btn { top: -4px; right: -4px; width: 36px; height: 36px; }
+    .compare-grid .compare-head .job-col { padding-block: 16px; }
+    .compare-grid .compare-cell[data-col="0"] { border-left: none; }
+    .compare-grid .compare-actions .btn-primary { width: 100%; min-height: 44px; }
   }
 
   /* === Visual refresh overrides (compare grid) === */

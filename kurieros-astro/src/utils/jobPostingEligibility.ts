@@ -3,6 +3,7 @@ import type { SalaryConfidence } from '../data/vacancyTypes';
 const DEFAULT_MAX_VERIFICATION_AGE_DAYS = 30;
 
 export type JobPostingEligibilityReason =
+  | 'unconfirmed_location'
   | 'inactive'
   | 'missing_role_title'
   | 'missing_source_url'
@@ -20,6 +21,7 @@ export type JobPostingEligibilityReason =
   | 'unverified_apply_flow';
 
 export type JobPostingEligibilityInput = {
+  applyLink?: string | null;
   isActive: boolean;
   roleTitle?: string | null;
   sourceUrl?: string | null;
@@ -71,6 +73,7 @@ export const getJobPostingEligibility = (
   resolveMaxAgeDays(options.maxVerificationAgeDays);
   const reasons: JobPostingEligibilityReason[] = [];
 
+  if (job.applyLink === 'lead-form:vkusvill') reasons.push('unconfirmed_location');
   if (!job.isActive) reasons.push('inactive');
   if (!job.roleTitle?.trim()) reasons.push('missing_role_title');
   if (!job.sourceUrl?.trim()) reasons.push('missing_source_url');

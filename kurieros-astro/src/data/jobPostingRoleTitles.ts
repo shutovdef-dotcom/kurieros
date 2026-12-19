@@ -16,6 +16,8 @@ const PARTNER_COURIER_TITLES: Partial<Record<TransportMode, string>> = {
 
 const ROLE_TITLE_BY_SOURCE: Readonly<Record<string, RoleTitlePolicy>> = {
   'yandex-eda-courier': TRANSPORT_COURIER_TITLES,
+  'vkusvill-auto-courier': 'Автокурьер',
+  'vkusvill-bike-courier': 'Велокурьер',
   'kuper-foot-courier': 'Пеший курьер',
   'kuper-bike-courier': 'Велокурьер',
   'kuper-auto-courier': 'Автокурьер',

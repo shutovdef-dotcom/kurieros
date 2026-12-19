@@ -1,0 +1,51 @@
+name: VkusVill Search Console coverage
+
+on: workflow_dispatch
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: vkusvill-index-report
+  cancel-in-progress: false
+
+jobs:
+  inspect:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: timeweb-production
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: kurieros-astro
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24.x'
+          cache: npm
+          cache-dependency-path: kurieros-astro/package-lock.json
+      - run: npm ci
+      - uses: google-github-actions/auth@v3
+        id: google
+        with:
+          project_id: noble-truck-500507-i1
+          workload_identity_provider: ${{ vars.GOOGLE_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GOOGLE_INDEXING_SERVICE_ACCOUNT_EMAIL }}
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/webmasters.readonly
+          create_credentials_file: false
+          export_environment_variables: false
+      - name: Inspect published VkusVill URLs
+        env:
+          GOOGLE_SEARCH_CONSOLE_ACCESS_TOKEN: ${{ steps.google.outputs.access_token }}
+        run: npm run vkusvill:index -- --google
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: vkusvill-index-report
+          path: kurieros-astro/output/vkusvill-index/*.json
+          retention-days: 30

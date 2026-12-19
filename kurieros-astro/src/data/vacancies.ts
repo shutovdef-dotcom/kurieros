@@ -9,7 +9,7 @@
  * cadence; another employer's hourly rate is not an Ozon tariff.
  *
  * ID stability invariant: each `VacancySource.id` is a hardcoded
- * numeric primary key (1..37 currently) used by `getGeneratedId`
+ * numeric primary key (1..39 currently) used by `getGeneratedId`
  * in `jobs.ts` to derive every Job ID. NEVER reuse, renumber, or
  * remove an existing `id` — external bookmarks, GA4 events, and
  * the `compareList` localStorage all reference these IDs forever.
@@ -32,6 +32,7 @@ import { rukiSources } from './sources/ruki';
 import { domovenokSource } from './sources/domovenok';
 import { yandexGoInternationalSources } from './sources/yandex-go-international';
 import { tetrikaSources } from './sources/tetrika';
+import { vkusvillSources } from './sources/vkusvill';
 import { ozonVacancySources } from './ozonOffers';
 
 const initialSources: VacancySource[] = [
@@ -52,6 +53,20 @@ const initialSources: VacancySource[] = [
   ...yandexGoInternationalSources,
   ...ozonVacancySources,
   ...tetrikaSources,
+  ...vkusvillSources,
 ];
 
-export const vacancySources: VacancySource[] = initialSources;
+// Keep IDs and city data stable while the partner forms are unavailable.
+// Restore a source together with its frozen routes in retiredVacancyRoutes.
+const pausedSources = new Set([
+  'burger-king-cook-cashier', // Pampadu 2085 paused
+  'mts-bank-operator', // Pampadu 1534 paused
+  'yandex-delivery-cargo-driver', // Pampadu 2864 returns 404
+  'tbank-outbound-b2b-operator', // 1109 only offers representative jobs
+]);
+
+export const vacancySources: VacancySource[] = initialSources.map((source) =>
+  pausedSources.has(source.slug)
+    ? { ...source, offers: source.offers.map((offer) => ({ ...offer, isActive: false })) }
+    : source,
+);

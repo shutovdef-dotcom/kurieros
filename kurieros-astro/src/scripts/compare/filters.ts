@@ -40,6 +40,8 @@ const NATIONWIDE_KEY = normalizeCityKey('Вся Россия');
 const TRANSPORT_LABEL_TO_TAG: Record<string, string> = {
   'Авто': 'auto',
   'Велосипед / самокат': 'bicycle',
+  'Велосипед': 'bicycle',
+  'Электровелосипед': 'bicycle',
   'Пешком': 'foot',
   'Удалённо': 'remote',
   'Удалённо / офис': 'remote',
@@ -122,6 +124,8 @@ export function createFilters(deps: FiltersDeps): void {
     const matched = list.filter(
       (job) => jobMatchesCity(job, city) && jobMatchesTransport(job, transport),
     );
+    // Promote the local pair before the 12-column cut, without changing manual selections.
+    if (city) matched.sort((a, b) => Number(b.companySlug === 'vkusvill') - Number(a.companySlug === 'vkusvill'));
     // Cap to 12 columns (UI limit) but show count of total matches.
     const display = matched.slice(0, MAX_FILTER_COLUMNS);
     if (display.length === 0) {

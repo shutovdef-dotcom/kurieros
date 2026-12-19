@@ -24,7 +24,8 @@ import type {
 } from '../vacancyTypes';
 import {
   KUPER_LOGO,
-  KUPER_FOOT_AND_BIKE_APPLY,
+  KUPER_FOOT_APPLY,
+  KUPER_BIKE_APPLY,
   KUPER_PACKER_APPLY,
   KUPER_AUTO_APPLY,
 } from '../partnerLinks';
@@ -39,7 +40,6 @@ import { yandexCitizenshipByCity } from './yandex-eda';
 
 const KUPER_COMPANY_NAME = 'Купер (ex. СберМаркет)';
 const KUPER_COMPANY_LOGO = KUPER_LOGO;
-const KUPER_FOOT_AND_BIKE_APPLY_LINK = KUPER_FOOT_AND_BIKE_APPLY;
 const KUPER_PACKER_APPLY_LINK = KUPER_PACKER_APPLY;
 const KUPER_AUTO_APPLY_LINK = KUPER_AUTO_APPLY;
 const KUPER_DEFAULT_CITIZENSHIP = 'РФ / ЕАЭС / СНГ';
@@ -258,7 +258,7 @@ const kuperFootOffers = kuperFootAndBikeShiftByCity.map(([city, shift], cityInde
     cityIndex,
     transport: 'foot',
     role: 'foot',
-    baseApplyLink: KUPER_FOOT_AND_BIKE_APPLY_LINK,
+    baseApplyLink: KUPER_FOOT_APPLY,
     priorityBase: 1900,
     schedule: 'Смена до 12 часов, гибкий график от 3 часов в день',
   }),
@@ -271,7 +271,7 @@ const kuperBikeOffers = kuperFootAndBikeShiftByCity.map(([city, shift], cityInde
     cityIndex,
     transport: 'bicycle',
     role: 'bike',
-    baseApplyLink: KUPER_FOOT_AND_BIKE_APPLY_LINK,
+    baseApplyLink: KUPER_BIKE_APPLY,
     priorityBase: 1950,
     schedule: 'Смена до 12 часов, гибкий график от 3 часов в день',
     benefitsOverride: [

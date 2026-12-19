@@ -158,7 +158,7 @@ export function filterJobsByCriteria(
 	jobs: readonly GeneratedJob[],
 	criteria: JobFilterCriteria,
 ): GeneratedJob[] {
-	return jobs.filter((job) => jobMatches(job, criteria));
+	return pinLocalPair(jobs.filter((job) => jobMatches(job, criteria)));
 }
 
 /**
@@ -225,6 +225,15 @@ export function getCityJobsFromMap(
 ): GeneratedJob[] {
 	const cityJobs = map.get(normalizeCityKey(cityName)) ?? [];
 	const nationwide = map.get(normalizeCityKey(NATIONWIDE_LOCATION)) ?? [];
-	if (nationwide.length === 0) return [...cityJobs];
-	return [...cityJobs, ...nationwide];
+	return pinLocalPair([...cityJobs, ...nationwide]);
+}
+
+// Keep a single featured city together even in a multi-city category.
+// Apply before slicing batches so paging never repeats a promoted row.
+function pinLocalPair(rows: GeneratedJob[]): GeneratedJob[] {
+	const featured = rows.filter(j => j.applyLink === 'lead-form:vkusvill');
+	if (!featured.length) return rows;
+	const city = featured.find(j => j.location === 'Москва')?.location ?? featured[0].location;
+	const pair = featured.filter(j => j.location === city);
+	return [...pair, ...rows.filter(j => !pair.includes(j))];
 }

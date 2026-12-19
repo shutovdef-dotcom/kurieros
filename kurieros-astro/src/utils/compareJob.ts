@@ -40,6 +40,7 @@ const getTransportProvisionLabel = (
   provision: TransportProvision,
 ): string => {
   if (provision === 'company') return 'Компания выдает транспортное средство';
+  if (provision === 'own_or_company') return 'Свой транспорт или транспорт компании';
   if (provision === 'not_required') return 'Транспорт не требуется';
   if (provision === 'own_or_partner_rental') return 'Свой транспорт или аренда у партнёра';
   return 'Нужно своё транспортное средство';
@@ -59,6 +60,8 @@ const normalizeOsRequirement = (value?: string): string => {
 /** Project a generated job down to the slim `CompareJob` the comparison grid renders. */
 export const mapCompareJob = (job: GeneratedJob): CompareJob => {
   const companySlug = slugifyCompany(job.company);
+  const referral = job.applyLink === 'lead-form:vkusvill';
+  const bike = referral && job.transport === 'bicycle';
   return {
     id: job.id,
     slug: job.slug,
@@ -68,14 +71,14 @@ export const mapCompareJob = (job: GeneratedJob): CompareJob => {
     companySlug,
     salary: job.salary,
     location: job.location,
-    transport: getTransportLabel(job.tags),
-    transport_provision: getTransportProvisionLabel(job.transportProvision),
+    transport: bike ? 'Электровелосипед' : getTransportLabel(job.tags),
+    transport_provision: bike ? 'Свой или от ВкусВилла. Наличие уточните на точке' : getTransportProvisionLabel(job.transportProvision),
     contract: job.details.employment_type,
     citizenship: job.details.citizenship,
     payout: job.details.payment_freq,
     bonus: job.benefits[0] || 'Условия уточняются при отклике',
     age: job.details.age,
-    os: normalizeOsRequirement(job.details.os),
+    os: referral ? job.details.os : normalizeOsRequirement(job.details.os),
     link: getVacancyDetailPath(job),
   };
 };

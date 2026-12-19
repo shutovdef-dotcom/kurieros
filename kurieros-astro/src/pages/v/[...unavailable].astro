@@ -18,6 +18,12 @@ export function getStaticPaths() {
 
 const { city, reason } = Astro.props;
 const unavailableContent = {
+  partner_form_unavailable: {
+    title: `Отклик временно недоступен — ${city} | КурьерОк`,
+    description: `Партнёрская анкета для этой вакансии в городе ${city} временно недоступна.`,
+    heading: 'Отклик на эту вакансию временно недоступен',
+    body: 'Сейчас через партнёра нельзя заполнить анкету на эту должность. Посмотрите другие вакансии в каталоге.',
+  },
   mts_geo_unconfirmed: {
     title: `МТС: ${city} — набор уточняется | КурьерОк`,
     description: `Приём на удалённую работу оператором МТС из города ${city} пока не подтверждён.`,

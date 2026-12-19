@@ -177,7 +177,7 @@ export const getCompaniesFromJobs = (jobs: JobLike[], reviews: ReviewLike[] = []
     existing.currencies.add(currency);
     existing.maxSalaryByCurrency.set(
       currency,
-      Math.max(existing.maxSalaryByCurrency.get(currency) ?? 0, parseSalary(job.salary)),
+      Math.max(existing.maxSalaryByCurrency.get(currency) ?? 0, job.company === 'ВкусВилл' ? 0 : parseSalary(job.salary)),
     );
 
     job.tags.forEach((tag) => {

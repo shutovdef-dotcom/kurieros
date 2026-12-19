@@ -29,6 +29,8 @@ import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import { comparisonCities } from '../src/utils/courierSalaryComparison';
 import { CATEGORIES } from '../src/data/constants';
+import { retiredCompanyRoutes } from '../src/data/retiredCompanyRoutes';
+import { companiesFromJobs } from '../src/utils/companiesIndex';
 import jobsData from '../src/data/jobs';
 import { filterJobsByCriteria } from '../src/utils/jobFilters';
 import { buildVacancyCountText } from '../src/utils/cityListingPage';
@@ -113,7 +115,19 @@ const extractJsonLdGraph = (html: string): Array<Record<string, unknown>> => {
 };
 
 describe.skipIf(skipIfNoDist)('Build output', () => {
-  it('has expected page count (~11700)', () => {
+  it('keeps paused company links accessible and out of the search results', () => {
+    const active = new Set(companiesFromJobs.map(company => company.slug));
+    const sitemaps = readAllSitemaps();
+    for (const { slug, name } of retiredCompanyRoutes) {
+      if (active.has(slug)) continue;
+      const html = readFileSync(join(DIST_DIR, 'companies', slug, 'index.html'), 'utf8');
+      expect(html).toContain(`Предложения ${name} временно недоступны`);
+      expect(html).toContain('name="robots" content="noindex, follow"');
+      expect(sitemaps).not.toContain(`https://kurerok.ru/companies/${slug}/`);
+    }
+  });
+
+  it('has expected page count (~12420)', () => {
     // Reference build 2026-06-22 after removing the legacy non-courier
     // `src/pages/[city]/index.astro` route: 10163 HTML files by this
     // recursive counter. Astro logs 10162 page(s), while this guard also
@@ -140,6 +154,7 @@ describe.skipIf(skipIfNoDist)('Build output', () => {
     // 48 more grid-batch and 11 more company-vacancy fragments; city grids
     // were unchanged. Legacy vacancy URLs are checked separately for zero
     // missing paths, with 298 retired compatibility routes retained noindex.
+    // 2026-12-19: 12,420 HTML with VkusVill city pairs, addresses and local collections.
     // Band: current baseline ±5 plus the exact released-article count.
     //
     // NOTE FOR CONTRIBUTORS: always re-derive both bounds from an actual build
@@ -151,10 +166,10 @@ describe.skipIf(skipIfNoDist)('Build output', () => {
     //   console.log(c('dist'));"
     const count = countHtml(DIST_DIR);
     expect(count).toBeGreaterThanOrEqual(
-      10656 + publishedBlogSlugs.size + comparisonCities.length,
+      11376 + publishedBlogSlugs.size + comparisonCities.length,
     );
     expect(count).toBeLessThanOrEqual(
-      10666 + publishedBlogSlugs.size + comparisonCities.length,
+      11386 + publishedBlogSlugs.size + comparisonCities.length,
     );
   });
 
@@ -780,7 +795,7 @@ describe.skipIf(skipIfNoDist)('Build output', () => {
 
       expect(dailyPaySearchTerm).toBe('Ежеднев');
       expect(cardCount).toBe(24);
-      expect(html).toContain(`24 вакансии из ${buildVacancyCountText(dailyPayCount)}`);
+      expect(html).toContain(`24 вакансии из ${buildVacancyCountText(dailyPayCount).replace(/вакансия$/, 'вакансии')}`);
       expect(html).toMatch(/data-search-text="[^"]*Ежедневно/);
     });
 

@@ -176,6 +176,7 @@ const TRANSPORT_BANK_ROLE_TITLES: Record<TransportMode, string> = {
 const TRANSPORT_PROVISION_LABELS: Record<TransportProvision, string> = {
   own: 'Нужно своё транспортное средство',
   company: 'Компания выдает транспортное средство',
+  own_or_company: 'Свой транспорт или транспорт компании',
   not_required: 'Транспорт не требуется',
   own_or_partner_rental: 'Свой транспорт или аренда у партнёра',
 };
@@ -315,6 +316,9 @@ const NON_TOP15_CITY_PART_OVERRIDES: Readonly<Record<string, number>> = {
   shushary: 7416,
   slavgorod: 2784,
   temnikov: 8700,
+  // Preserve earlier vacancy IDs as the ВкусВилл catalogue expands the city set.
+  kostroma: 6333,
+  yuhnov: 8480,
 };
 
 const buildNonTop15CityParts = (sources: readonly VacancySource[]): ReadonlyMap<string, number> => {
@@ -592,7 +596,7 @@ const shouldIncludeSourceOnSurface = (
 const buildLabels = (
   labels: string[] | undefined,
   transport: TransportMode[],
-  ageFrom: number,
+  ageFrom: number | null,
   formats: EmploymentFormat[],
   medicalBook: MedicalBookRequirement,
 ) =>
@@ -600,7 +604,7 @@ const buildLabels = (
     ? labels
     : unique([
       ...transport.map((mode) => TRANSPORT_LABELS[mode]),
-      ageFrom <= 16 ? 'С 16 лет' : '18+',
+      ageFrom === null ? '' : ageFrom <= 16 ? 'С 16 лет' : '18+',
       formats[0] ? EMPLOYMENT_LABELS[formats[0]] : '',
       medicalBook === 'required' ? COMMON_LABELS.medicalBook : '',
     ]);
@@ -656,7 +660,7 @@ export const buildJobsFromVacancies = (
         location: offer.city,
         tags: unique([
           TRANSPORT_TAGS[transport],
-          getAgeTag(ageFrom),
+          ...(ageFrom === null ? [] : [getAgeTag(ageFrom)]),
           ...formats.map((format) => EMPLOYMENT_TAGS[format]),
           ...getCitizenshipTags(getCitizenship(source, offer)),
           ...(source.extraTags ?? []),
@@ -674,7 +678,7 @@ export const buildJobsFromVacancies = (
           rate: getRateText(offer.pay),
           schedule,
           education: getEducation(source),
-          age: `от ${ageFrom} лет`,
+          age: ageFrom === null ? 'Уточняется' : `от ${ageFrom} лет`,
           payment_freq: getPaymentFrequency(offer.pay.paymentFrequency),
           citizenship: getCitizenshipLabel(getCitizenship(source, offer)),
           medical_book: MEDICAL_BOOK_LABELS[medicalBook],

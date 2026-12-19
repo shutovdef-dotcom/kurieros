@@ -1,4 +1,5 @@
 ---
+import VkusvillLocations from '../../../components/VkusvillLocations.astro';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import Header from '../../../components/Header.astro';
 import Footer from '../../../components/Footer.astro';
@@ -36,7 +37,10 @@ const {
 const visibleJobsLimit = 12;
 const vacancyCountText = `${jobs.length} ${getVacancyPluralText(jobs.length)}`;
 const verifiedLocalCountText = `${verifiedLocalJobs.length} ${getVacancyPluralText(verifiedLocalJobs.length)}`;
-const maxSalary = Math.max(0, ...jobs.map((job) => parseSalaryValue(job.salary)));
+// The metro summary is monthly. VkusVill quotes per day or per order.
+const maxSalary = Math.max(0, ...jobs
+  .filter((job) => job.applyLink !== 'lead-form:vkusvill')
+  .map((job) => parseSalaryValue(job.salary)));
 const formattedMaxSalary = maxSalary > 0
   ? new Intl.NumberFormat('ru-RU').format(maxSalary)
   : null;
@@ -219,6 +223,7 @@ const pageSchemaGraph = [
       </section>
     )}
 
+    <div class="container"><VkusvillLocations city={station.cityName} station={station.stationName} /></div>
     <section class="container metro-section metro-info-grid">
       <div>
         <p class="eyebrow">Как читать страницу</p>

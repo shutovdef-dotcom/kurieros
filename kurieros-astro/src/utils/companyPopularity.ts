@@ -1,6 +1,7 @@
 import type { CompanyEntity } from './companies';
 
 export const POPULAR_COMPANY_SLUGS = [
+  'vkusvill',
   'kuper-ex-sbermarket',
   'yandex-eda',
   'samokat',

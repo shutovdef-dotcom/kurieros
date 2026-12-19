@@ -1,7 +1,7 @@
 <div id="geo-banner" hidden>
-	<span>Ваш город — <strong id="geo-city"></strong>?</span>
+	<span><span class="geo-label">Ваш город — </span><strong id="geo-city"></strong>?</span>
 	<div class="geo-actions">
-		<button type="button" data-action="apply">Да, показать</button>
+		<button type="button" data-action="apply">Показать</button>
 		<button type="button" data-action="dismiss">Все города</button>
 	</div>
 </div>
@@ -33,4 +33,9 @@
 	}
 	button[data-action="apply"] { color: var(--action-blue); font-weight: 600; }
 	button:hover { text-decoration: underline; }
+	@media (max-width: 760px) {
+		.geo-label { display: none; }
+		#geo-banner:not([hidden]) { gap: 0 8px; padding: 2px 10px; font-size: 13px; }
+		.geo-actions { gap: 12px; }
+	}
 </style>

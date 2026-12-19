@@ -4,6 +4,7 @@ import '../styles/fonts.css';
 import '../styles/themes.css';
 import '../styles/astra-blue.css';
 import VPNModal from '../components/VPNModal.astro';
+import VkusvillLeadModal from '../components/VkusvillLeadModal.astro';
 import OzonLeadModal from '../components/OzonLeadModal.astro';
 import jobs from '../data/jobs';
 import { SUPPORTED_LANGUAGES } from '../data/translations';
@@ -235,6 +236,7 @@ const googleSiteVerification = String(import.meta.env.PUBLIC_GOOGLE_SITE_VERIFIC
 
 		{includeRegionModal && <VPNModal />}
 		{includeOzonLeadModal && hasEligibleLeadForms && <OzonLeadModal />}
+		{includeOzonLeadModal && <VkusvillLeadModal />}
 
 		{includeRegionModal && (
 			<script>

@@ -20,6 +20,16 @@ describe('compare transport provision labels for bicycle vacancies', () => {
     }
   });
 
+  it('distinguishes own and company e-bikes from partner rental for VkusVill', () => {
+    const job = jobs.find(item => item.slug === 'vkusvill-bike-courier-moskva-bicycle')!;
+    const projected = mapCompareJob(job);
+    expect(job.transportProvision).toBe('own_or_company');
+    expect(projected.transport).toBe('Электровелосипед');
+    expect(projected.transport_provision).toContain('Свой или от ВкусВилла');
+    expect(projected.transport_provision).not.toMatch(/аренд/i);
+    expect(projected.os).toBe(job.details.os);
+  });
+
   it('keeps Alfa-Bank bike representative as own transport', () => {
     expect(getCompareTransportProvision('alfa-bank-representative-moskva-bicycle')).toBe(
       'Нужно своё транспортное средство',

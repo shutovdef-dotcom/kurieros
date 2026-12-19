@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { detailJobs } from '../src/data/jobs';
+import { buildJobsFromVacancies, detailJobs } from '../src/data/jobs';
+import { mtsBankSource } from '../src/data/sources/mts-bank';
 import { resolveJobPostingRollout } from '../src/data/jobPostingEligibilityPolicy';
 import { resolveVerifiedJobPostingEvidence } from '../src/data/jobPostingVerifiedCohort';
 import { getVacancyIndexability } from '../src/utils/vacancyIndexability';
@@ -29,10 +30,10 @@ const asRollout = (job: (typeof detailJobs)[number]) => {
 };
 
 describe('all-active JobPosting vacancy policy', () => {
-  it('opens every active vacancy for JobPosting and Google Indexing API rotation', () => {
+  it('opens active indexable vacancies except unconfirmed referral points for JobPosting', () => {
     const eligibleJobs = detailJobs.filter((job) => asRollout(job).rollout.emit);
     const indexableSlugs = detailJobs
-      .filter((job) => getVacancyIndexability(job).indexable)
+      .filter((job) => getVacancyIndexability(job).indexable && job.applyLink !== 'lead-form:vkusvill')
       .map((job) => job.slug)
       .sort();
 
@@ -51,17 +52,23 @@ describe('all-active JobPosting vacancy policy', () => {
     expect(rollout.emit).toBe(true);
   });
 
-  it('blocks disabled X5 routes from JobPosting even though their IDs remain retired', () => {
-    const x5Routes = retiredVacancyRoutes.filter((route) => route.reason === 'x5_partner_link_disabled');
-    expect(x5Routes.length).toBeGreaterThan(0);
+  it.each([
+    ['x5_partner_link_disabled', 179],
+    ['voxys_partner_offer_paused', 15],
+    ['partner_form_unavailable', 394],
+  ] as const)('blocks retired routes from JobPosting for %s', (reason, count) => {
+    const retired = retiredVacancyRoutes.filter((route) => route.reason === reason);
+    const activeSlugs = new Set(detailJobs.map((job) => job.slug));
+    expect(retired).toHaveLength(count);
 
-    for (const route of x5Routes) {
+    for (const route of retired) {
+      expect(activeSlugs.has(route.slug), route.slug).toBe(false);
       const decision = resolveJobPostingRollout({
         path: `/v/${route.slug}/`,
         evidence: {
           isActive: false,
-          roleTitle: 'Курьер X5',
-          sourceUrl: 'https://partner.example/vacancies/x5',
+          roleTitle: route.sourceSlug,
+          sourceUrl: `https://partner.example/vacancies/${route.slug}`,
           postedAt: '2026-06-30T00:00:00.000Z',
           sourceCheckedAt: '2026-06-30',
           applyVerifiedAt: '2026-06-30',
@@ -79,8 +86,10 @@ describe('all-active JobPosting vacancy policy', () => {
     }
   });
 
-  it('keeps estimated salary and Ozon lead-form rows eligible without forcing optional rich fields', () => {
-    const mtsJob = detailJobs.find((job) => job.sourceSlug === 'mts-bank-operator');
+  it('allows estimated salaries on active rows while keeping MTS out of the public catalogue', () => {
+    // Preserve the estimate rule in isolation, independent of the current MTS pause.
+    const [mtsJob] = buildJobsFromVacancies([mtsBankSource], 'ru', { surface: 'detail' });
+    expect(detailJobs.some((job) => job.sourceSlug === mtsBankSource.slug)).toBe(false);
     const ozonJob = detailJobs.find((job) => job.sourceSlug === 'ozon-courier');
     expect(mtsJob).toBeDefined();
     expect(ozonJob).toBeDefined();

@@ -3,6 +3,8 @@ export type LeadFormEligibilityReason =
   | 'missing_provider_metadata';
 
 export type LeadFormEligibilityInput = {
+  location?: string;
+  transport?: string;
   applyLink?: string | null;
   sourceCheckedAt?: string | null;
   applyVerifiedAt?: string | null;
@@ -29,6 +31,10 @@ const hasCompleteOzonMetadata = (input: LeadFormEligibilityInput): boolean =>
 export const getLeadFormEligibility = (
   input: LeadFormEligibilityInput,
 ): LeadFormEligibilityDecision => {
+  if (input.applyLink === 'lead-form:vkusvill') {
+    const eligible = Boolean(input.location?.trim() && ['auto', 'bicycle'].includes(input.transport ?? ''));
+    return { eligible, reasons: eligible ? [] : ['missing_provider_metadata'] };
+  }
   const reasons: LeadFormEligibilityReason[] = [];
 
   if (input.applyLink !== 'lead-form:ozon') reasons.push('not_supported_lead_form');

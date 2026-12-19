@@ -26,6 +26,7 @@ export const COMPANY_HOMEPAGES: Readonly<Record<string, string>> = {
   'Альфа-Банк': 'https://alfabank.ru/',
   'МТС': 'https://mts.ru/',
   'Бургер Кинг': 'https://burgerking.ru/',
+  'ВкусВилл': 'https://vkusvill.ru/',
   Ozon: 'https://www.ozon.ru/',
   'Ozon fresh': 'https://www.ozon.ru/',
   Efin: 'https://efin.online/',

@@ -4,6 +4,8 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vacancyIndexability from '../src/generated/vacancy-indexability.json';
 import { detailJobs } from '../src/data/jobs';
+import { vkusvillContentDate } from '../src/data/sources/vkusvill';
+import { byCity, groups, pointHref } from '../src/utils/vkusvillLocations';
 import { INFO_GUIDES } from '../src/utils/infoGuides';
 import { knowledgeBaseData, TOPIC_META } from '../src/utils/knowledge';
 import {
@@ -31,6 +33,7 @@ const vacancySitemapLastmodDate =
   process.env.JOBPOSTING_FRESHNESS_DATE ??
   currentMoscowDate();
 const vacancyPaths = detailJobs
+  .filter(job => job.applyLink !== 'lead-form:vkusvill')
   .map((job) => getVacancyCanonicalPath(job))
   .filter((path) => indexableVacancyPaths.has(path))
   .sort();
@@ -54,6 +57,18 @@ const releasedBlogSources: SitemapFreshnessSource[] = [
 // visible CTA state and indexability policy are build-time content signals.
 // Non-vacancy aggregate pages still need their own explicit content dates.
 const sources: SitemapFreshnessSource[] = [
+  {
+    // These pages do not receive the daily Google Jobs template refresh.
+    id: 'vkusvill:locations',
+    contentUpdatedAt: vkusvillContentDate,
+    paths: [
+      '/companies/vkusvill/',
+      ...detailJobs.filter(job => job.applyLink === 'lead-form:vkusvill')
+        .map(getVacancyCanonicalPath).filter(path => indexableVacancyPaths.has(path)),
+      ...Array.from(byCity.values()).flatMap(rows => rows.map(pointHref)),
+      ...groups.map(group => group.href),
+    ],
+  },
   {
     id: 'knowledge-base:index',
     contentUpdatedAt: knowledgeBaseData.generated,

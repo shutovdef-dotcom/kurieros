@@ -15,7 +15,10 @@ import { existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, it, expect } from 'vitest';
-import jobs, { detailJobs } from '../src/data/jobs';
+import jobs, { buildJobsFromVacancies, detailJobs } from '../src/data/jobs';
+import burgerKingCatalogue from '../src/data/burger-king-vacancies.json';
+import { mtsBankSource } from '../src/data/sources/mts-bank';
+import { yandexDeliveryCargoSource } from '../src/data/sources/yandex-delivery-cargo';
 import { CITY_DATASET } from '../src/data/cities-dataset';
 import expectedJobIds from './fixtures/job-ids-snapshot.json';
 import mtsLegacyIds from './fixtures/mts-legacy-ids-snapshot.json';
@@ -65,6 +68,7 @@ const VALID_CURRENCIES: CurrencyCode[] = ['RUB', 'BYN', 'KZT', 'KGS', 'UZS'];
 const VALID_HOW_TO_TEMPLATES: VacancyHowToTemplate[] = [
   'courier',
   'cargo_driver',
+  'vkusvill_referral',
   'bank_representative',
   'call_center',
   'office_employee',
@@ -73,7 +77,7 @@ const VALID_HOW_TO_TEMPLATES: VacancyHowToTemplate[] = [
 ];
 
 const isValidApplyLink = (link: string) =>
-  link.startsWith('https://') || link === 'lead-form:ozon';
+  link.startsWith('https://') || link === 'lead-form:ozon' || link === 'lead-form:vkusvill';
 
 describe('vacancySources structural invariants', () => {
   it('is a non-empty array', () => {
@@ -234,8 +238,36 @@ describe('vacancySources structural invariants', () => {
     }
   });
 
-  it('adds cargo-driver applications without treating CPA commission as driver income', () => {
-    const cargoJobs = jobs.filter((job) => job.sourceSlug === 'yandex-delivery-cargo-driver');
+  it.each([
+    ['yandex-delivery-cargo-driver', 21],
+    ['mts-bank-operator', 36],
+    ['tbank-outbound-b2b-operator', 188],
+    ['burger-king-cook-cashier', 149],
+  ] as const)('preserves frozen URLs and IDs while %s is paused', (slug, count) => {
+    const source = vacancySources.find((item) => item.slug === slug);
+    const previous = expectedJobIds.filter((job) => job.slug.startsWith(slug + '-'));
+    const frozen = retiredVacancyRoutes.filter((route) => route.sourceSlug === slug);
+    expect(source).toBeDefined();
+    expect(source!.offers.length).toBeGreaterThanOrEqual(count);
+    expect(source!.offers.every((offer) => offer.isActive === false)).toBe(true);
+    expect(jobs.some((job) => job.sourceSlug === slug)).toBe(false);
+    expect(detailJobs.some((job) => job.sourceSlug === slug)).toBe(false);
+    expect(previous).toHaveLength(count);
+    expect(frozen).toHaveLength(count);
+    expect(frozen.every((route) => route.reason === 'partner_form_unavailable')).toBe(true);
+    expect(frozen.map(({ id, slug }) => ({ id, slug })).sort((a, b) => a.id - b.id))
+      .toEqual(previous.sort((a, b) => a.id - b.id));
+    const sourceSlugs = new Set(source!.offers.map((offer) =>
+      `${slug}-${slugifyCity(offer.city)}-${offer.transport}`));
+    for (const route of frozen) {
+      expect(sourceSlugs.has(route.slug), route.slug).toBe(true);
+      expect(route.slug).toContain(`-${slugifyCity(route.city)}-`);
+    }
+  });
+
+  it('retains the original cargo terms without treating CPA commission as driver income', () => {
+    // Exercise the underlying source in isolation. The public catalogue stays paused.
+    const cargoJobs = buildJobsFromVacancies([yandexDeliveryCargoSource]);
     expect(cargoJobs).toHaveLength(21);
     for (const job of cargoJobs) {
       expect(job.transport).toBe('auto');
@@ -249,13 +281,14 @@ describe('vacancySources structural invariants', () => {
 
   it('keeps MTS call-center offers accurate and preserves legacy URLs', () => {
     const source = vacancySources.find((item) => item.slug === 'mts-bank-operator');
-    const mtsJobs = jobs.filter((job) => job.sourceSlug === 'mts-bank-operator');
+    const mtsJobs = buildJobsFromVacancies([mtsBankSource]);
     const oldMtsJobs = [
       ...expectedJobIds.filter((job) => job.slug.startsWith('mts-bank-operator-')),
       ...mtsLegacyIds,
     ];
     const oldSlugs = new Set(oldMtsJobs.map((job) => job.slug));
-    const activeSlugs = new Set(mtsJobs.map((job) => job.slug));
+    const pausedSlugs = new Set(retiredVacancyRoutes
+      .filter((route) => route.sourceSlug === 'mts-bank-operator').map((route) => route.slug));
     const legacySlugs = new Set(mtsLegacyRoutes.map((route) => route.slug));
 
     expect(source).toBeDefined();
@@ -303,8 +336,9 @@ describe('vacancySources structural invariants', () => {
     expect(mtsLegacyRoutes.every((route) =>
       route.slug === `mts-bank-operator-${slugifyCity(route.city)}-remote`,
     )).toBe(true);
-    expect([...activeSlugs, ...legacySlugs].sort()).toEqual([...oldSlugs].sort());
-    expect(activeSlugs.size).toBe(36);
+    expect([...pausedSlugs, ...legacySlugs].sort()).toEqual([...oldSlugs].sort());
+    expect(pausedSlugs).toEqual(new Set(mtsJobs.map((job) => job.slug)));
+    expect(pausedSlugs.size).toBe(36);
     expect(legacySlugs.size).toBe(104);
     const oldIdBySlug = new Map(oldMtsJobs.map((job) => [job.slug, job.id]));
     expect(mtsJobs.every((job) => oldIdBySlug.get(job.slug) === job.id)).toBe(true);
@@ -503,7 +537,7 @@ describe('vacancySources structural invariants', () => {
     expect(nizhny?.applyLink).toContain('https://my.saleads.pro/s/u8jcm/5859?');
   });
 
-  it('generates Tetrika remote tutor offers for every site city', () => {
+  it('generates Tetrika remote tutor offers for every city outside referral-only pickup locations', () => {
     const tetrikaSlugs = [
       'tetrika-english-teacher',
       'tetrika-physics-teacher',
@@ -516,8 +550,11 @@ describe('vacancySources structural invariants', () => {
     const tetrikaDetailJobs = detailJobs.filter((job) => job.sourceSlug === 'tetrika-teacher');
     const expectedSiteCityKeys = new Set([
       ...CITY_DATASET.map((city) => city.name),
+      // Existing tutoring cities survive the suspension of Burger King listings.
+      ...burgerKingCatalogue.offers.filter(offer => offer.isActive).map(offer => offer.city),
       ...jobs
-        .filter((job) => !tetrikaSlugs.includes(job.sourceSlug))
+        // A pickup location alone does not extend the remote teaching catalogue.
+        .filter((job) => !tetrikaSlugs.includes(job.sourceSlug) && job.applyLink !== 'lead-form:vkusvill')
         .flatMap((job) => job.location.split(',').map((city) => city.trim())),
     ].filter((city) => !isCityBlocked(city)).map((city) => normalizeCityKey(city)));
 

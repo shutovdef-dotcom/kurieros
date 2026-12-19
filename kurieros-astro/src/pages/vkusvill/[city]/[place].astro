@@ -1,0 +1,162 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Header from '../../../components/Header.astro';
+import Footer from '../../../components/Footer.astro';
+import VkusvillLandingHero from '../../../components/vacancy/VkusvillLandingHero.astro';
+import VkusvillBikeOptions from '../../../components/vacancy/VkusvillBikeOptions.astro';
+import VkusvillIncomeDetails from '../../../components/vacancy/VkusvillIncomeDetails.astro';
+import VkusvillPointMap from '../../../components/VkusvillPointMap.astro';
+import VkusvillLocations from '../../../components/VkusvillLocations.astro';
+import jobs from '../../../data/jobs';
+import { hasVkusvillDailyEstimate } from '../../../data/sources/vkusvill';
+import points from '../../../data/vkusvill-points.json';
+import { groups, alternatives, pointHref, pointSlug, street, type Point } from '../../../utils/vkusvillLocations';
+import { slugifyCity } from '../../../utils/cities';
+import { getVacancyDetailPath } from '../../../utils/vacancyUrl';
+
+export function getStaticPaths() {
+  return [
+    ...points.map(point => ({params:{city:slugifyCity(point.city),place:pointSlug(point)},props:{point}})),
+    ...groups.map(group => ({params:{city:slugifyCity(group.city),place:group.slug},props:{group}})),
+  ];
+}
+interface Props {point?:Point;group?:typeof groups[number]}
+const {point, group} = Astro.props;
+const city = point?.city ?? group!.city;
+const local = jobs.filter(j => j.applyLink === 'lead-form:vkusvill' && j.location === city);
+const hasDailyEstimate = hasVkusvillDailyEstimate(city);
+const label = point ? street(point) : group!.label;
+const station = point?.metro && point.metro.kind + ' ' + point.metro.name;
+const nearby = point ? alternatives(point) : [];
+const links = point ? groups.filter(g => g.points.some(p => p.id === point.id)) : [];
+const title = ['Курьер ВкусВилл', city, label, station].filter(Boolean).join(' — ');
+const description = [city, label, point?.district, station, group && 'Адресов: ' + group.points.length].filter(Boolean).join(', ') +
+  '. Работа автокурьером и велокурьером ВкусВилла. Выберите точку для заявки и уточните условия доставки.';
+const schema = point ? {
+  '@type':'Place', name:'ВкусВилл — ' + label,
+  address:{'@type':'PostalAddress',addressCountry:'RU',addressLocality:point.sourceCity,addressRegion:point.region,streetAddress:label},
+  geo:{'@type':'GeoCoordinates',latitude:point.lat,longitude:point.lon},
+} : {
+  '@type':'ItemList', name:title, itemListElement:group!.points.map((p,i)=>({
+    '@type':'ListItem',position:i+1,name:street(p),url:new URL(pointHref(p), Astro.site).href,
+  })),
+};
+---
+<BaseLayout title={title} description={description} schemaGraph={[schema]}>
+  <Header />
+  <main class="container vv-page">
+    <VkusvillLandingHero jobs={local} point={point} label={label} count={group?.points.length} />
+
+    {group && <VkusvillLocations city={city} rows={group.points} />}
+    {point && <section class="vv-place" aria-labelledby="vv-place-title">
+      <div>
+        <h2 id="vv-place-title">Где забирать заказы</h2>
+        <strong>{label}</strong>
+        <p>{point.district || point.region} · Точка {point.code}</p>
+        {point.metro && <p>{station} · {point.metro.meters.toLocaleString('ru-RU')} м по прямой</p>}
+      </div>
+      <VkusvillPointMap point={point} />
+    </section>}
+
+    <div class="vv-body">
+      <article>
+        <h2>Как проходит смена</h2>
+        <p>В начале смены вы приезжаете на согласованную точку. Смотрите адреса и пожелания покупателей в приложении, забираете готовые заказы и отвозите их в термосумке. За каждую доставку вы получаете оплату.</p>
+        <p>Заранее обсудите с куратором, в какие часы вы готовы выходить. Узнайте, сколько заказов обычно бывает в это время и какие улицы обслуживает точка.</p>
+
+        {hasDailyEstimate && <VkusvillIncomeDetails />}
+        <h2>Какой транспорт выбрать</h2>
+        <dl>
+          {local.map(job => <div>
+            <dt><a href={getVacancyDetailPath(job)}>{job.transport === 'auto' ? 'На автомобиле' : 'На электровелосипеде'} <span aria-hidden="true">→</span></a></dt>
+            <dd>{job.transport === 'auto'
+              ? 'Подойдёт для объёмных заказов и более длинных маршрутов. Нужны личный исправный автомобиль и водительское удостоверение. При расчёте дохода учитывайте расходы на топливо и парковку.'
+              : <VkusvillBikeOptions city={city} />}</dd>
+          </div>)}
+        </dl>
+
+        <h2>Что подготовить к старту</h2>
+        <ul>
+          <li>Для анкеты понадобятся фамилия и имя, гражданство, номер телефона и ИНН.</li>
+          <li>Чтобы получать заказы, установите приложение курьера на смартфон с интернетом.</li>
+          <li>Обсудите с представителем ВкусВилла оформление самозанятости и медицинской книжки, а также получение термосумки.</li>
+        </ul>
+        <a class="vv-return" href="#vv-apply">Выбрать транспорт и откликнуться ↑</a>
+      </article>
+      <aside aria-label="Выбор точки и условия работы">
+        {nearby.length > 0 && <section>
+          <h2>Ближайшие точки</h2>
+          {nearby.map(n => <a class="vv-near" href={pointHref(n.point)}>
+            {street(n.point)}
+            <small>{n.km.toLocaleString('ru-RU',{maximumFractionDigits:2})} км по прямой</small>
+          </a>)}
+          {links.map(g => <a class="vv-near" href={g.href}>{g.label} · все точки ({g.points.length})</a>)}
+        </section>}
+        <section>
+          <h2>Как устроена рекомендация</h2>
+          <p>Заявка идёт во ВкусВилл по рекомендации действующего курьера. Он может получить вознаграждение по <a href="https://vkusvill-courier-programs.website.yandexcloud.net/">условиям программы</a>.</p>
+          {hasDailyEstimate && <p>На сайте ВкусВилла можно уточнить требования к {local.map((job, i) => <>{i > 0 && ' и '}<a href={job.sourceUrl}>{job.transport === 'auto' ? 'автокурьерам' : 'велокурьерам'}</a></>)}.</p>}
+        </section>
+      </aside>
+    </div>
+  </main>
+  <Footer />
+</BaseLayout>
+<style>
+  .vv-page {
+    --vv-paper: #fff;
+    --vv-panel: #edf9f2;
+    --vv-ink: #162a30;
+    --vv-muted: #455e63;
+    --vv-link: #08683e;
+    --vv-line: #c8ded4;
+    --vv-gap: clamp(18px, 2.4vw, 30px);
+    color: var(--vv-ink);
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+  }
+  :global(:where(html, body).dark-mode) .vv-page {
+    --vv-paper: #1b2531;
+    --vv-panel: #132f29;
+    --vv-ink: #f2f8f6;
+    --vv-muted: #bed0d0;
+    --vv-link: #89edb2;
+    --vv-line: #39544f;
+  }
+  :global(:root body[data-design="astra-blue"]) main.vv-page { padding-top: 8px; }
+  a { color: var(--vv-link); }
+  p, h2, dl, dt, dd, ul { margin: 0; }
+  p + p { margin-top: .75rem; }
+  h2 { font-size: clamp(20px, 2vw, 24px); line-height: 1.22; margin-bottom: 12px; }
+  .vv-body, .vv-place { display: grid; align-items: start; gap: var(--vv-gap); margin-top: 20px; }
+  .vv-body { grid-template-columns: minmax(0, 1.65fr) minmax(300px, 1fr); }
+  .vv-place, article, aside section { border-radius: 20px; border: 1px solid var(--vv-line); padding: var(--vv-gap); background: var(--vv-paper); }
+  .vv-place { grid-template-columns: minmax(240px, 1fr) minmax(0, 2fr); align-items: center; }
+  #vv-place-title { scroll-margin-top: 105px; }
+  .vv-place strong { display: block; color: var(--vv-link); margin-bottom: 8px; }
+  .vv-place p, small { color: var(--vv-muted); font-size: .92rem; }
+  .vv-place p { margin-top: 4px; }
+  article h2:not(:first-child) { margin-top: 22px; border-top: 1px solid var(--vv-line); padding-top: 22px; }
+  article :global([data-vv-income]) + h2:not(:first-child) { margin-top: 0; }
+  article p, dd, li, aside p { color: var(--vv-muted); }
+  dt { margin-bottom: 4px; font-weight: 650; }
+  dl { display: grid; gap: 12px; }
+  dl div { background: var(--vv-panel); padding: 16px; border-radius: 14px; }
+  li + li { margin-top: 12px; }
+  ul { padding-inline-start: 1.2em; }
+  li::marker { color: var(--vv-link); }
+  .vv-return { display: inline-block; font-weight: 650; margin-top: 1rem; padding: 8px 0; }
+  aside { display: grid; gap: var(--vv-gap); }
+  aside h2 { font-size: 1.16rem; }
+  aside p { font-size: .95rem; }
+  .vv-near { display: block; padding: 12px 0; border-top: 1px solid var(--vv-line); font-weight: 600; text-decoration: none; }
+  .vv-near:last-child { padding-bottom: 0; }
+  .vv-near:hover { text-decoration: underline; }
+  .vv-near small { display: block; font-weight: 400; }
+  @media (max-width: 860px) {
+    .vv-place, .vv-body { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 540px) {
+    .vv-place, article, aside section { padding: 16px; border-radius: 16px; }
+  }
+</style>

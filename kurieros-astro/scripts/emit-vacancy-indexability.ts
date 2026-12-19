@@ -161,7 +161,9 @@ for (const job of detailJobs) {
 const noindexPaths = Array.from(allPaths)
   .filter((path) => !indexablePaths.has(path))
   .sort();
+// Program locations can be indexed normally without asserting active hiring.
 const jobPostingPaths = detailJobs
+  .filter(job => job.applyLink !== 'lead-form:vkusvill')
   .map((job) => getVacancyCanonicalPath(job))
   .filter((path) => indexablePaths.has(path))
   .sort();

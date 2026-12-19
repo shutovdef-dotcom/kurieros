@@ -24,6 +24,7 @@
 export interface DistributableJob {
 	company: string;
 	location: string;
+	applyLink?: string;
 }
 
 const CITY_PRIORITY = [
@@ -65,7 +66,16 @@ export const distributeAcrossCities = <T extends DistributableJob>(
 		list.sort((a, b) => cityRank(a.location) - cityRank(b.location));
 	}
 
+	// Reserve both modes from the same priority city before employer rotation.
+	const featured = byCompany.get('ВкусВилл');
 	const out: T[] = [];
+	if (featured?.[0]?.applyLink === 'lead-form:vkusvill') {
+		const city = featured.find(job => job.location === 'Москва')?.location ?? featured[0].location;
+		const pair = featured.filter(job => job.location === city);
+		out.push(...pair.slice(0, Math.max(0, max)));
+		featured.splice(0, featured.length, ...featured.filter(job => job.location !== city));
+		byCompany.delete('ВкусВилл');
+	}
 	const usedCities = new Set<string>();
 
 	// Pass 1: round-robin one job per company, picking each company's
@@ -106,5 +116,8 @@ export const distributeAcrossCities = <T extends DistributableJob>(
 		}
 	}
 
+	if (featured && !byCompany.has('ВкусВилл') && out.length < max) {
+		out.push(...featured.slice(0, max - out.length));
+	}
 	return out;
 };
