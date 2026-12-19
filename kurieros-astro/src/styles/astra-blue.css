@@ -12,7 +12,7 @@
   font-weight: 400;
 }
 :root body[data-design="astra-blue"].dark-mode {
-  --action-blue: #3266c4;
+  --action-blue: #3264bf;
   --action-blue-hover: #295bb5;
   --page-canvas: #121821;
   --bg-color: var(--page-canvas);
@@ -77,13 +77,13 @@
   --logo-fs: 24px;
   transform: none;
 }
-:root body[data-design="astra-blue"] .main-nav ul { justify-content: flex-start; gap: 18px; }
+:root body[data-design="astra-blue"] .main-nav ul { justify-content: center; gap: clamp(14px, 1.6vw, 26px); }
 :root body[data-design="astra-blue"] .main-nav a {
   display: inline-flex;
   align-items: center;
   gap: 5px;
   min-height: 68px;
-  font-size: 13px;
+  font-size: clamp(13px, 1.05vw, 15px);
   font-weight: 400;
   color: var(--ink-500);
   border-radius: 0;
@@ -450,7 +450,7 @@
     overflow-wrap: anywhere;
   }
   :root body[data-design="astra-blue"] .city-listing .job-filter-row { gap: 8px; }
-  :root body[data-design="astra-blue"] .jobs-grid .job-card .job-title { margin-top: 8px; font-size: 20px; }
+  :root body[data-design="astra-blue"] .jobs-grid .job-card .job-title { margin-top: 10px; font-size: 20px; }
   :root body[data-design="astra-blue"] .jobs-grid .job-card .salary-tag { margin-top: 5px; font-size: 22px; }
   :root body[data-design="astra-blue"] .jobs-grid .job-card .job-short-desc { margin-top: 6px; }
   :root body[data-design="astra-blue"] .job-card .job-actions { gap: 6px 12px; margin-top: 10px; }

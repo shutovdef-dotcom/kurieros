@@ -31,11 +31,9 @@ const applyHref = getApplyHref(job, detailHref);
 const applyExternal = !isLeadFormApply && isExternalApplyLink(applyHref);
 const applyPartnerDomain = getApplyPartnerDomain(job);
 
-// Apply CTA — single source of truth in src/utils/applyCta.ts.
-// Drift between the JobCard and detail-page copies of this computation
-// directly hits GA4 `apply_click` value and visible button text, so the
-// helper is the only place this lives. Audit ref: v2 H4.
-const { salaryMaxNumeric, applyLabel } = getApplyCta(job);
+// The full amount is already shown next to the title. Keep its analytics value.
+const { salaryMaxNumeric } = getApplyCta(job);
+const applyLabel = 'Откликнуться';
 const applyEmploymentText = job.details?.employment_type ?? '';
 // Surface a prominent «Без опыта» badge on entry-level vacancies.
 // Trigger combines two signals so it fires on real data:
@@ -101,31 +99,11 @@ const searchText = [
 		</div>
 	</div>
 	<div class="job-columns">
-		<div class="job-column">
-			<span class="job-column-label" data-t="job.salary">Доход</span>
-			<VacancyTKey jobId={job.id} field="salary" fallback={job.salary} as="strong" />
-		</div>
-		<div class="job-column">
-			<span class="job-column-label" data-t={isCargoPartnership ? undefined : 'job.schedule'}>{isCargoPartnership ? 'Расписание' : 'График'}</span>
-			<VacancyTKey jobId={job.id} field="details_schedule" fallback={job.details.schedule} as="strong" />
-		</div>
-		<div class="job-column">
-			<span class="job-column-label" data-t="job.education">Образование</span>
-			<VacancyTKey jobId={job.id} field="details_education" fallback={job.details.education} as="strong" />
-		</div>
-		<div class="job-column">
-			<span class="job-column-label" data-t="job.experience">Опыт</span>
-			{hasNoExperience ? (
-				<span class="job-column-noexp">
-					<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-						<polyline points="20 6 9 17 4 12"></polyline>
-					</svg>
-					Без опыта
-				</span>
-			) : (
-				<strong><span data-t="job.see_vacancy">См. вакансию</span></strong>
-			)}
-		</div>
+		<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+			<circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" />
+		</svg>
+		<span class="sr-only" data-t={isCargoPartnership ? undefined : 'job.schedule'}>{isCargoPartnership ? 'Расписание' : 'График'}</span>
+		<VacancyTKey jobId={job.id} field="details_schedule" fallback={job.details.schedule} />
 	</div>
 	<div class="job-row-actions">
 		<div class="job-actions">
@@ -179,8 +157,8 @@ const searchText = [
 <style>
   .job-card {
     position: relative; display: grid; container-type: normal;
-    grid-template-columns: 38px minmax(0,1fr) 270px;
-    grid-template-areas: "logo company pay" "logo location pay" "title title pay" "description description actions" "tags tags actions" "columns columns actions";
+    grid-template-columns: 44px minmax(0,1fr) minmax(200px, 28%);
+    grid-template-areas: "logo company pay" "logo location pay" ". title actions" ". description actions" ". columns actions" ". tags actions";
     gap: 4px 12px; padding: 26px 0; border: 0; border-bottom: 1px solid var(--ink-200); border-radius: 0;
     background: var(--ink-0); box-shadow: none; overflow: visible; align-items: start;
   }
@@ -198,48 +176,46 @@ const searchText = [
   }
   .job-actions > .apply-btn, .job-actions > .btn-compare { position: relative; z-index: 2; }
   .job-row-main, .job-content, .job-heading, .job-heading > div:not(.salary-tag), .job-meta, .job-row-actions { display: contents; }
-  .company-logo { grid-area: logo; width: 38px; height: 38px; padding: 3px; background: #fff; border-radius: 5px; overflow: hidden; box-shadow: none; }
+  .company-logo { grid-area: logo; width: 44px; height: 44px; padding: 4px; background: #fff; border-radius: 12px; border: 1px solid var(--ink-150); overflow: hidden; box-shadow: none; }
   .company-logo img { width: 100%; height: 100%; object-fit: contain; background: #fff; border-radius: 0; }
-  .job-card :global(.company-name) { grid-area: company; color: var(--ink-700); font-size: 13px; line-height: 1.5; font-weight: 500; margin: 0; padding-right: 45px; }
+  .job-card :global(.company-name) { grid-area: company; color: var(--ink-700); font-size: 15px; line-height: 1.35; font-weight: 600; margin: 0; padding-right: 45px; }
   .location { grid-area: location; display: flex; align-items: center; gap: 6px; color: var(--ink-500); font-size: 12px; line-height: 1.5; }
-  .location svg { display: none; }
-  .job-card :global(.job-title) { grid-area: title; display: block; color: var(--ink-700); font-size: 22px; font-weight: 600; line-height: 1.3; letter-spacing: -.03em; text-decoration: none; margin: 14px 0 0; overflow-wrap: anywhere; }
+  .location svg { width: 14px; height: 14px; flex: none; }
+  .job-card :global(.job-title) { grid-area: title; display: block; color: var(--ink-700); font-size: 22px; font-weight: 600; line-height: 1.3; letter-spacing: -.022em; text-decoration: none; margin: 8px 0 0; overflow-wrap: anywhere; }
   .job-card :global(.job-title:hover) { color: var(--brand-500); }
-  .job-card :global(.salary-tag) { grid-area: pay; align-self: start; justify-self: end; margin: 5px 0 0; padding: 0; background: none; border: 0; border-radius: 0; color: var(--ink-700); font-size: 24px; font-weight: 600; letter-spacing: -.035em; line-height: 1.25; text-align: right; white-space: normal; max-width: 100%; }
-  .job-card :global(.job-short-desc) { grid-area: description; color: var(--ink-500); font-size: 13px; line-height: 1.6; margin: 10px 0 0; display: block; -webkit-line-clamp: unset; line-clamp: unset; overflow: visible; }
-  .tags { grid-area: tags; display: flex; flex-wrap: wrap; gap: 4px 8px; margin-top: 12px; }
-  .job-card :global(.tag) { color: var(--ink-500); font-size: 12px; font-weight: 400; line-height: 1.5; background: transparent; border: 0; border-radius: 0; padding: 0; }
-  .job-card :global(.tag + .tag)::before { content: '·'; margin-right: 8px; color: var(--ink-400); }
-  .job-columns { grid-area: columns; display: grid; grid-template-columns: 1.5fr 1fr .7fr; gap: 12px; border: 0; padding: 0; margin-top: 12px; }
-  .job-column { display: flex; flex-direction: column; gap: 3px; min-width: 0; border: 0; padding: 0; }
-  .job-column:first-child { display: none; }
-  .job-column-label { color: var(--ink-500); font-size: 11px; font-weight: 400; line-height: 1.5; text-transform: none; letter-spacing: 0; }
-  .job-column :global(strong), .job-column-noexp { color: var(--ink-700); font-size: 12px; font-weight: 400; line-height: 1.5; overflow-wrap: anywhere; }
-  .job-column-noexp { border: 0; background: transparent; padding: 0; }
-  .job-column-noexp svg { display: none; }
+  .job-card :global(.salary-tag) { grid-area: pay; align-self: start; justify-self: end; margin: 5px 0 0; padding: 0; background: none; border: 0; border-radius: 0; color: var(--ink-700); font-size: 21px; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -.025em; overflow-wrap: anywhere; line-height: 1.25; text-align: right; white-space: normal; max-width: 100%; }
+  .job-card :global(.job-short-desc) { grid-area: description; color: var(--ink-500); font-size: 14px; line-height: 1.5; margin: 4px 0 0; display: block; -webkit-line-clamp: unset; line-clamp: unset; overflow: visible; }
+  .tags { grid-area: tags; display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .job-card :global(.tag) { color: var(--ink-600); font-size: 12px; font-weight: 400; line-height: 1.5; background: var(--ink-50); border: 0; border-radius: 6px; padding: 4px 9px; overflow-wrap: anywhere; }
+
+  .job-columns { grid-area: columns; display: flex; flex-direction: row; align-items: center; gap: 7px; color: var(--ink-600); font-size: 13px; line-height: 1.5; margin-top: 7px; border: 0; padding: 0; }
+  .job-columns svg { flex: none; color: var(--ink-500); }
+  .job-columns :global(span) { overflow-wrap: anywhere; }
   .hot-badge { z-index: auto; grid-area: company; position: static; transform: none; justify-self: end; align-self: center; color: var(--brand-500); background: transparent; border: 0; border-radius: 0; box-shadow: none; padding: 0; font-size: 11px; font-weight: 500; letter-spacing: 0; }
-  .job-actions { grid-area: actions; display: flex; flex-direction: column; align-items: flex-end; width: 100%; gap: 6px; margin: 8px 0 0; }
+  .job-actions { grid-area: actions; display: flex; flex-direction: column; align-items: stretch; justify-self: end; width: min(100%, 208px); gap: 4px; margin: 12px 0 0; }
   .btn-compare, .apply-btn { display: inline-flex; justify-content: center; align-items: center; min-height: 44px; height: auto; max-width: 100%; padding: 11px 16px; text-decoration: none; font: inherit; font-size: 13px; font-weight: 500; border-radius: 3px; box-shadow: none; text-align: center; line-height: 1.4; cursor: pointer; }
   .apply-btn { order: 0; background: var(--action-blue); color: var(--action-on-blue); border: 1px solid var(--action-blue); }
   .btn-compare { order: 1; width: auto; flex: none; color: var(--ink-500); background: transparent; border: 0; padding: 8px 0; font-size: 12px; font-weight: 400; }
+  .apply-btn:not(.apply-btn-unavailable)::after {
+    content: ""; width: 7px; height: 7px; margin-left: 12px;
+    border: solid currentColor; border-width: 1.6px 1.6px 0 0; transform: rotate(45deg);
+  }
+  .job-card .job-actions > .apply-btn { font-size: 15px; font-weight: 600; }
+  .job-card .job-actions > .btn-compare { font-size: 13px; border-radius: 10px; }
   .btn-compare:hover { color: var(--brand-500); background: transparent; }
   .btn-compare.active { color: var(--brand-500); background: transparent; font-weight: 500; }
   .apply-btn-unavailable { background: var(--ink-50); color: var(--ink-500); border-color: var(--ink-200); cursor: not-allowed; }
-  .job-card.viewed { opacity: .78; transition: opacity .2s ease; }
-  .job-card.viewed:hover { opacity: 1; }
   .job-card.viewed :global(.company-name)::after { content: " · просмотрено"; font-size: 12px; font-weight: 400; color: var(--ink-500); }
   @media (max-width:768px) {
-    .job-card { grid-template-columns: 36px minmax(0,1fr); grid-template-areas: "logo company" "logo location" "title title" "pay pay" "description description" "actions actions" "tags tags" "columns columns"; gap: 4px 10px; padding: 22px 0 24px; }
-    .company-logo { width: 36px; height: 36px; }
+    .job-card { grid-template-columns: 40px minmax(0,1fr); grid-template-areas: "logo company" "logo location" "title title" "pay pay" "columns columns" "tags tags" "actions actions"; gap: 4px 10px; padding: 22px 0 24px; }
+    .company-logo { width: 40px; height: 40px; }
     .job-card :global(.job-title) { margin-top: 13px; font-size: 22px; }
     .job-card :global(.salary-tag) { justify-self: start; text-align: left; margin-top: 12px; font-size: 24px; }
-    .job-card :global(.job-short-desc) { margin-top: 12px; }
-    .job-actions { flex-direction: row; flex-wrap: wrap; justify-content: flex-start; align-items: center; gap: 8px 18px; margin-top: 14px; }
-    .apply-btn { order: 0; padding: 11px 14px; font-size: 13px; }
-    .btn-compare { order: 1; }
-    .job-columns { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px 16px; }
-    .job-column:nth-child(2) { grid-column: 1/-1; }
-    .tags { margin-top: 14px; }
+    .job-card :global(.job-short-desc) { display: none; }
+    .job-actions { width: 100%; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
+    .apply-btn { flex: 1 1 140px; min-height: 46px; }
+    .btn-compare { padding-inline: 8px; }
+    .tags { margin-top: 7px; }
   }
   @media (max-width:359px) { .job-card :global(.job-title) { font-size: 21px; } .job-card :global(.salary-tag) { font-size: 22px; } }
 </style>
