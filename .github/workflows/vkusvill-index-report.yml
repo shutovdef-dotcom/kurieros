@@ -29,6 +29,10 @@ jobs:
           cache: npm
           cache-dependency-path: kurieros-astro/package-lock.json
       - run: npm ci
+      - name: Validate published inventory
+        run: |
+          node --test ../.github/tests/vkusvill-inspect.test.mjs
+          npm run vkusvill:index
       - uses: google-github-actions/auth@v3
         id: google
         with:
@@ -42,7 +46,7 @@ jobs:
       - name: Inspect published VkusVill URLs
         env:
           GOOGLE_SEARCH_CONSOLE_ACCESS_TOKEN: ${{ steps.google.outputs.access_token }}
-        run: npm run vkusvill:index -- --google
+        run: node ../.github/scripts/vkusvill-inspect.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
