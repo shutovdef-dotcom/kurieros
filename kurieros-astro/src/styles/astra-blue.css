@@ -133,7 +133,7 @@
   background: var(--action-blue);
   color: var(--action-on-blue);
   border-color: var(--action-blue);
-  border-radius: 3px;
+  border-radius: 10px;
   box-shadow: none;
   background-image: none;
   font-weight: 500;
@@ -152,7 +152,7 @@
   color: var(--ink-500);
   border-color: var(--ink-200);
 }
-:root body[data-design="astra-blue"] .jobs-grid { grid-template-columns: minmax(0,1fr); gap: 0; }
+:root body[data-design="astra-blue"] .jobs-grid { grid-template-columns: minmax(0,1fr); gap: 14px; }
 :root body[data-design="astra-blue"] .job-grid-container { gap: 0; }
 :root body[data-design="astra-blue"] .job-list-heading {
   padding: 24px 0 14px;
@@ -293,16 +293,6 @@
 :root body[data-design="astra-blue"] .hub-link { color: var(--brand-500); }
 :root body[data-design="astra-blue"] .metro-hero { background: transparent; border-color: var(--ink-200); }
 :root body[data-design="astra-blue"] .metro-hero h1 { font-size: clamp(28px,3vw,40px); font-weight: 600; line-height: 1.2; }
-:root body[data-design="astra-blue"] .geo-banner-card { background: var(--ink-0); color: var(--ink-700); border: 1px solid var(--ink-200); border-radius: 5px; box-shadow: var(--shadow-lg); }
-:root body[data-design="astra-blue"] .geo-banner-title { color: var(--ink-700); font-weight: 600; }
-:root body[data-design="astra-blue"] .geo-banner-title strong { color: var(--brand-500); }
-:root body[data-design="astra-blue"] .geo-banner-body { color: var(--ink-500); }
-:root body[data-design="astra-blue"] .geo-banner-icon { display: none; }
-:root body[data-design="astra-blue"] .geo-banner-btn { border-radius: 3px; font-weight: 500; }
-:root body[data-design="astra-blue"] .geo-banner-btn-primary { background: var(--action-blue); border-color: var(--action-blue); color: var(--action-on-blue); }
-:root body[data-design="astra-blue"] .geo-banner-btn-primary:hover { background: var(--action-blue-hover); }
-:root body[data-design="astra-blue"] .geo-banner-btn-secondary { background: var(--ink-0); border-color: var(--ink-200); color: var(--ink-700); }
-:root body[data-design="astra-blue"] .geo-banner-btn-secondary:hover { background: var(--ink-50); }
 
 /* The published employer pages use the editorial guide template. */
 :root body[data-design="astra-blue"] .employer-guide { background: var(--ink-0); }
@@ -396,4 +386,58 @@
   :root body[data-design="astra-blue"] .site-header { padding-inline: 16px; gap: 8px; }
   :root body[data-design="astra-blue"] .header-controls { gap: 3px; }
   :root body[data-design="astra-blue"] .kurerok-logo { --logo-fs: 20px; }
+}
+
+/* Shared vacancy lists and the compact city header. */
+:root body[data-design="astra-blue"]:has(main.city-listing, .home-shell) {
+  background: color-mix(in srgb, var(--ink-50) 68%, var(--ink-0));
+}
+:root body[data-design="astra-blue"] .jobs-grid .job-card {
+  padding: clamp(16px, 2vw, 24px);
+  border: 1px solid var(--ink-200);
+  border-radius: 16px;
+  box-shadow: 0 2px 6px rgb(22 46 84 / 3%);
+}
+:root body[data-design="astra-blue"] .jobs-grid .job-card:is(:hover, :focus-within) {
+  border-color: color-mix(in srgb, var(--action-blue) 46%, var(--ink-200));
+  box-shadow: 0 4px 16px rgb(22 46 84 / 7%);
+}
+:root body[data-design="astra-blue"] #vacancies .job-list-heading { border: 0; }
+:root body[data-design="astra-blue"] .job-card .hot-badge {
+  background: color-mix(in srgb, var(--action-blue) 9%, var(--ink-0));
+  padding: 3px 8px;
+  border-radius: 6px;
+}
+:root body[data-design="astra-blue"] .job-filter-select { border-radius: 10px; }
+:root body[data-design="astra-blue"] main.city-listing { padding-top: 20px; }
+:root body[data-design="astra-blue"] .city-listing .listing-hero,
+:root body[data-design="astra-blue"] .city-listing .listing-hero-panel,
+:root body[data-design="astra-blue"] .city-listing .listing-filters {
+  padding: 0;
+  margin: 0;
+}
+:root body[data-design="astra-blue"] .city-listing .listing-filters { margin: 20px 0 16px; }
+:root body[data-design="astra-blue"] .city-listing .listing-breadcrumb {
+  margin-bottom: 12px;
+  font-size: 13px;
+}
+:root body[data-design="astra-blue"] .city-listing #vacancies .job-list-heading {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+@media (max-width: 760px) {
+  :root body[data-design="astra-blue"] .city-listing .listing-hero h1 {
+    font-size: clamp(23px, 6vw, 28px);
+    overflow-wrap: anywhere;
+  }
+  :root body[data-design="astra-blue"] .city-listing .job-filter-row { gap: 8px; }
+  :root body[data-design="astra-blue"] .jobs-grid .job-card .job-title { margin-top: 8px; font-size: 20px; }
+  :root body[data-design="astra-blue"] .jobs-grid .job-card .salary-tag { margin-top: 5px; font-size: 22px; }
+  :root body[data-design="astra-blue"] .jobs-grid .job-card .job-short-desc { margin-top: 6px; }
+  :root body[data-design="astra-blue"] .job-card .job-actions { gap: 6px 12px; margin-top: 10px; }
+  :root body[data-design="astra-blue"] .job-card .apply-btn { padding-inline: 10px; }
 }

@@ -71,7 +71,7 @@ const { availableCities } = Astro.props;
 
 <style>
   .home-toolbar-section { margin: 0; }
-  .hero-toolbar { display: grid; grid-template-columns: minmax(160px,1.25fr) minmax(0,4.4fr); gap: 20px; padding: 16px 20px; background: var(--ink-50); border: 0; border-radius: 0; box-shadow: none; }
+  .hero-toolbar { display: grid; grid-template-columns: minmax(160px,1.25fr) minmax(0,4.4fr); gap: 20px; padding: 16px 20px; background: var(--ink-0); border: 1px solid var(--ink-200); border-radius: 14px; box-shadow: none; }
   .toolbar-top { display: flex; min-width: 0; align-items: center; }
   .city-selector-container { display: grid; grid-template-columns: minmax(0,1fr); width: 100%; min-width: 0; background: transparent; padding: 0 15px 0 0; margin: 0; border: 0; border-radius: 0; box-shadow: none; border-right: 1px solid var(--ink-200); }
   .city-icon, .city-selector-container::after { display: none; }
@@ -90,7 +90,7 @@ const { availableCities } = Astro.props;
     .toolbar-top { gap: 12px; justify-content: space-between; }
     .city-selector-container { border: 0; padding: 0; flex: 1; }
     .city-select { font-size: 16px; height: 44px; }
-    .home-filter-toggle { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 12px; border: 1px solid var(--ink-200); border-radius: 3px; background: var(--ink-0); color: var(--ink-700); font: inherit; font-size: 13px; cursor: pointer; }
+    .home-filter-toggle { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 12px; border: 1px solid var(--ink-200); border-radius: 10px; background: var(--ink-0); color: var(--ink-700); font: inherit; font-size: 13px; cursor: pointer; }
     .home-filter-toggle[aria-expanded=true] { border-color: var(--brand-500); color: var(--brand-500); }
     .home-filter-row { display: none; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px 16px; padding-top: 14px; margin-top: 14px; border-top: 1px solid var(--ink-200); }
     .hero-toolbar.filters-open .home-filter-row { display: grid; }

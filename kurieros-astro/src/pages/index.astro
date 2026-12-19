@@ -162,6 +162,7 @@ const pageSchemaGraph = [
 			/>
 
 			<HomeToolbar availableCities={availableCities} />
+			<HomeGeoBanner />
 
 			<JobGrid limit={24} moreHref="/cities/" moreLabel="Открыть все города" />
 
@@ -186,7 +187,6 @@ const pageSchemaGraph = [
 
 			<HomeFaq items={featuredKbItems} />
 		</div>
-		<HomeGeoBanner />
 	</main>
 
 	<Footer />
@@ -333,21 +333,6 @@ const pageSchemaGraph = [
 				});
 			}
 
-			async function detectCityByGeo() {
-				const ipData = await getIpData();
-
-				const detectedCity = normalizeDetectedCity(ipData?.city);
-				if (detectedCity) {
-					applyCity(detectedCity, 'ip');
-					return;
-				}
-
-				const fallbackCity = getFallbackCity();
-				if (fallbackCity) {
-					applyCity(fallbackCity, 'default');
-				}
-			}
-
 			// HV4 — Geo banner for first-time visitors.
 			// IANA timezone → primary city of region. VPN typically rewrites IP
 			// but не трогает системную таймзону, поэтому работает даже под VPN.
@@ -384,103 +369,27 @@ const pageSchemaGraph = [
 				}
 			}
 
-			function showGeoBanner(city) {
-				const modal = document.createElement('div');
-				modal.id = 'geo-banner';
-				modal.className = 'geo-banner-modal';
-				modal.setAttribute('role', 'dialog');
-				modal.setAttribute('aria-modal', 'true');
-				modal.setAttribute('aria-labelledby', 'geo-banner-title');
+			const banner = document.getElementById('geo-banner');
+			let manuallySelected = false;
 
-				// Build modal markup with DOM API (city is dynamic, comes from
-				// external geo-IP / window.kurieros_user — never trust as HTML).
-				const backdrop = document.createElement('div');
-				backdrop.className = 'geo-banner-backdrop';
-				backdrop.dataset.action = 'dismiss';
+			async function suggestCity() {
+				const ipData = await getIpData();
+				if (manuallySelected) return;
+				const city = normalizeDetectedCity(ipData?.city) || getTzCity();
+				if (!city) return;
 
-				const card = document.createElement('div');
-				card.className = 'geo-banner-card';
-				card.setAttribute('role', 'document');
-
-				const icon = document.createElement('div');
-				icon.className = 'geo-banner-icon';
-				icon.setAttribute('aria-hidden', 'true');
-				icon.textContent = '📍';
-
-				const title = document.createElement('h2');
-				title.id = 'geo-banner-title';
-				title.className = 'geo-banner-title';
-				const cityStrong = document.createElement('strong');
-				cityStrong.textContent = city; // auto-escaped — XSS-safe
-				title.append('Похоже, ваш город — ', cityStrong);
-
-				const body = document.createElement('p');
-				body.className = 'geo-banner-body';
-				body.textContent = 'Показать только вакансии в этом городе?';
-
-				const actions = document.createElement('div');
-				actions.className = 'geo-banner-actions';
-
-				const applyBtn = document.createElement('button');
-				applyBtn.type = 'button';
-				applyBtn.className = 'geo-banner-btn geo-banner-btn-primary';
-				applyBtn.dataset.action = 'apply';
-				applyBtn.textContent = 'Да, показать';
-
-				const dismissBtn = document.createElement('button');
-				dismissBtn.type = 'button';
-				dismissBtn.className = 'geo-banner-btn geo-banner-btn-secondary';
-				dismissBtn.dataset.action = 'dismiss';
-				dismissBtn.textContent = 'Все города';
-
-				actions.append(applyBtn, dismissBtn);
-				card.append(icon, title, body, actions);
-				modal.append(backdrop, card);
-
-				document.body.appendChild(modal);
-				document.body.classList.add('geo-banner-open');
-
-				const close = (action) => {
-					if (action === 'apply') {
-						applyCity(city, 'geo-banner');
-					} else {
-						// Dismiss → silent legacy fallback (Moscow default).
-						const fallback = getFallbackCity();
-						if (fallback) applyCity(fallback, 'default');
-					}
+				document.getElementById('geo-city').textContent = city;
+				banner.hidden = false;
+				banner.addEventListener('click', (event) => {
+					const action = event.target.closest('button')?.dataset.action;
+					if (!action) return;
+					banner.hidden = true;
 					safeStorage.set(GEO_BANNER_DISMISSED_KEY, '1');
-					document.body.classList.remove('geo-banner-open');
-					modal.remove();
+					applyCity(action === 'apply' ? city : '', 'geo-banner');
 					if (typeof window.gtag === 'function') {
 						window.gtag('event', 'geo_banner_action', { action, city });
 					}
-				};
-
-				modal.addEventListener('click', (event) => {
-					const action = event.target && event.target.dataset && event.target.dataset.action;
-					if (action) close(action);
 				});
-				document.addEventListener('keydown', function escHandler(e) {
-					if (e.key === 'Escape') {
-						close('dismiss');
-						document.removeEventListener('keydown', escHandler);
-					}
-				});
-			}
-
-			async function maybeShowGeoBannerOrAutoApply() {
-				// 1. Try IP-geo (existing infrastructure).
-				const ipData = await getIpData();
-				const ipCity = normalizeDetectedCity(ipData && ipData.city);
-				// 2. Fallback to timezone-mapped city.
-				const suggested = ipCity || getTzCity();
-				if (suggested && availableCities.includes(suggested)) {
-					showGeoBanner(suggested);
-					return;
-				}
-				// 3. Final fallback — silent default (Moscow).
-				const fallback = getFallbackCity();
-				if (fallback) applyCity(fallback, 'default');
 			}
 
 			// Wire the manual <select> first — works even if the lazy
@@ -488,6 +397,9 @@ const pageSchemaGraph = [
 			// `availableCities` is empty (membership check fails) and
 			// `updateCityLink` no-ops when `cityRouteMap` is empty.
 			citySelect?.addEventListener('change', (event) => {
+				manuallySelected = true;
+				banner.hidden = true;
+				safeStorage.set(GEO_BANNER_DISMISSED_KEY, '1');
 				applyCity(event.target.value, 'manual');
 			});
 
@@ -501,15 +413,10 @@ const pageSchemaGraph = [
 			await cityIndexReady;
 
 			const savedCity = safeStorage.get(STORAGE_KEY);
-			const geoBannerDismissed = safeStorage.get(GEO_BANNER_DISMISSED_KEY) === '1';
 			if (savedCity && availableCities.includes(savedCity)) {
-				applyCity(savedCity, 'saved');
-			} else if (geoBannerDismissed) {
-				// User already declined the banner once — honor that by
-				// using the legacy silent default flow.
-				detectCityByGeo();
-			} else {
-				maybeShowGeoBannerOrAutoApply();
+				applyCity(savedCity, manuallySelected ? 'manual' : 'saved');
+			} else if (!manuallySelected && safeStorage.get(GEO_BANNER_DISMISSED_KEY) !== '1') {
+				suggestCity();
 			}
 
 			// FAQ uses native <details>/<summary> — no JS needed.

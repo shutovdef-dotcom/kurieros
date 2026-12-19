@@ -200,7 +200,7 @@ const metroCitySlug =
 	type === 'city' && (data.slug === 'moskva' || data.slug === 'sankt-peterburg')
 		? (data.slug as MetroCitySlug)
 		: null;
-const metroStationLinks = metroCitySlug ? getMetroStationsByCity(metroCitySlug).slice(0, 24) : [];
+const metroStationLinks = metroCitySlug ? getMetroStationsByCity(metroCitySlug) : [];
 
 // P1: max salary across the matched listings — used in title/description to
 // make the snippet more clickable in search results (cheaper-than-rewrite
@@ -338,7 +338,7 @@ const faqItems = type === 'city' && citySeoCluster?.growthCohort
 			},
 		]
 	: defaultFaqItems;
-const pageH1 = citySeoCluster?.h1 ?? title;
+const pageH1 = citySeoCluster?.h1 ?? (type === 'city' ? `Работа курьером ${data.prep}` : title);
 
 const pageSchemaGraph = buildPageSchemaGraph({
 	type,
@@ -363,54 +363,25 @@ const pageSchemaGraph = buildPageSchemaGraph({
 >
 	<Header />
 
-	<main>
+	<main class:list={{ 'city-listing': type === 'city' }}>
 		<section class="hero listing-hero">
 			<div class="listing-hero-panel">
 				<nav class="listing-breadcrumb" aria-label="Хлебные крошки">
 					<a href="/">Главная</a>
-					{type === 'city' && (
-						<>
-							<span>&gt;</span>
-							<a href="/cities/">Города</a>
-						</>
-					)}
-					<span>&gt;</span>
-					<span>
-						{type === 'city'
-							? citySeoCluster?.growthCohort
-								? `Работа и вакансии ${data.prep}`
-								: `Работа курьером ${data.prep}`
-							: data.name}
-					</span>
+					{type === 'city' && <><span aria-hidden="true">/</span><a href="/cities/">Города</a></>}
+					<span aria-hidden="true">/</span>
+					<span aria-current="page">{data.name}</span>
 				</nav>
-				<p class="section-eyebrow">{type === 'city' ? 'Вакансии в городе' : 'Готовый фильтр'}</p>
+				{type !== 'city' && <p class="section-eyebrow">Готовый фильтр</p>}
 				<h1>{pageH1}</h1>
-				<p>{type === 'city' && citySummary ? citySummary : heroIntro}</p>
-				{type === 'city' && citySummary ? (
-					<CityInsights
-						population={data.population}
-						vacancyCount={filteredJobs.length}
-						companyCount={companyNames.length}
-						maxSalary={maxSalary}
-						maxSalaryCurrency={maxSalaryCurrency}
-						comparisonPct={cityComparisonPct}
-						salaryRows={citySalaryRows}
-						rateSource={rateSource}
-						updatedAt={rateUpdatedAt}
-						neighbours={cityNeighbours}
-					>
-						<div class="listing-hero-actions">
-							<a href="#vacancies" class="listing-primary-link">Смотреть вакансии</a>
-							<a href={getCourierSalaryComparisonPath(data.slug)} class="listing-secondary-link">Сравнить зарплаты</a>
-							{brandCategoryCompanyLink && (
-								<a href={brandCategoryCompanyLink.companyHref} class="listing-secondary-link">
-									{brandCategoryCompanyLink.label}
-								</a>
-							)}
-						</div>
-					</CityInsights>
+				{type === 'city' ? (
+					<div class="city-overview">
+						<span>{vacancyCountText}</span>
+						{!isEmptyListing && <a href="#city-info">{metroStationLinks.length ? 'Метро и зарплаты' : 'О работе в городе'}</a>}
+					</div>
 				) : (
 					<>
+						<p>{heroIntro}</p>
 						<div class="listing-hero-actions">
 							<a href="#vacancies" class="listing-primary-link">Смотреть вакансии</a>
 							<a href="/compare/" class="listing-secondary-link">Сравнить</a>
@@ -433,6 +404,67 @@ const pageSchemaGraph = buildPageSchemaGraph({
 			</div>
 		</section>
 
+		<section class="listing-filters" aria-label="Фильтры вакансий">
+			<JobFilters />
+		</section>
+
+		<ListingCityFilter cities={listingCities} isEmpty={isEmptyListing} />
+
+		<JobGrid
+			initialCity={type === 'city' ? data.name : undefined}
+			initialTag={type === 'category' ? data.tag : undefined}
+			initialSearch={type === 'category' ? data.query : undefined}
+			jobs={filteredJobs}
+			limit={24}
+			revealable
+			listingSlug={listingSlug}
+		/>
+
+		{type === 'city' && !isEmptyListing && (
+			<section id="city-info" aria-label="О работе в городе">
+				{metroStationLinks.length > 0 && (
+					<details class="metro-directory">
+						<summary>Станции метро {data.prep}</summary>
+						<input type="search" placeholder="Найти станцию" aria-label="Найти станцию метро" />
+						<nav class="metro-station-links" aria-label="Станции метро">
+							{metroStationLinks.map((station) => (
+								<a href={station.href}>{station.stationName}</a>
+							))}
+						</nav>
+						<p hidden role="status">Такой станции нет. Проверьте название.</p>
+					</details>
+				)}
+				{citySummary && (
+					<div class="city-insights">
+						<h2>Работа {data.prep}</h2>
+						<p>{citySummary}</p>
+						<CityInsights
+							population={data.population}
+							vacancyCount={filteredJobs.length}
+							companyCount={companyNames.length}
+							maxSalary={maxSalary}
+							maxSalaryCurrency={maxSalaryCurrency}
+							comparisonPct={cityComparisonPct}
+							salaryRows={citySalaryRows}
+							rateSource={rateSource}
+							updatedAt={rateUpdatedAt}
+							neighbours={cityNeighbours}
+						>
+							<div class="listing-hero-actions">
+								<a href="#vacancies" class="listing-primary-link">Смотреть вакансии</a>
+								<a href={getCourierSalaryComparisonPath(data.slug)} class="listing-secondary-link">Сравнить зарплаты</a>
+								{brandCategoryCompanyLink && (
+									<a href={brandCategoryCompanyLink.companyHref} class="listing-secondary-link">
+										{brandCategoryCompanyLink.label}
+									</a>
+								)}
+							</div>
+						</CityInsights>
+					</div>
+				)}
+			</section>
+		)}
+
 		{type === 'city' && citySeoCluster && !isEmptyListing && (
 			<CityClusterGuide
 				cluster={citySeoCluster}
@@ -445,48 +477,32 @@ const pageSchemaGraph = buildPageSchemaGraph({
 			/>
 		)}
 
-		{type === 'city' && metroStationLinks.length > 0 && !isEmptyListing && (
-			<section class="metro-station-cloud" aria-labelledby="metro-stations-title">
-				<div>
-					<p class="section-eyebrow">Метро</p>
-					<h2 id="metro-stations-title">Работа у станций метро в {data.prep}</h2>
-				</div>
-				<div class="metro-station-links">
-					{metroStationLinks.map((station) => (
-						<a href={station.href}>{station.stationName}</a>
-					))}
-				</div>
-			</section>
-		)}
-
-		<section class="listing-filters" aria-label="Фильтры вакансий">
-			<JobFilters />
-		</section>
-
-		<ListingCityFilter cities={listingCities} isEmpty={isEmptyListing} />
-
-		<JobGrid
-			initialCity={type === 'city' ? data.name : undefined}
-			initialTag={type === 'category' ? data.tag : undefined}
-			initialSearch={type === 'category' ? data.query : undefined}
-				jobs={filteredJobs}
-				limit={24}
-				revealable
-				listingSlug={listingSlug}
-			/>
-
-		{/* City-insights (stats + rate table + neighbours) is merged into the
-		    hero panel above — Z1.1 full merge, no separate section here. */}
-
 	</main>
 
 	<Footer />
+	<script>
+		const normalizeStation = (name: string) => name.toLowerCase().replaceAll('ё', 'е').trim();
+		for (const directory of document.querySelectorAll('.metro-directory')) {
+			const search = directory.querySelector('input');
+			const empty = directory.querySelector('p');
+			const links = directory.querySelectorAll('a');
+			if (!search || !empty) continue;
+			search.addEventListener('input', () => {
+				const query = normalizeStation(search.value);
+				let found = false;
+				for (const link of links) {
+					link.hidden = !normalizeStation(link.textContent ?? '').includes(query);
+					if (!link.hidden) found = true;
+				}
+				empty.hidden = found;
+			});
+		}
+	</script>
 </BaseLayout>
 
 <style>
 	.listing-hero,
 	.listing-fact-grid,
-	.metro-station-cloud,
 	.listing-filters {
 		max-width: var(--content-max-width);
 		margin-inline: auto;
@@ -496,38 +512,57 @@ const pageSchemaGraph = buildPageSchemaGraph({
 		margin-bottom: var(--space-3);
 	}
 
-	.metro-station-cloud {
-		display: grid;
-		gap: var(--space-4);
-		padding: 0 1rem 1.25rem;
-	}
-
-	.metro-station-cloud h2 {
-		margin: 0;
-		font-size: clamp(1.25rem, 2.4vw, 1.8rem);
-		line-height: 1.15;
-		letter-spacing: 0;
-	}
-
-	.metro-station-links {
+	.city-overview {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.5rem;
-	}
-
-	.metro-station-links a {
-		display: inline-flex;
 		align-items: center;
-		min-height: 38px;
-		padding: 0 0.85rem;
-		border: 1px solid var(--ink-200);
-		border-radius: var(--radius-md, 12px);
-		background: var(--surface-100);
-		color: var(--ink-800);
-		font-size: 0.9rem;
-		font-weight: 800;
-		text-decoration: none;
+		gap: 6px 16px;
+		color: var(--ink-500);
+		font-size: 14px;
 	}
+	.city-overview a, .metro-station-links a { color: var(--action-blue); }
+	#city-info {
+		scroll-margin-top: 90px;
+		margin-block: 32px;
+	}
+	.city-insights { padding-block: 20px; }
+	.city-insights > p { line-height: 1.6; color: var(--ink-500); }
+	.metro-directory {
+		border: 1px solid var(--ink-200);
+		border-radius: 14px;
+		padding-inline: 18px;
+		background: var(--ink-0);
+	}
+	.metro-directory summary {
+		padding-block: 18px;
+		cursor: pointer;
+		font-weight: 600;
+	}
+	.metro-directory input {
+		width: 100%;
+		min-height: 44px;
+		padding: 0 12px;
+		font: inherit;
+		font-size: 16px;
+		background: var(--ink-50);
+		color: var(--ink-700);
+		border: 1px solid var(--ink-200);
+		border-radius: 10px;
+	}
+	.metro-station-links {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+		max-height: 42vh;
+		overflow-y: auto;
+		margin-block: 12px;
+	}
+	.metro-station-links a {
+		padding: 12px 8px;
+		text-decoration: none;
+		border-radius: 8px;
+	}
+	.metro-station-links a:hover { background: var(--ink-50); }
+	.metro-station-links a[hidden] { display: none; }
 
 	.listing-hero {
 		padding: 1.25rem 1rem 0.5rem;
