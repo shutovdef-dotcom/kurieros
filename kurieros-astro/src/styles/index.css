@@ -1111,14 +1111,12 @@ footer {
 }
 
 /* === Global dark-mode overrides for legacy hardcoded white/cream backgrounds === */
-:where(html, body).dark-mode .listing-hero-panel,
 :where(html, body).dark-mode .listing-fact-card,
 :where(html, body).dark-mode .listing-secondary-link,
 :where(html, body).dark-mode .info-card,
 :where(html, body).dark-mode .city-tile,
 :where(html, body).dark-mode .cities-grid > a,
 :where(html, body).dark-mode .compare-table,
-:where(html, body).dark-mode .compare-page,
 :where(html, body).dark-mode .compare-grid,
 :where(html, body).dark-mode .compare-empty,
 :where(html, body).dark-mode .contact-success,

@@ -12,8 +12,23 @@
   font-weight: 400;
 }
 :root body[data-design="astra-blue"].dark-mode {
-  --action-blue: #3573dc;
-  --action-blue-hover: #4785ef;
+  --action-blue: #3266c4;
+  --action-blue-hover: #295bb5;
+  --page-canvas: #121821;
+  --bg-color: var(--page-canvas);
+  background: var(--page-canvas);
+}
+:root body[data-design="astra-blue"].dark-mode :is(.listing-hero-panel, .compare-page, .compare-container, .compare-header, .vacancy-page, .employer-guide) {
+  background: transparent;
+  box-shadow: none;
+}
+:root body[data-design="astra-blue"].dark-mode :is(.city-overview a, .metro-station-links a, #geo-banner button[data-action="apply"]) {
+  color: var(--brand-500);
+}
+:root body[data-design="astra-blue"].dark-mode :is(.job-filter-select, .compare-filter select) {
+  background-color: var(--ink-0);
+  border-color: var(--ink-200);
+  color: var(--ink-700);
 }
 :root body[data-design="astra-blue"] main {
   max-width: var(--content-max-width);
@@ -390,7 +405,7 @@
 
 /* Shared vacancy lists and the compact city header. */
 :root body[data-design="astra-blue"]:has(main.city-listing, .home-shell) {
-  background: color-mix(in srgb, var(--ink-50) 68%, var(--ink-0));
+  background: var(--page-canvas, color-mix(in srgb, var(--ink-50) 68%, var(--ink-0)));
 }
 :root body[data-design="astra-blue"] .jobs-grid .job-card {
   padding: clamp(16px, 2vw, 24px);

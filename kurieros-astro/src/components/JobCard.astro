@@ -186,6 +186,17 @@ const searchText = [
   }
   .job-card:hover { transform: none; box-shadow: none; border-color: var(--ink-200); }
   .job-card::before { content: none; }
+  /* Stretch the real title link, including on lazy-loaded cards. Keep each
+     action above the link so clicks in the gaps still open the vacancy. */
+  .job-card { isolation: isolate; }
+  .job-card :global(a.job-title)::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: 16px;
+  }
+  .job-actions > .apply-btn, .job-actions > .btn-compare { position: relative; z-index: 2; }
   .job-row-main, .job-content, .job-heading, .job-heading > div:not(.salary-tag), .job-meta, .job-row-actions { display: contents; }
   .company-logo { grid-area: logo; width: 38px; height: 38px; padding: 3px; background: #fff; border-radius: 5px; overflow: hidden; box-shadow: none; }
   .company-logo img { width: 100%; height: 100%; object-fit: contain; background: #fff; border-radius: 0; }
@@ -206,7 +217,7 @@ const searchText = [
   .job-column :global(strong), .job-column-noexp { color: var(--ink-700); font-size: 12px; font-weight: 400; line-height: 1.5; overflow-wrap: anywhere; }
   .job-column-noexp { border: 0; background: transparent; padding: 0; }
   .job-column-noexp svg { display: none; }
-  .hot-badge { grid-area: company; position: static; transform: none; justify-self: end; align-self: center; color: var(--brand-500); background: transparent; border: 0; border-radius: 0; box-shadow: none; padding: 0; font-size: 11px; font-weight: 500; letter-spacing: 0; }
+  .hot-badge { z-index: auto; grid-area: company; position: static; transform: none; justify-self: end; align-self: center; color: var(--brand-500); background: transparent; border: 0; border-radius: 0; box-shadow: none; padding: 0; font-size: 11px; font-weight: 500; letter-spacing: 0; }
   .job-actions { grid-area: actions; display: flex; flex-direction: column; align-items: flex-end; width: 100%; gap: 6px; margin: 8px 0 0; }
   .btn-compare, .apply-btn { display: inline-flex; justify-content: center; align-items: center; min-height: 44px; height: auto; max-width: 100%; padding: 11px 16px; text-decoration: none; font: inherit; font-size: 13px; font-weight: 500; border-radius: 3px; box-shadow: none; text-align: center; line-height: 1.4; cursor: pointer; }
   .apply-btn { order: 0; background: var(--action-blue); color: var(--action-on-blue); border: 1px solid var(--action-blue); }
