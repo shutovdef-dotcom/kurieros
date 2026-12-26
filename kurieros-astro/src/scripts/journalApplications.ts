@@ -8,6 +8,8 @@ const note = dialog.querySelector<HTMLElement>('[data-job-note]')!;
 const select = dialog.querySelector<HTMLSelectElement>('[data-job-city]')!;
 const actions = dialog.querySelector<HTMLElement>('[data-job-actions]')!;
 const kuper = dialog.querySelector<HTMLElement>('[data-kuper]')!;
+const phone = dialog.querySelector<HTMLElement>('[data-phone]')!;
+const lavka = dialog.querySelector<HTMLElement>('[data-lavka]')!;
 const more = dialog.querySelector<HTMLAnchorElement>('[data-company-page]')!;
 const cityKey = 'kurieros-selected-city';
 let catalogue: Application[] | undefined;
@@ -48,14 +50,24 @@ async function chooseJob(link: HTMLAnchorElement) {
   const request = ++revision;
   const brand = link.dataset.journalBrand;
   title.textContent = link.dataset.brandName || '';
+  phone.hidden = brand !== 'dostavista';
+  lavka.hidden = brand !== 'yandex-lavka';
+  more.hidden = !phone.hidden || !lavka.hidden;
   more.href = link.href;
   actions.replaceChildren();
   select.replaceChildren();
   select.parentElement!.hidden = true;
   kuper.hidden = brand !== 'kuper';
   note.textContent = kuper.hidden ? 'Загружаем города…' : 'Как хотите доставлять заказы? Откроется анкета Купера.';
+  if (!phone.hidden) {
+    note.textContent = 'По этой ссылке принимают заявки самозанятых курьеров от 18 лет в Москве и Санкт-Петербурге.';
+  }
+  if (!lavka.hidden) {
+    note.textContent = 'Набор ведёт партнёр сервиса Яндекс Лавка. Анкета общая с Яндекс Едой.';
+  }
   dialog.showModal();
-  if (brand === 'kuper') return;
+  dialog.scrollTop = 0;
+  if (brand === 'kuper' || !phone.hidden || !lavka.hidden) return;
   try {
     if (!catalogue) {
       const result = await fetch('/api/v1/journal-applications.json', {cache: 'no-cache', signal: AbortSignal.timeout(9000)});
@@ -89,7 +101,13 @@ document.addEventListener('click', event => {
     article_path: location.pathname, company: link.dataset.brandName, recommendation_type: link.dataset.brandMode,
     partner_domain: link.hostname,
   });
-  if (link.dataset.brandMode !== 'form' || event.button || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+  if (event.button || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+  const brand = link.dataset.journalBrand;
+  if (brand === 'dostavista') {
+    // When city and phone are already known the partner link can open directly.
+    const city = safeLocalStorage.get(cityKey);
+    if ((city === 'Москва' || city === 'Санкт-Петербург') && matchMedia('(max-width: 600px) and (pointer: coarse)').matches) return;
+  } else if (brand !== 'yandex-lavka' && link.dataset.brandMode !== 'form') return;
   if (typeof dialog.showModal !== 'function') return;
   event.preventDefault();
   void chooseJob(link);

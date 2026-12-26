@@ -22,6 +22,14 @@
 // === Yandex Eda =====================================================
 export const YANDEX_EDA_APPLY = 'https://my.saleads.pro/s/vtg97?erid=2Vtzqv6uPKi';
 
+// Pampadu, publisher kurerok.ru (siteId 22074). Offer 2304 uses a shared
+// application for Lavka and Eda. Keep the existing Eda placement separate.
+export const YANDEX_LAVKA_APPLY =
+  'https://trk.ppdu.ru/click?uid=119136&oid=2304&erid=CQH36pWzJqVGXC5oLesaXVE6ms2GBW5Dq6LVg8mVR8avYf&siteId=22074';
+// Offer 1891 requires registration from a phone, in Moscow or St Petersburg.
+export const DOSTAVISTA_APPLY =
+  'https://trk.ppdu.ru/click?uid=119136&oid=1891&erid=2SDnjcr4Hwc&siteId=22074';
+
 // === Яндекс Доставка — грузовой автомобиль ==========================
 export const YANDEX_DELIVERY_CARGO_LOGO = '/logos/yandex-delivery-cargo.png';
 export const YANDEX_DELIVERY_CARGO_APPLY =

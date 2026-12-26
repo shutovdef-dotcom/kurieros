@@ -1,0 +1,85 @@
+---
+import { encode } from 'uqr';
+
+interface Props { href: string }
+const { href } = Astro.props;
+const { data, size } = encode(href, { ecc: 'M', border: 4 });
+
+// Draw a single stroke for each horizontal run of dark modules.
+const path = data.map((row, y) => {
+  const bits = row.map(Number).join('');
+  return Array.from(bits.matchAll(/1+/g), m => `M${m.index} ${y + 0.5}h${m[0].length}`).join('');
+}).join('');
+---
+<div class="phone-application" data-phone-application>
+  <strong>Откройте ссылку с телефона</strong>
+  <p>Регистрация курьера проходит в приложении Достависты.</p>
+  <svg class="qr" role="img" aria-label="QR-код для регистрации в Достависте"
+    width={size * 4} height={size * 4} viewBox={`0 0 ${size} ${size}`} shape-rendering="crispEdges">
+    <rect width={size} height={size} fill="white" />
+    <path d={path} fill="none" stroke="#101c2e" />
+  </svg>
+  <a href={href} target="_blank" rel="sponsored nofollow noopener"
+    data-apply-cta data-apply-position="journal" data-apply-company="Достависта"
+    data-apply-source-slug="dostavista-courier">Перейти к регистрации</a>
+  <button type="button">Скопировать ссылку</button>
+  <span role="status"></span>
+  <input aria-label="Ссылка на регистрацию в Достависте" type="text" readonly hidden />
+</div>
+
+<script>
+  for (const block of document.querySelectorAll<HTMLElement>('[data-phone-application]')) {
+    const link = block.querySelector('a')!;
+    const button = block.querySelector('button')!;
+    const manual = block.querySelector('input')!;
+    const status = block.querySelector<HTMLElement>('[role="status"]')!;
+
+    block.closest('dialog')?.addEventListener('close', () => {
+      manual.hidden = true;
+      status.textContent = '';
+    });
+    button.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(link.href);
+        manual.hidden = true;
+        status.textContent = 'Ссылка скопирована.';
+      } catch {
+        status.textContent = 'Скопируйте выделенную ссылку вручную.';
+        manual.value = link.href;
+        manual.hidden = false;
+        manual.focus();
+        manual.select();
+      }
+    });
+  }
+</script>
+
+<style>
+  .phone-application { margin-top: 16px; }
+  strong { display: block; font-size: 17px; line-height: 1.3; }
+  p { margin: 6px 0 14px; font-size: 16px; line-height: 1.45; }
+  .qr {
+    display: block; margin: 0 auto 16px; max-width: 100%; height: auto;
+    border-radius: 12px; box-shadow: 0 0 0 1px var(--ink-200);
+  }
+  .phone-application :is(a, button, input) {
+    box-sizing: border-box; width: 100%; padding: 12px 10px; font: inherit;
+    font-size: 16px; line-height: 1.35; border-radius: 10px;
+  }
+  .phone-application :is(a, button) {
+    display: block; text-align: center; cursor: pointer; font-weight: 600;
+  }
+  .phone-application a {
+    color: white; background: var(--action-blue); text-decoration: none;
+  }
+  .phone-application a:hover { background: var(--action-blue-hover); }
+  button, input {
+    margin-top: 8px; border: 1px solid var(--ink-300);
+    color: var(--ink-900); background: var(--surface-100);
+  }
+  button:hover { border-color: var(--brand-500); }
+  span:not(:empty) { display: block; font-size: 15px; line-height: 1.4; margin-top: 8px; }
+  @media (max-width: 600px) and (pointer: coarse) {
+    .qr { display: none; }
+  }
+</style>

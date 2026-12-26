@@ -1,5 +1,6 @@
 ---
-import { KUPER_AUTO_APPLY, KUPER_BIKE_APPLY, KUPER_FOOT_APPLY } from '../../data/partnerLinks';
+import PhoneApplication from './PhoneApplication.astro';
+import { DOSTAVISTA_APPLY, KUPER_AUTO_APPLY, KUPER_BIKE_APPLY, KUPER_FOOT_APPLY, YANDEX_LAVKA_APPLY } from '../../data/partnerLinks';
 const options = [
   ['Пешком', 'foot', KUPER_FOOT_APPLY],
   ['На велосипеде', 'bicycle', KUPER_BIKE_APPLY],
@@ -21,6 +22,17 @@ const options = [
         data-apply-source-slug={'kuper-' + transport + '-courier'}>{label} ↗</a>
     ))}
   </div>
+  <div data-phone hidden>
+    <PhoneApplication href={DOSTAVISTA_APPLY} />
+    <a class="company-page" href="https://dostavista.ru/couriers" rel="noopener" target="_blank">Достависта в других городах ↗</a>
+  </div>
+  <div data-lavka hidden>
+    <p>Если хотите доставлять из Лавки, укажите это при активации и уточните, есть ли места в вашем районе.</p>
+    <a class="apply" href={YANDEX_LAVKA_APPLY} target="_blank" rel="sponsored nofollow noopener"
+      data-apply-cta data-apply-position="journal" data-apply-company="Яндекс Лавка"
+      data-apply-source-slug="yandex-lavka-courier">Открыть анкету партнёра ↗</a>
+    <a class="company-page" href="https://lavka.yandex.ru/about/stat_kuryerom" rel="noopener" target="_blank">Проверить условия в Яндекс Лавке ↗</a>
+  </div>
   <a class="company-page" data-company-page>Все вакансии компании</a>
 </dialog>
 <script>
@@ -40,11 +52,11 @@ const options = [
   p, label { display: block; margin-top: 16px; font-size: 16px; line-height: 1.45; }
   select { background: var(--surface-100); color: inherit; padding: 12px; border: 1px solid var(--ink-300);
     width: 100%; margin-top: 6px; border-radius: 9px; font: inherit; }
-  [data-job-actions] :global(a), [data-kuper] a {
+  [data-job-actions] :global(a), [data-kuper] a, .apply {
     display: block; font-size: 16px; padding: 14px; margin-top: 12px; border-radius: 10px;
     text-decoration: none; color: white; font-weight: 600; background: var(--action-blue);
   }
-  [data-job-actions] :global(a:hover), [data-kuper] a:hover { background: var(--action-blue-hover); }
+  [data-job-actions] :global(a:hover), [data-kuper] a:hover, .apply:hover { background: var(--action-blue-hover); }
   .company-page { display: inline-block; font-size: 15px; color: var(--brand-500); margin-top: 20px; }
   :global(a[data-journal-brand]) {
     color: var(--brand-500); text-decoration-line: underline; text-decoration-thickness: 1px;

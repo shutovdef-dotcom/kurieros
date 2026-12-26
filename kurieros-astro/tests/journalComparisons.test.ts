@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
-import { KUPER_PACKER_APPLY, SAMOKAT_APPLY, YANDEX_EDA_APPLY } from '../src/data/partnerLinks';
+import { DOSTAVISTA_APPLY, KUPER_PACKER_APPLY, SAMOKAT_APPLY, YANDEX_EDA_APPLY, YANDEX_LAVKA_APPLY } from '../src/data/partnerLinks';
 import { EDITORIAL_RELEASES, editorialSchema } from '../src/utils/editorial';
 import { brandKeys, comparisonPair, journalBrands, linkAttributes } from '../src/utils/journalBrands';
 import { linkMentions } from '../src/utils/journalMentions';
@@ -51,6 +51,20 @@ describe('Courier journal comparisons', () => {
   });
 
   it('uses the correct sponsored routes and active official hiring pages', () => {
+    expect(linkAttributes('yandex-lavka').href).toBe(YANDEX_LAVKA_APPLY);
+    expect(linkAttributes('dostavista').href).toBe(DOSTAVISTA_APPLY);
+    expect(linkAttributes('yandex-lavka').href).not.toBe(YANDEX_EDA_APPLY);
+    for (const [brand, oid] of [['yandex-lavka', '2304'], ['dostavista', '1891']] as const) {
+      const attrs = linkAttributes(brand);
+      const url = new URL(attrs.href);
+      expect(url.origin + url.pathname).toBe('https://trk.ppdu.ru/click');
+      expect(url.searchParams.get('oid')).toBe(oid);
+      expect(url.searchParams.get('uid')).toBe('119136');
+      expect(url.searchParams.get('siteId')).toBe('22074');
+      expect(url.searchParams.get('erid')).toBeTruthy();
+      expect(attrs['data-brand-mode']).toBe('partner');
+      expect(attrs['aria-haspopup']).toBe('dialog');
+    }
     expect(linkAttributes('samokat').href).toBe(SAMOKAT_APPLY);
     expect(linkAttributes('yandex-eda').href).toBe(YANDEX_EDA_APPLY);
     for (const brand of brandKeys) {
@@ -58,7 +72,7 @@ describe('Courier journal comparisons', () => {
       expect(attrs['data-brand-name']).toBe(journalBrands[brand].name);
       if (attrs['data-brand-mode'] === 'partner') expect('rel' in attrs ? attrs.rel : '').toContain('sponsored');
       if (attrs['data-brand-mode'] === 'form') expect(attrs.href).toMatch(/^\/companies\/[^/]+\/$/);
-      if (attrs['data-brand-mode'] === 'official') expect(attrs.href).toMatch(/^https:\/\/(lavka\.yandex\.ru|dostavka\.yandex\.ru|x5staff\.ru|couriers\.magnit\.ru|dostavista\.ru)\//);
+      if (attrs['data-brand-mode'] === 'official') expect(attrs.href).toMatch(/^https:\/\/(dostavka\.yandex\.ru|x5staff\.ru|couriers\.magnit\.ru)\//);
     }
   });
 
