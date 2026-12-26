@@ -47,6 +47,11 @@ export type RecrawlCarouselBatch = {
     highPriority: number;
     broad: number;
   };
+  googleMix?: {
+    couriersWithDemand: number;
+    otherCouriers: number;
+    otherJobsWithDemand: number;
+  };
   paths: string[];
   urls: string[];
 };
@@ -162,6 +167,63 @@ const appendUnique = (
   return merged;
 };
 
+// Only paths already approved by the JobPosting manifest reach this step.
+// In particular, delivery of bank cards is a representative role.
+const isCourier = (path: string) => /(?:^\/v\/|-)courier-/.test(path);
+
+// Alphabetical batches can otherwise contain nothing but one employer.
+const rotationKey = (path: string): number => {
+  let key = 2166136261;
+  for (const char of path) key = Math.imul(key ^ char.charCodeAt(0), 16777619);
+  return key >>> 0;
+};
+
+function googleRotation(
+  paths: string[],
+  scores: Map<string, GscScore>,
+  limit: number,
+  day: number,
+) {
+  const withTraffic: string[] = [];
+  const withoutTraffic: string[] = [];
+  const adjacent: string[] = [];
+  const mixed = paths.map(path => ({ path, key: rotationKey(path) })).sort((a, b) => a.key - b.key);
+  for (const { path } of mixed) {
+    const score = scores.get(path);
+    if (isCourier(path)) {
+      if (score && (score.clicks > 0 || score.impressions > 0)) withTraffic.push(path);
+      else withoutTraffic.push(path);
+    } else if (score && (score.clicks > 0 || score.impressions >= 5) &&
+      /^\/v\/(?:kuper-order-picker|ozon|alfa-bank-representative|tbank-representative|efin-bank-representative)-/.test(path)) {
+      adjacent.push(path);
+    }
+  }
+
+  // Keep the order within each group stable across daily changes in clicks.
+  // At 200: 100 couriers seen in Search, 80 other couriers, up to 20 related jobs.
+  const relatedCount = Math.min(
+    adjacent.length, Math.floor(limit / 10), Math.floor((withTraffic.length + withoutTraffic.length) / 9),
+  );
+  const courierLimit = limit - relatedCount;
+  const seenCount = Math.min(withTraffic.length, Math.max(
+    Math.ceil(limit / 2), courierLimit - withoutTraffic.length,
+  ));
+  const otherCount = Math.min(withoutTraffic.length, courierLimit - seenCount);
+  return {
+    selected: [
+      ...rotatingPick(withTraffic, seenCount, day),
+      ...rotatingPick(withoutTraffic, otherCount, day),
+      ...rotatingPick(adjacent, relatedCount, day),
+    ],
+    poolSize: withTraffic.length + withoutTraffic.length + adjacent.length,
+    mix: {
+      couriersWithDemand: seenCount,
+      otherCouriers: otherCount,
+      otherJobsWithDemand: relatedCount,
+    },
+  };
+}
+
 export const buildRecrawlCarouselBatch = ({
   date,
   indexablePaths,
@@ -173,11 +235,29 @@ export const buildRecrawlCarouselBatch = ({
   epochDate = DEFAULT_RECRAWL_CAROUSEL_EPOCH,
 }: RecrawlCarouselInput): RecrawlCarouselBatch => {
   const normalizedSiteUrl = normalizeSiteUrl(siteUrl);
-  const normalizedLimit = positiveInteger(limit, DEFAULT_RECRAWL_LIMIT);
+  const normalizedLimit = Math.min(
+    positiveInteger(limit, defaultRecrawlLimitForEngine(engine)),
+    engine === 'google-indexing-api' ? DEFAULT_GOOGLE_INDEXING_API_LIMIT : Infinity,
+  );
   const dayIndex = daysSince(date, epochDate);
   const allPaths = uniqueSortedVacancyPaths(indexablePaths, normalizedSiteUrl);
   const allPathSet = new Set(allPaths);
   const gscScores = mergeGscScores(gscRows, allPathSet, normalizedSiteUrl);
+  if (engine === 'google-indexing-api') {
+    const { selected, poolSize, mix } = googleRotation(allPaths, gscScores, normalizedLimit, dayIndex);
+    return {
+      schemaVersion: 1, engine, date, epochDate, dayIndex, siteUrl: normalizedSiteUrl,
+      limit: normalizedLimit, highPriorityLimit: normalizedLimit, broadLimit: 0,
+      queueSizes: {
+        totalIndexable: allPaths.length,
+        highPriority: poolSize,
+        broad: allPaths.length - poolSize,
+      },
+      googleMix: mix,
+      paths: selected,
+      urls: selected.map((path) => new URL(path, `${normalizedSiteUrl}/`).toString()),
+    };
+  }
   const highPriorityPaths = [...gscScores]
     .filter(([, score]) => isHighPriority(score))
     .sort(([aPath, aScore], [bPath, bScore]) =>

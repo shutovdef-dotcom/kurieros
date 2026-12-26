@@ -9,6 +9,12 @@ type RecrawlQueuePayload = {
   mode: string;
   intendedSubmitSurface: string;
   googleUsage: string;
+  demandSource: string;
+  googleMix?: {
+    couriersWithDemand: number;
+    otherCouriers: number;
+    otherJobsWithDemand: number;
+  };
   warnings: string[];
   manifestSummary: {
     totalVacancyPages?: number;
@@ -327,6 +333,10 @@ ${bulletList(yandexQueue.urls.slice(0, 10))}
 - Limit: ${googleQueue.limit}
 - URLs in today queue: ${googleQueue.urls.length}
 - Total eligible paths in manifest: ${googleQueue.queueSizes.totalIndexable}
+- Demand: ${googleQueue.demandSource}
+- Couriers shown in Search: ${googleQueue.googleMix?.couriersWithDemand ?? 0}
+- Other couriers: ${googleQueue.googleMix?.otherCouriers ?? 0}
+- Related jobs with demand: ${googleQueue.googleMix?.otherJobsWithDemand ?? 0}
 - Queue JSON: \`output/recrawl-carousel/google-indexing-api-${date}.json\`
 - Queue TXT: \`output/recrawl-carousel/google-indexing-api-${date}.txt\`
 

@@ -23,3 +23,21 @@ test('persists a same-Moscow-date success lock before a delayed schedule can sub
   assert.ok(saveIndex > submitIndex, 'success cache must only be saved after the submit step');
   assert.match(workflow, /if:\s*success\(\) && steps\.duplicate\.outputs\.skip != 'true'/);
 });
+
+test('reads demand separately before submission, without exporting Search Console data', () => {
+  const start = workflow.indexOf('Authorize read-only Search Console access');
+  const submit = workflow.indexOf('Submit 200 live JobPosting URLs to Google');
+  assert.ok(start > workflow.indexOf('Skip duplicate successful carousel') && start < submit);
+  const readSteps = workflow.slice(start, submit);
+  assert.equal(readSteps.match(/continue-on-error: true/g)?.length, 2);
+  assert.equal(readSteps.match(/steps\.duplicate\.outputs\.skip != 'true'/g)?.length, 2);
+  assert.match(readSteps, /auth\/webmasters\.readonly/);
+  assert.match(readSteps, /create_credentials_file: false/);
+  assert.match(readSteps, /export_environment_variables: false/);
+  assert.match(readSteps, /node --import tsx scripts\/google-vacancy-demand\.ts/);
+  assert.doesNotMatch(readSteps, /google-auth\.outputs|GOOGLE_INDEXING_ACCESS_TOKEN/);
+  assert.doesNotMatch(workflow.slice(submit), /search-auth\.outputs|GOOGLE_SEARCH_CONSOLE_ACCESS_TOKEN/);
+  assert.match(workflow.slice(submit), /google-auth\.outputs\.access_token/);
+  assert.match(workflow, /path: .*\/output\/recrawl-carousel\/\s/);
+  assert.doesNotMatch(workflow, /path: .*seo-indexability/);
+});

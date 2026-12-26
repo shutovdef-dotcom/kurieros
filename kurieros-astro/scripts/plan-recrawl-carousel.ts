@@ -2,6 +2,7 @@
 import { access, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { demandFile, vacancyDemandPath, validateDemand } from './google-vacancy-demand';
 import {
   buildRecrawlCarouselBatch,
   DEFAULT_HIGH_PRIORITY_SHARE,
@@ -12,6 +13,7 @@ import {
 
 type VacancyIndexabilityManifest = {
   indexablePaths: string[];
+  noindexPaths?: string[];
   googleIndexingApiEligiblePaths?: string[];
   jobPostingPaths?: string[];
   gscPriorityRows?: RecrawlCarouselGscRow[];
@@ -108,27 +110,25 @@ const parseCsv = (csv: string): Record<string, string>[] => {
 const toGscRows = (rows: readonly Record<string, string>[]): RecrawlCarouselGscRow[] =>
   rows
     .map((row): RecrawlCarouselGscRow | null => {
-      const path = row.path || row.page || row.url;
+      const path = row.path || row.page || row.url || vacancyDemandPath(row['Top pages'] ?? '');
       if (!path) return null;
       return {
         path,
         recommendation: row.recommendation,
-        clicks: row.clicks,
-        impressions: row.impressions,
-        avgPosition: row.avgPosition,
+        clicks: row.clicks ?? row.Clicks,
+        impressions: row.impressions ?? row.Impressions,
+        avgPosition: row.avgPosition ?? row.Position,
       };
     })
     .filter((row): row is RecrawlCarouselGscRow => Boolean(row));
 
 const manifestPath = resolve(rootDir, readOption('--manifest') ?? defaultManifestPath);
-const gscCsvPath = resolve(rootDir, readOption('--gsc-csv') ?? defaultGscCsvPath);
+const customGscCsv = readOption('--gsc-csv');
 const siteUrl = readOption('--site') ?? process.env.SITE_URL ?? 'https://kurerok.ru';
 const date = readOption('--date') ?? process.env.RECRAWL_DATE ?? currentMoscowDate();
 const engine = parseEngine(readOption('--engine') ?? process.env.RECRAWL_ENGINE);
 const limit = parseNumberOption('--limit', defaultRecrawlLimitForEngine(engine));
-const engineDefaultHighPriorityShare =
-  engine === 'google-indexing-api' ? 1 : DEFAULT_HIGH_PRIORITY_SHARE;
-const highPriorityShare = parseNumberOption('--high-priority-share', engineDefaultHighPriorityShare);
+const highPriorityShare = parseNumberOption('--high-priority-share', DEFAULT_HIGH_PRIORITY_SHARE);
 const epochDate =
   readOption('--epoch-date') ??
   process.env.RECRAWL_EPOCH_DATE ??
@@ -143,18 +143,27 @@ const txtOutPath = readOption('--txt-out') ?? (
 
 const manifest = JSON.parse(await readFile(manifestPath, 'utf8')) as VacancyIndexabilityManifest;
 const warnings: string[] = [];
-const csvGscRows = await fileExists(gscCsvPath)
-  ? toGscRows(parseCsv(await readFile(gscCsvPath, 'utf8')))
-  : [];
-const manifestGscRows = manifest.gscPriorityRows ?? [];
-const gscRows = csvGscRows.length > 0 ? csvGscRows : manifestGscRows;
-
-if (csvGscRows.length === 0 && manifestGscRows.length > 0) {
-  warnings.push(
-    `GSC CSV not found or empty: ${gscCsvPath}; using tracked manifest GSC priority rows.`,
-  );
-} else if (gscRows.length === 0) {
-  warnings.push(`GSC CSV not found or empty: ${gscCsvPath}; carousel will use broad rotation only.`);
+let gscRows: RecrawlCarouselGscRow[] = [];
+let demandSource: string;
+if (customGscCsv) {
+  gscRows = toGscRows(parseCsv(await readFile(resolve(rootDir, customGscCsv), 'utf8')));
+  if (!gscRows.length) throw new Error('Empty Search Console page export');
+  demandSource = 'explicit CSV';
+} else if (engine === 'google-indexing-api') {
+  try {
+    const demand = validateDemand(JSON.parse(await readFile(demandFile, 'utf8')), date);
+    gscRows = demand.rows;
+    demandSource = `Search Console ${demand.startDate} through ${demand.endDate}`;
+  } catch {
+    demandSource = 'couriers only';
+    warnings.push('Recent 28-day Search Console data unavailable. Rotating eligible couriers only.');
+  }
+} else {
+  const gscCsvPath = resolve(rootDir, defaultGscCsvPath);
+  if (await fileExists(gscCsvPath)) gscRows = toGscRows(parseCsv(await readFile(gscCsvPath, 'utf8')));
+  demandSource = gscRows.length ? 'local CSV' : 'manifest';
+  if (!gscRows.length) gscRows = manifest.gscPriorityRows ?? [];
+  if (!gscRows.length) warnings.push('No Search Console rows available for Yandex rotation.');
 }
 if (engine === 'google-indexing-api') {
   warnings.push(
@@ -162,8 +171,12 @@ if (engine === 'google-indexing-api') {
   );
 }
 
+const indexable = new Set(manifest.indexablePaths);
+const blocked = new Set(manifest.noindexPaths);
+const jobPostings = new Set(manifest.jobPostingPaths ?? manifest.googleIndexingApiEligiblePaths);
 const recrawlPaths = engine === 'google-indexing-api'
   ? (manifest.googleIndexingApiEligiblePaths ?? manifest.jobPostingPaths ?? [])
+      .filter(path => indexable.has(path) && !blocked.has(path) && jobPostings.has(path))
   : manifest.indexablePaths;
 
 if (engine === 'google-indexing-api' && recrawlPaths.length === 0) {
@@ -192,6 +205,7 @@ const payload = {
     ? 'Submit up to 200 eligible JobPosting URLs/day/project after explicit approval and credential wiring.'
     : 'Use the top of this queue as a manual Google URL Inspection sample; GSC has no bulk recrawl textarea.',
   warnings,
+  demandSource,
   manifestSummary: manifest.summary ?? null,
   ...batch,
 };

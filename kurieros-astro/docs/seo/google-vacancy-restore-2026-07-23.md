@@ -41,15 +41,35 @@ npm run recrawl:automation
 - вывод остаётся dry-run очередью: фактическая отправка в Webmaster или URL Inspection — отдельное
   внешнее действие после явного подтверждения.
 
-Для Google отдельный режим `--engine=google-indexing-api` строит очередь на 200 URL/день, потому что
-это дефолтный дневной лимит `publish` в Google Indexing API. Это не GSC manual request: фактическая
-отправка допустима только для URL с валидным `JobPosting`/`BroadcastEvent` structured data,
-авторизованным service account и явным подтверждением запуска.
+## Приоритеты Google с 26 декабря 2026 года
 
-Google Search Console не имеет массового textarea-переобхода как Яндекс. Без Indexing API эта очередь
-используется только как список приоритетных URL для выборочного URL Inspection.
+Режим `--engine=google-indexing-api` отбирает до 200 индексируемых карточек с
+`JobPosting`. В полной партии 100 мест получают курьерские вакансии с показами
+за 28 дней, ещё 80 — курьерские вакансии без данных о показах. До 20 мест
+получают смежные вакансии Купера, Ozon и банковских представителей с кликом
+или хотя бы пятью показами. Внутри каждой группы адреса меняются ежедневно.
+Курьеры занимают минимум 90% фактической партии.
 
-## JobPosting для Google Indexing API
+Перед отправкой GitHub Actions читает [Search Analytics](https://developers.google.com/webmaster-tools/v1/searchanalytics/query)
+за 28 дней по последнюю дату с окончательными данными. Метки Google Jobs
+учитываются при подсчёте спроса, в очередь идут канонические URL.
+Отчёт хранится в `output/seo-indexability/google-vacancy-demand.json` отдельно
+от публикуемых артефактов. При сбое чтения или отставании отчёта более чем
+на семь дней очередь включает только курьеров. Поля `demandSource` и
+`googleMix` показывают источник данных и состав партии.
+
+Для локальной проверки можно передать выгрузку Search Console за 28 дней
+с фильтром страницы `/v/` через `--gsc-csv=путь/Pages.csv` в команду
+`npm run recrawl:carousel -- --engine=google-indexing-api`. Выгрузки
+сохраняйте в игнорируемом Git каталоге `output/`.
+
+Для [ВкусВилла](../vkusvill-locations.md) действует отдельная карта сайта.
+Точка программы рекомендаций сама по себе не подтверждает набор. Для
+[Google Jobs](https://developers.google.com/search/docs/appearance/structured-data/job-posting)
+нужна конкретная открытая вакансия с достоверной географией и возможностью
+откликнуться. Для публикации от имени компании требуется её разрешение.
+
+## Первоначальное восстановление JobPosting в июле 2026 года
 
 2026-07-26 по решению владельца сайта `JobPosting` расширен на всю активную `/v/` поверхность:
 
@@ -91,13 +111,11 @@ npm run google:indexing:daily
 Для Яндекса следующий шаг остаётся ручным: взять TXT-очередь и отправить её через Webmaster →
 “Переобход страниц”.
 
-В GitHub Actions добавлен workflow `Google Indexing API`:
-
-- ежедневный запуск: 09:20 МСК;
-- ручной запуск: `workflow_dispatch` с опциональной датой `YYYY-MM-DD`;
-- действие: `npm run google:indexing:daily`, то есть 200 URL из текущей Google-карусели;
-- обязательный секрет: `GOOGLE_INDEXING_SERVICE_ACCOUNT` — полный JSON service account, у которого
-  есть доступ к Search Console property `sc-domain:kurerok.ru`.
+GitHub Actions запускает `Google Indexing API` ежедневно по расписанию на
+10:20 МСК. Возможна задержка. При ручном запуске через `workflow_dispatch`
+доступна дата `YYYY-MM-DD`. Повторная успешная отправка за одну московскую
+дату заблокирована. Авторизация через Workload Identity Federation выдаёт
+раздельные краткосрочные токены для чтения Search Console и отправки уведомлений.
 
 Dry-run проверки Google submit-скрипта:
 
