@@ -135,16 +135,18 @@
   {
     "slug": "yandex-dostavka-otmena-i-vozvrat",
     "firstPublishedAt": "2026-12-26T07:37:21+03:00",
-    "revision": 1,
-    "sourceCheckedAt": "2026-12-26T07:28:25+03:00",
-    "contentSha256": "25e3d95ab9ad23bb3554e58d4e5fcea68b24c88f2741e4ff4bded1a2e9a9c32d"
+    "revision": 2,
+    "sourceCheckedAt": "2026-12-26T08:00:43+03:00",
+    "contentSha256": "a052d57ec8670aa905b88c149c049701029181cab6ce927fdac171b1f02bb84a",
+    "modifiedAt": "2026-12-26T08:00:43+03:00"
   },
   {
     "slug": "yandex-dostavka-reyting-i-prioritet",
     "firstPublishedAt": "2026-12-26T07:37:21+03:00",
-    "revision": 1,
-    "sourceCheckedAt": "2026-12-26T07:29:13+03:00",
-    "contentSha256": "c057a227824a3a2255d69ba79d97bdac8b4979ec3e614ca1e05c0db596dfa238"
+    "revision": 2,
+    "sourceCheckedAt": "2026-12-26T08:00:43+03:00",
+    "contentSha256": "3549eedd5283448aca82ab7cb67eed278d5bd1a998e679de773709d00f4e2f88",
+    "modifiedAt": "2026-12-26T08:00:43+03:00"
   },
   {
     "slug": "yandex-eda-bonusy-i-doplaty",
@@ -156,9 +158,10 @@
   {
     "slug": "yandex-eda-ili-dostavka",
     "firstPublishedAt": "2026-12-26T07:37:21+03:00",
-    "revision": 1,
-    "sourceCheckedAt": "2026-12-26T07:27:23+03:00",
-    "contentSha256": "f49477837d2e06e1be01946262306d1904f4a2d72204c6bd64e0a1bb553cf04c"
+    "revision": 2,
+    "sourceCheckedAt": "2026-12-26T08:00:43+03:00",
+    "contentSha256": "b557afc2546aef0827dea917af5616e4e3ff49ba2ebfe663129473cf5c378e73",
+    "modifiedAt": "2026-12-26T08:00:43+03:00"
   },
   {
     "slug": "yandex-eda-ili-lavka",
@@ -212,9 +215,10 @@
   {
     "slug": "yandex-lavka-bonusy-i-doplaty",
     "firstPublishedAt": "2026-12-26T07:37:21+03:00",
-    "revision": 1,
-    "sourceCheckedAt": "2026-12-26T07:29:13+03:00",
-    "contentSha256": "ce064a59d3f78f2926e22c1c23c7d30363e214bc4c1185efe176d6c3d72736e2"
+    "revision": 2,
+    "sourceCheckedAt": "2026-12-26T08:00:43+03:00",
+    "contentSha256": "61a478d347af70178fc1414a80b1e2b7ebdca9f0567d827c478deb7ba707afcc",
+    "modifiedAt": "2026-12-26T08:00:43+03:00"
   },
   {
     "slug": "yandex-lavka-shtrafy",

@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { describe, it, expect } from 'vitest';
 import { EDITORIAL_RELEASES, JOURNAL_RELEASES, parseEdition } from '../src/utils/editorial';
-import { verifyEditorialEdition } from '../scripts/verify-editorial';
+import { verifyEditorialEdition, verifyInlineTargets } from '../scripts/verify-editorial';
 import { getNoindexCityPaths } from '../src/utils/cityListingInventory';
 
 const released = new Set(JOURNAL_RELEASES.map(row => row.slug));
@@ -11,6 +11,14 @@ describe('Reviewed journal releases', () => {
     const row = EDITORIAL_RELEASES[0];
     await expect(verifyEditorialEdition('.', [{...row, contentSha256: '0'.repeat(64)}], released))
       .rejects.toThrow('Review the editorial changes');
+  });
+  it('requires real inline destinations and matches external citations to the source list', () => {
+    const source = { url: 'https://example.org/help' };
+    const check = (body: string) => verifyInlineTargets(body, [source], 'test');
+    check('[Guide](/guide/) [Sources](#sources) [Terms](https://example.org/help)');
+    for (const href of ['undefined', '', 'null', '//example.org', 'https://example.org/other']) {
+      expect(() => check('[Terms](' + href + ')')).toThrow('Invalid or unlisted editorial link');
+    }
   });
   it('prevents collisions, inconsistent revisions and postdated research', () => {
     const row = EDITORIAL_RELEASES[0];
@@ -40,6 +48,7 @@ describe.skipIf(!existsSync('dist/index.html'))('Journal, cities and calendar in
         expect(article.includes(marker), path + ' ' + marker).toBe(true);
       }
       expect(/name="robots"[^>]+noindex/.test(article), path).toBe(false);
+      expect(/<a\b[^>]*\bhref="(?:undefined|null|)"/.test(article), path).toBe(false);
       for (const [, href] of article.matchAll(/<a\b[^>]*\bhref="(\/[^"?#]*)/g)) {
         const destination = 'dist' + href + (href.endsWith('/') ? 'index.html' : '');
         expect(existsSync(destination), path + ' → ' + destination).toBe(true);
