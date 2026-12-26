@@ -6,7 +6,7 @@
  * with: `npm run build && npm test`.
  *
  * What we lock down:
- *   - Total HTML page count is in the expected band (~10700 across all
+ *   - Total HTML page count is in the expected band (~12430 across all
  *     langs — content pages + `/api/grid/<slug>/` city-grid fragments
  *     added by M14 + `/api/grid-batch/.../` listing-card batch endpoints
  *     + `/api/company-vacancies/.../` company-card batch endpoints).
@@ -28,6 +28,8 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'fs';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import { comparisonCities } from '../src/utils/courierSalaryComparison';
+import { TOPIC_META } from '../src/utils/knowledge';
+import { JOURNAL_RELEASES } from '../src/utils/editorial';
 import { CATEGORIES } from '../src/data/constants';
 import { retiredCompanyRoutes } from '../src/data/retiredCompanyRoutes';
 import { companiesFromJobs } from '../src/utils/companiesIndex';
@@ -44,7 +46,7 @@ const blogCalendar = JSON.parse(
 const blogReleaseManifest = JSON.parse(
   readFileSync(join(ROOT, '..', 'src', 'generated', 'blog-release-manifest.json'), 'utf8'),
 ) as { releases: Array<{ slug: string; firstPublishedAt: string; modifiedAt?: string }> };
-const publishedBlogSlugs = new Set(blogReleaseManifest.releases.map((release) => release.slug));
+const publishedBlogSlugs = new Set(JOURNAL_RELEASES.map((release) => release.slug));
 const futureBlogSlugs = blogCalendar.entries
   .map((entry) => entry.slug)
   .filter((slug) => !publishedBlogSlugs.has(slug));
@@ -127,7 +129,17 @@ describe.skipIf(skipIfNoDist)('Build output', () => {
     }
   });
 
-  it('has expected page count (~12420)', () => {
+  it('emits the guide index and one route per registered topic', () => {
+    const guide = join(DIST_DIR, 'guide');
+    const topics = Object.values(TOPIC_META);
+    expect(countHtml(guide)).toBe(topics.length + 1);
+    expect(existsSync(join(guide, 'index.html'))).toBe(true);
+    for (const { slug } of topics) {
+      expect(existsSync(join(guide, slug, 'index.html')), slug).toBe(true);
+    }
+  });
+
+  it('has the expected page count including articles, guides and comparison cities', () => {
     // Reference build 2026-06-22 after removing the legacy non-courier
     // `src/pages/[city]/index.astro` route: 10163 HTML files by this
     // recursive counter. Astro logs 10162 page(s), while this guard also
@@ -155,7 +167,8 @@ describe.skipIf(skipIfNoDist)('Build output', () => {
     // were unchanged. Legacy vacancy URLs are checked separately for zero
     // missing paths, with 298 retired compatibility routes retained noindex.
     // 2026-12-19: 12,420 HTML with VkusVill city pairs, addresses and local collections.
-    // Band: current baseline ±5 plus the exact released-article count.
+    // 2026-12-21: 12,429 HTML = 11,372 (including the guide index)
+    // + 1 blog article + 18 guide topics + 1,038 comparison cities.
     //
     // NOTE FOR CONTRIBUTORS: always re-derive both bounds from an actual build
     // after adding new routes -- do NOT blindly add N to the upper bound.
@@ -165,12 +178,10 @@ describe.skipIf(skipIfNoDist)('Build output', () => {
     //   else if(e.isFile()&&e.name.endsWith('.html'))n++;}return n;}
     //   console.log(c('dist'));"
     const count = countHtml(DIST_DIR);
-    expect(count).toBeGreaterThanOrEqual(
-      11376 + publishedBlogSlugs.size + comparisonCities.length,
-    );
-    expect(count).toBeLessThanOrEqual(
-      11386 + publishedBlogSlugs.size + comparisonCities.length,
-    );
+    const expected =
+      11372 + publishedBlogSlugs.size + Object.keys(TOPIC_META).length + comparisonCities.length;
+    expect(count).toBeGreaterThanOrEqual(expected - 5);
+    expect(count).toBeLessThanOrEqual(expected + 5);
   });
 
   it('keeps the shared apply redirect page non-indexable and out of sitemap fan-out', () => {
@@ -1071,7 +1082,7 @@ describe.skipIf(skipIfNoDist)('Build output', () => {
       expect(JSON.parse(readFileSync(manifestPath, 'utf8')).releases).toEqual(
         blogReleaseManifest.releases,
       );
-      for (const release of blogReleaseManifest.releases) {
+      for (const release of JOURNAL_RELEASES) {
         const articlePath = join(DIST_DIR, 'blog', release.slug, 'index.html');
         expect(existsSync(articlePath), `missing released blog article: ${release.slug}`).toBe(true);
         expect(sitemapContent).toContain(`https://kurerok.ru/blog/${release.slug}/`);

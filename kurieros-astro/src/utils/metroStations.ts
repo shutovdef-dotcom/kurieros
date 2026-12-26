@@ -101,7 +101,7 @@ export const getMetroStationsByCity = (citySlug: MetroCitySlug): MetroStation[] 
 
 const toRadians = (degrees: number): number => (degrees * Math.PI) / 180;
 
-const getCoordinateDistanceMeters = (
+export const getCoordinateDistanceMeters = (
   origin: NonNullable<MetroStationQualityMetadata['coordinates']>,
   destination: NonNullable<MetroStationQualityMetadata['coordinates']>,
 ): number => {

@@ -9,6 +9,9 @@ export type AnalyticsEventName =
 	| 'grid_city_select'
 	| 'grid_filter_change'
 	| 'grid_reveal_more'
+	| 'guide_offer_view'
+	| 'guide_offer_click'
+	| 'vkusvill_lead_accepted'
 	| 'ozon_lead_open'
 	| 'ozon_lead_submit'
 	| 'vacancy_open';
@@ -48,6 +51,10 @@ const DIMENSION_KEYS = [
 	'city',
 	'transport',
 ] as const satisfies ReadonlyArray<keyof AnalyticsDimensions>;
+
+const GUIDE_OFFER_KEYS = [
+	'vacancy_slug', 'card_position', 'destination_path', 'article_path', 'recommendation_type',
+] as const;
 
 const EVENT_KEYS: Record<AnalyticsEventName, readonly string[]> = {
 	apply_click: [
@@ -108,6 +115,9 @@ const EVENT_KEYS: Record<AnalyticsEventName, readonly string[]> = {
 		'batch_size',
 		'next_batch_url',
 	],
+	guide_offer_view: GUIDE_OFFER_KEYS,
+	guide_offer_click: GUIDE_OFFER_KEYS,
+	vkusvill_lead_accepted: [],
 	ozon_lead_open: [
 		'vacancy_slug',
 		'cta_position',

@@ -1,7 +1,6 @@
 ---
 import JobCard from '../../../components/JobCard.astro';
-import { getCityJobsFromMap } from '../../../utils/jobFilters';
-import { jobsByCity } from '../../../utils/jobsByCityIndex';
+import { getCityInventory } from '../../../utils/cityListingInventory';
 import { getListingBatchUrl } from '../../../utils/listingBatches';
 import { toJobCardViewModel } from '../../../utils/jobCardViewModel';
 // City catalogue is module-cached in `citiesIndex.ts` (H3 rationale)
@@ -50,21 +49,19 @@ export const prerender = true;
 export function getStaticPaths() {
 	return citiesFromJobs.map((city) => ({
 		params: { citySlug: city.slug },
-		props: { cityName: city.name },
 	}));
 }
 
 // Must match `JobGrid.astro`'s `limit={24}` on city listing pages.
 const VISIBLE_LIMIT = 24;
 
-const { cityName } = Astro.props as { cityName: string };
 const citySlug = Astro.params.citySlug || '';
 
 // Reuse the shared per-city Map (`jobsByCityIndex.ts` — built ONCE at
 // module load, not per page) — same data path `[slug].astro` uses for
 // the full listing page, so this fragment contains exactly the jobs
 // the destination city page would render.
-const matchedJobs = getCityJobsFromMap(jobsByCity, cityName);
+const matchedJobs = getCityInventory(citySlug).jobs;
 
 const visibleJobs = matchedJobs.slice(0, VISIBLE_LIMIT);
 const overflowCount = Math.max(0, matchedJobs.length - VISIBLE_LIMIT);

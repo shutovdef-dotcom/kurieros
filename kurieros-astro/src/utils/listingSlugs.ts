@@ -1,15 +1,11 @@
 /**
  * Compute the set of `rabota-kurerom-{slug}/` listing URLs that should be
- * excluded from indexing. City pages are excluded only at 0 active vacancies;
+ * excluded from indexing. City exclusions require verified absence of demand;
  * category/facet pages stay stricter at 0 or 1 active vacancies because they
  * duplicate broader hubs more easily.
  *
  * The selection logic mirrors the filter inside [slug].astro:
- *   - `city` listings: vacancies whose `location` (comma-split into
- *     individual cities) exact-matches the listing's city on a
- *     normalized key (lowercase + ё→е + whitespace-collapsed), OR
- *     equals «Вся Россия». NOT a substring match — H12 killed that
- *     because «Дно» over-matched «Видное» (audit ref v2 H12).
+ *   - city listings: see cityListingInventory.ts for the shared evidence rule.
  *   - `category` listings: vacancies that match the category's optional
  *     tag and/or its full-text query
  *
@@ -19,12 +15,8 @@
 
 import jobsData from '../data/jobs';
 import { CATEGORIES } from '../data/constants';
-import { citiesFromJobs } from './citiesIndex';
-import { filterJobsByCriteria, getCityJobsFromMap } from './jobFilters';
-// Shared per-city job buckets, built ONCE at module load (audit ref
-// v3 H3) — see jobsByCityIndex.ts. Reused here instead of rebuilding
-// the Map locally (audit ref v4 L11).
-import { jobsByCity } from './jobsByCityIndex';
+import { getNoindexCityPaths } from './cityListingInventory';
+import { filterJobsByCriteria } from './jobFilters';
 import { HUB_CONFIGS, isHubEmpty } from './transportHubs';
 
 // Slugs with bespoke content overrides inside src/pages/[slug].astro
@@ -37,20 +29,7 @@ const CONTENT_OVERRIDE_CATEGORY_SLUGS = new Set<string>([
 ]);
 
 export function getEmptyListingPaths(): Set<string> {
-	const empty = new Set<string>();
-
-	// City-listing emptiness uses the same city predicate as the SSR
-	// page in `[slug].astro`. Sitemap and SSR must agree — see
-	// jobFilters.ts JSDoc for the full rationale. The Map precompute
-	// turns this from O(cities × jobs) (~4.6M ops) into O(jobs +
-	// cities) (audit ref v2 H12). Both `jobsByCity` and `citiesFromJobs`
-	// are shared module-cached bindings (audit ref v3 H3 / v4 L11).
-	for (const city of citiesFromJobs) {
-		const matched = getCityJobsFromMap(jobsByCity, city.name);
-		if (matched.length === 0) {
-			empty.add(`/rabota-kurerom-${city.slug}`);
-		}
-	}
+	const empty = new Set(Array.from(getNoindexCityPaths(), path => path.slice(0, -1)));
 
 	// Category-listing emptiness uses the same tag+search predicate as
 	// the SSR page. The `Ежеднев` / `Еженед` payment_freq lookup flows

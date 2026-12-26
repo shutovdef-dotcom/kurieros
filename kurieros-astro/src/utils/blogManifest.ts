@@ -9,8 +9,8 @@ const isIsoTimestamp = (value: string): boolean =>
   ISO_TIMESTAMP.test(value) && !Number.isNaN(Date.parse(value));
 
 /**
- * The generated manifest is the only publication surface consumed by Astro
- * routes. Draft markdown may exist in the repository, but it must never be
+ * This manifest controls the scheduled collection. Manually reviewed articles
+ * are tracked separately in editorial.ts. Calendar drafts must never be
  * discoverable until a matching ledger record has been written after a
  * successful release.
  */
@@ -88,5 +88,5 @@ export const blogReleaseBySlug = new Map(
 export const getPublishedBlogRelease = (slug: string): BlogReleaseRecord | undefined =>
   blogReleaseBySlug.get(slug);
 
-export const getSitemapDateForBlogRelease = (release: BlogReleaseRecord): string =>
+export const getSitemapDateForBlogRelease = (release: Pick<BlogReleaseRecord, 'firstPublishedAt' | 'modifiedAt'>): string =>
   (release.modifiedAt ?? release.firstPublishedAt).slice(0, 10);

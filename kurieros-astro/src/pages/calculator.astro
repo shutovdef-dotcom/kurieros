@@ -3,22 +3,36 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import IncomeCalculator from '../components/IncomeCalculator.astro';
+import NetShiftCalculator from '../components/NetShiftCalculator.astro';
+import { getJournalPosts } from '../utils/journal';
+import { supportsShiftEstimate } from '../components/blog/materials';
+
+const reading = (await getJournalPosts()).filter(supportsShiftEstimate).slice(0, 3);
 ---
 
-<BaseLayout title="Калькулятор дохода курьера 2026 — Заработок в месяц | КурьерОк" description="Калькулятор: сколько зарабатывает курьер в 2026 году. Учитывает город, транспорт, часы и дни работы. Яндекс Еда, Самокат, Купер, Ozon.">
+<BaseLayout title="Калькулятор дохода курьера за смену и за месяц | КурьерОк" description="Сравните заработок курьера за 3, 4 и 8 часов с учётом ожидания, расходов, аренды и налога. Оцените доход за месяц по городу и транспорту.">
     <Header />
 
     <main class="page-shell">
         <section class="calculator-hero">
             <h1 data-t="calculator.title">Калькулятор дохода курьера</h1>
             <p data-t="calculator.subtitle">Узнайте, сколько вы можете заработать в месяц в вашем городе</p>
+            <a class="shift-link" href="#net-shift">Рассчитать доход за 3, 4 или 8 часов ↓</a>
         </section>
 
         <div class="calculator-standalone-wrapper">
             <IncomeCalculator />
         </div>
 
+        <NetShiftCalculator />
+        {reading.length > 0 && (
+            <nav class="calc-reading" aria-label="Статьи о доходе">
+                <h2>Как проверить выплаты</h2>
+                {reading.map(({entry}) => <a href={'/blog/' + entry.id + '/'}>{entry.data.title} →</a>)}
+            </nav>
+        )}
         <section class="calc-info-section">
+            <h2>Как устроен расчёт за месяц</h2>
             <div class="info-grid">
                 <div class="info-card">
                     <h3>Как мы считаем?</h3>
@@ -40,6 +54,9 @@ import IncomeCalculator from '../components/IncomeCalculator.astro';
 </BaseLayout>
 
 <style>
+    .shift-link, .calc-reading a { display: inline-block; margin-top: 12px; color: var(--brand-500); }
+    .calc-reading { display: grid; justify-items: start; margin-bottom: 36px; }
+    .calc-info-section h2 { margin-bottom: 16px; }
     .page-shell {
         max-width: var(--content-max-width);
         margin: 0 auto;
@@ -76,7 +93,7 @@ import IncomeCalculator from '../components/IncomeCalculator.astro';
     
     .info-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
         gap: 2rem;
     }
     

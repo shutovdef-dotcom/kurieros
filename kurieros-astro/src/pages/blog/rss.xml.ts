@@ -1,6 +1,5 @@
-import { getCollection } from 'astro:content';
 import type { APIRoute } from 'astro';
-import { BLOG_RELEASE_MANIFEST } from '../../utils/blogManifest';
+import { getJournalPosts } from '../../utils/journal';
 
 export const prerender = true;
 
@@ -14,16 +13,9 @@ const escapeXml = (value: string): string =>
   })[character] ?? character);
 
 export const GET: APIRoute = async ({ site }) => {
-  const entries = await getCollection('blog');
-  const entriesBySlug = new Map(entries.map((entry) => [entry.id, entry]));
+  const posts = await getJournalPosts();
   const baseUrl = site ?? new URL('https://kurerok.ru');
-  const items = BLOG_RELEASE_MANIFEST.releases
-    .toReversed()
-    .map((release) => {
-      const entry = entriesBySlug.get(release.slug);
-      if (!entry) {
-        throw new Error(`Published blog release ${release.slug} has no Markdown entry for RSS.`);
-      }
+  const items = posts.map(({entry, release}) => {
       const url = new URL(`/blog/${release.slug}/`, baseUrl).toString();
       return `
         <item>
@@ -35,7 +27,7 @@ export const GET: APIRoute = async ({ site }) => {
         </item>`;
     })
     .join('');
-  const latestRelease = BLOG_RELEASE_MANIFEST.releases.at(-1);
+  const latestRelease = posts[0]?.release;
   const lastBuildDate = latestRelease
     ? `<lastBuildDate>${new Date(latestRelease.modifiedAt ?? latestRelease.firstPublishedAt).toUTCString()}</lastBuildDate>`
     : '';

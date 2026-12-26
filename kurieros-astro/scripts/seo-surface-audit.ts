@@ -15,7 +15,7 @@ import {
 	type YandexVacancyFeed,
 } from '../src/utils/yandexVacancyFeed';
 import { buildYandexVacancyFeedPilot } from '../src/utils/yandexVacancyFeedPilot';
-import { BLOG_RELEASE_MANIFEST } from '../src/utils/blogManifest';
+import { JOURNAL_RELEASES } from '../src/utils/editorial';
 
 const rootDir = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const defaultDistDir = resolve(rootDir, 'dist');
@@ -90,7 +90,7 @@ const readBaseline = async (path: string): Promise<SeoSurfaceBaseline | null> =>
 const distDir = resolve(rootDir, readOption('--dist') ?? defaultDistDir);
 const baselinePath = resolve(rootDir, readOption('--baseline') ?? defaultBaselinePath);
 const siteUrl = (process.env.SITE_URL || 'https://kurerok.ru').replace(/\/+$/, '');
-const blogReleaseSlugs = BLOG_RELEASE_MANIFEST.releases.map((release) => release.slug);
+const blogReleaseSlugs = JOURNAL_RELEASES.map((release) => release.slug);
 const blogSitemapUrls = blogReleaseSlugs.length > 0
 	? [`${siteUrl}/blog/`, ...blogReleaseSlugs.map((slug) => `${siteUrl}/blog/${slug}/`)]
 	: [];

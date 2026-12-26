@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { formatRussianPlural } from '../../utils/format';
 import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
 import { TOPIC_META, getItemsByTopic, knowledgeBaseData } from '../../utils/knowledge';
@@ -32,7 +33,7 @@ const collectionSchema = {
 	description: pageDescription,
 	url: Astro.url.href,
 	inLanguage: 'ru-RU',
-	dateModified: `${knowledgeBaseData.generated}T00:00:00+03:00`,
+	dateModified: `${knowledgeBaseData.updated}T00:00:00+03:00`,
 	mainEntity: itemListSchema,
 };
 
@@ -47,7 +48,7 @@ const articleIndexSchema = {
 		'@id': Astro.url.href,
 	},
 	datePublished: `${knowledgeBaseData.generated}T00:00:00+03:00`,
-	dateModified: `${knowledgeBaseData.generated}T00:00:00+03:00`,
+	dateModified: `${knowledgeBaseData.updated}T00:00:00+03:00`,
 	inLanguage: 'ru-RU',
 	author: {
 		'@type': 'Organization',
@@ -86,7 +87,7 @@ const pageSchemaGraph = [
 	ogType="article"
 	articleSection="Гид для курьера"
 	articlePublishedTime={`${knowledgeBaseData.generated}T00:00:00Z`}
-	articleModifiedTime={`${knowledgeBaseData.generated}T00:00:00Z`}
+	articleModifiedTime={`${knowledgeBaseData.updated}T00:00:00Z`}
 >
 	<Header />
 
@@ -101,8 +102,7 @@ const pageSchemaGraph = [
 				<h1>Гид для курьера 2026</h1>
 				<p class="guide-lead">
 					Собрали в одно место всё, что нужно знать перед откликом: возраст, медкнижка, документы, доход,
-					выплаты, штрафы и сравнение работодателей. Все ответы основаны на официальных страницах
-					сервисов.
+					выплаты, штрафы и сравнение работодателей. В разборах указаны источники и условия для конкретных городов.
 				</p>
 				<div class="guide-meta">
 					<span>Тем: {topics.length}</span>
@@ -111,7 +111,7 @@ const pageSchemaGraph = [
 					<span>·</span>
 					<span>Источников: {totalSources}</span>
 					<span>·</span>
-					<span>Обновлено: {knowledgeBaseData.generated}</span>
+					<span>Обновлено {knowledgeBaseData.updated}</span>
 				</div>
 			</header>
 
@@ -120,7 +120,7 @@ const pageSchemaGraph = [
 					<a class="guide-card-link" href={`/guide/${topic.slug}/`}>
 						<strong>{topic.title}</strong>
 						<p>{topic.description}</p>
-						<span class="guide-card-meta">{topic.itemCount} {topic.itemCount === 1 ? 'вопрос' : 'вопросов'}</span>
+						<span class="guide-card-meta">{topic.itemCount} {formatRussianPlural(topic.itemCount, ['вопрос', 'вопроса', 'вопросов'])}</span>
 					</a>
 				))}
 			</section>
@@ -178,7 +178,7 @@ const pageSchemaGraph = [
 	}
 	.guide-grid {
 		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+		grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
 		gap: 16px;
 		margin-bottom: 40px;
 	}

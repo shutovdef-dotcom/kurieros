@@ -1,7 +1,10 @@
 ---
+import JournalLinks from '../../components/blog/JournalLinks.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
+import GuideVacancies from '../../components/GuideVacancies.astro';
+import { formatRussianPlural } from '../../utils/format';
 import AgeGuide from '../../components/AgeGuide.astro';
 import {
 	AGE_GUIDE,
@@ -11,6 +14,7 @@ import {
 import {
 	TOPIC_META,
 	getItemsByTopic,
+	isReviewedTopic,
 	getSourceById,
 	knowledgeBaseData,
 	resolveCompanyLinks,
@@ -28,9 +32,12 @@ export function getStaticPaths() {
 const { topic, meta } = Astro.props;
 const items = getItemsByTopic(topic);
 const isAgeGuide = topic === 'возраст';
-const allTopics = Object.entries(TOPIC_META)
-	.filter(([key]) => key !== topic)
-	.map(([key, value]) => ({ key, ...value }));
+const reviewed = isReviewedTopic(topic);
+const showOffers = reviewed || topic === 'доход';
+const questionForms: [string, string, string] = ['вопрос', 'вопроса', 'вопросов'];
+const relatedKeys: string[] = meta.related ?? Object.keys(TOPIC_META).filter((key) => key !== topic && !TOPIC_META[key].newArticle);
+const allTopics = relatedKeys.map(key => TOPIC_META[key]);
+const companies = resolveCompanyLinks(items.flatMap(item => item.company_scope)).filter(link => link.href);
 
 const usedSourceIds = Array.from(
 	new Set(items.flatMap((item) => item.facts.map((fact) => fact.source_id))),
@@ -41,13 +48,16 @@ const usedSources = isAgeGuide
 			.map((id) => getSourceById(id))
 			.filter((source): source is NonNullable<typeof source> => Boolean(source));
 
-const pageTitle = `${meta.title} — гид для курьера 2026 | КурьерОк`;
+const pageTitle = reviewed ? `${meta.title} | КурьерОК` : `${meta.title} — гид для курьера 2026 | КурьерОк`;
 const pageDescription = meta.description;
-const publishedDate = isAgeGuide ? AGE_GUIDE.publishedDate : knowledgeBaseData.generated;
+const publishedDate = isAgeGuide ? AGE_GUIDE.publishedDate : meta.newArticle ? undefined : knowledgeBaseData.generated;
 const modifiedDate =
 	isAgeGuide
 		? AGE_GUIDE.modifiedDate
 		: (meta.contentUpdatedAt ?? knowledgeBaseData.generated);
+const displayDate = new Intl.DateTimeFormat('ru-RU', {
+	day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC',
+}).format(new Date(modifiedDate));
 const visibleQuestionCount = isAgeGuide ? AGE_GUIDE.faqItems.length : items.length;
 
 const faqEntities = isAgeGuide
@@ -57,7 +67,7 @@ const faqEntities = isAgeGuide
 			name: item.question,
 			acceptedAnswer: {
 				'@type': 'Answer',
-				text: item.answer_long,
+				text: [item.answer_short, item.answer_long].join(' '),
 			},
 		}));
 
@@ -71,7 +81,7 @@ const articleSchema = {
 		'@type': 'WebPage',
 		'@id': Astro.url.href,
 	},
-	datePublished: publishedDate + 'T00:00:00+03:00',
+	datePublished: publishedDate && publishedDate + 'T00:00:00+03:00',
 	dateModified: modifiedDate + 'T00:00:00+03:00',
 	inLanguage: 'ru-RU',
 	speakable: {
@@ -101,60 +111,8 @@ const articleSchema = {
 	})),
 };
 
-const howToSchema =
-	topic === 'оформление'
-		? {
-				'@type': 'HowTo',
-				name: 'Как стать самозанятым курьером',
-				description:
-					'Пошаговая инструкция по регистрации самозанятым курьером в России через приложение «Мой налог».',
-				inLanguage: 'ru-RU',
-				totalTime: 'PT15M',
-				estimatedCost: { '@type': 'MonetaryAmount', currency: 'RUB', value: 0 },
-				supply: [
-					{ '@type': 'HowToSupply', name: 'Паспорт РФ' },
-					{ '@type': 'HowToSupply', name: 'ИНН' },
-					{ '@type': 'HowToSupply', name: 'Смартфон с приложением «Мой налог» или мобильным банком' },
-				],
-				step: [
-					{
-						'@type': 'HowToStep',
-						position: 1,
-						name: 'Скачайте приложение «Мой налог»',
-						text: 'Установите официальное приложение ФНС «Мой налог» из App Store или Google Play. Альтернатива — раздел «Самозанятые» в мобильном банке (Сбер, Альфа, Т-Банк, Озон Банк).',
-						url: 'https://npd.nalog.ru/',
-					},
-					{
-						'@type': 'HowToStep',
-						position: 2,
-						name: 'Подтвердите личность',
-						text: 'Войдите по номеру телефона + СМС или через ЕСИА (Госуслуги). Приложение само загрузит данные паспорта и ИНН.',
-					},
-					{
-						'@type': 'HowToStep',
-						position: 3,
-						name: 'Выберите регион работы',
-						text: 'Укажите регион, где будете работать курьером (можно несколько).',
-					},
-					{
-						'@type': 'HowToStep',
-						position: 4,
-						name: 'Подтвердите регистрацию',
-						text: 'Нажмите «Стать самозанятым». Через 1–6 дней ФНС подтверждает статус, обычно в день подачи.',
-					},
-					{
-						'@type': 'HowToStep',
-						position: 5,
-						name: 'Подключитесь к сервису доставки',
-						text: 'Откройте приложение Яндекс Про, Купер, Самокат или Достависта и пройдите регистрацию курьера. Самозанятость уже настроена — все чеки и налоги формируются автоматически.',
-					},
-				],
-		  }
-		: null;
-
 const pageSchemaGraph = [
 	articleSchema,
-	...(howToSchema ? [howToSchema] : []),
 	{
 		'@type': 'FAQPage',
 		mainEntity: faqEntities,
@@ -176,130 +134,118 @@ const pageSchemaGraph = [
 	schemaGraph={pageSchemaGraph}
 	ogType="article"
 	articleSection={meta.title}
-	articlePublishedTime={publishedDate + 'T00:00:00Z'}
-	articleModifiedTime={modifiedDate + 'T00:00:00Z'}
+	articlePublishedTime={publishedDate && publishedDate + 'T00:00:00+03:00'}
+	articleModifiedTime={modifiedDate + 'T00:00:00+03:00'}
 >
 	<Header />
 
 	<main class="guide-page">
 		<div class="container container-narrow">
-			<nav class="breadcrumb" aria-label="Breadcrumb">
-				<a href="/">Главная</a> &gt; <a href="/guide/">Гид</a> &gt; <span>{meta.title}</span>
+			<nav class="breadcrumb" aria-label="Хлебные крошки">
+				<a href="/">Главная</a> &gt; <a href="/guide/">Гид</a>{!reviewed && <span> &gt; {meta.title}</span>}
 			</nav>
 
 			<header class="guide-hero">
-				<div class="guide-kicker">Гид для курьера</div>
+				{!reviewed && <div class="guide-kicker">Гид для курьера</div>}
 				<h1>{meta.title}</h1>
 				<p class="guide-lead">{meta.description}</p>
 				<div class="guide-meta">
-					<span>Обновлено: {modifiedDate}</span>
-					<span>·</span>
-					<span>{visibleQuestionCount} {visibleQuestionCount === 1 ? 'вопрос' : 'вопросов'}</span>
-					<span>·</span>
-					<span>Источников: {usedSources.length}</span>
+					<span>{reviewed ? 'Проверено' : 'Обновлено'} <time datetime={modifiedDate}>{displayDate}</time></span>
+					<span>{usedSources.length} {formatRussianPlural(usedSources.length, ['источник', 'источника', 'источников'])}</span>
+					{!reviewed && <span>{visibleQuestionCount} {formatRussianPlural(visibleQuestionCount, questionForms)}</span>}
 				</div>
+				{reviewed && (
+					<div class="guide-tools">
+						<details>
+							<summary>В статье {items.length} {formatRussianPlural(items.length, questionForms)}</summary>
+							<nav class="guide-contents" aria-label="Вопросы статьи">
+								{items.map(item => <a href={`#${item.id}`}>{item.question}</a>)}
+							</nav>
+						</details>
+						<a href="#guide-offers-title">Вакансии в моём городе ↓</a>
+					</div>
+				)}
 			</header>
-
-			{howToSchema && (
-				<section class="guide-howto" aria-labelledby="howto-heading">
-					<h2 id="howto-heading">{howToSchema.name}</h2>
-					<p class="guide-howto-lead">{howToSchema.description}</p>
-					<dl class="guide-howto-meta">
-						<div>
-							<dt>Время</dt>
-							<dd>~15 минут</dd>
-						</div>
-						<div>
-							<dt>Стоимость</dt>
-							<dd>0 ₽</dd>
-						</div>
-						<div>
-							<dt>Что нужно</dt>
-							<dd>{howToSchema.supply.map((s: { name: string }) => s.name).join(', ')}</dd>
-						</div>
-					</dl>
-					<ol class="guide-howto-steps">
-						{howToSchema.step.map((step: { position: number; name: string; text: string; url?: string }) => (
-							<li>
-								<strong>{step.name}</strong>
-								<p>{step.text}</p>
-								{step.url && (
-									<a href={step.url} target="_blank" rel="noopener noreferrer nofollow" class="guide-howto-link">
-										{step.url} →
-									</a>
-								)}
-							</li>
-						))}
-					</ol>
-				</section>
-			)}
 
 			{isAgeGuide && <AgeGuide />}
 
 			{!isAgeGuide && <section class="guide-faq">
-				{items.map((item) => {
-					const companyLinks = resolveCompanyLinks(item.company_scope);
-					const geoLinks = resolveGeoLinks(item.geo_scope);
+				{items.map((item, index) => {
+					const companyLinks = showOffers ? [] : resolveCompanyLinks(item.company_scope);
+					const geoLinks = showOffers ? [] : resolveGeoLinks(item.geo_scope);
+					const more = item.readMore && TOPIC_META[item.readMore];
 					return (
-						<article class="guide-card" id={item.id}>
-							<h2><a href={`#${item.id}`} class="guide-anchor">{item.question}</a></h2>
-							<p class="guide-card-short"><strong>Кратко:</strong> {item.answer_short}</p>
-							<p class="guide-card-long">{item.answer_long}</p>
-							{item.facts.length > 0 && (
-								<details class="guide-facts">
-									<summary>Факты и источники</summary>
-									<ul>
-										{item.facts.map((fact) => {
-											const source = getSourceById(fact.source_id);
-											return (
-												<li>
-													{fact.value}
-													{source && (
-														<>
-															{' — '}
-															<a href={source.url} target="_blank" rel="noopener noreferrer nofollow">
-																{source.name}
-															</a>
-														</>
+						<>
+							<article class="guide-card" id={item.id}>
+								<h2><a href={`#${item.id}`} class="guide-anchor">{item.question}</a></h2>
+								<p class="guide-card-short"><strong>{item.answer_short}</strong></p>
+								{item.answer_long.split('\n\n').map(paragraph => <p class="guide-card-long">{paragraph}</p>)}
+								{more && <a class="guide-more" href={`/guide/${more.slug}/`}>{more.title} →</a>}
+								{item.facts.length > 0 && (
+									<details class="guide-facts">
+										<summary>{reviewed ? "Проверить источники" : "Факты и источники"}</summary>
+										<ul>
+											{item.facts.map((fact) => {
+												const source = getSourceById(fact.source_id);
+												return (
+													<li>
+														{fact.value}
+														{source && (
+															<>
+																{' — '}
+																<a href={source.url} target="_blank" rel="noopener noreferrer nofollow">
+																	{source.name}
+																</a>
+															</>
+														)}
+													</li>
+												);
+											})}
+										</ul>
+									</details>
+								)}
+								{(companyLinks.length > 0 || geoLinks.length > 0) && (
+									<div class="guide-card-links">
+										{companyLinks.length > 0 && (
+											<div class="guide-card-links-row">
+												<span class="guide-card-links-label">Работодатели:</span>
+												<ul>
+													{companyLinks.map((link) =>
+														link.href ? (
+															<li><a href={link.href}>{link.name}</a></li>
+														) : (
+															<li><span>{link.name}</span></li>
+														),
 													)}
-												</li>
-											);
-										})}
-									</ul>
-								</details>
-							)}
-							{(companyLinks.length > 0 || geoLinks.length > 0) && (
-								<div class="guide-card-links">
-									{companyLinks.length > 0 && (
-										<div class="guide-card-links-row">
-											<span class="guide-card-links-label">Работодатели:</span>
-											<ul>
-												{companyLinks.map((link) =>
-													link.href ? (
+												</ul>
+											</div>
+										)}
+										{geoLinks.length > 0 && (
+											<div class="guide-card-links-row">
+												<span class="guide-card-links-label">Города:</span>
+												<ul>
+													{geoLinks.map((link) => (
 														<li><a href={link.href}>{link.name}</a></li>
-													) : (
-														<li><span>{link.name}</span></li>
-													),
-												)}
-											</ul>
-										</div>
-									)}
-									{geoLinks.length > 0 && (
-										<div class="guide-card-links-row">
-											<span class="guide-card-links-label">Города:</span>
-											<ul>
-												{geoLinks.map((link) => (
-													<li><a href={link.href}>{link.name}</a></li>
-												))}
-											</ul>
-										</div>
-									)}
-								</div>
-							)}
-						</article>
+													))}
+												</ul>
+											</div>
+										)}
+									</div>
+								)}
+							</article>
+						{showOffers && index === 0 && <GuideVacancies />}
+						</>
 					);
 				})}
 			</section>}
+
+			{showOffers && companies.length > 0 && (
+				<nav class="guide-companies" aria-label="Условия работодателей">
+					<strong>О компаниях</strong>
+					{companies.map(company => <a href={company.href}>{company.name}</a>)}
+				</nav>
+			)}
+			<JournalLinks guide={meta.slug} />
 
 			<section class="guide-related">
 				<h2>Другие разделы гида</h2>
@@ -336,7 +282,7 @@ const pageSchemaGraph = [
 		color: var(--brand-700);
 	}
 	.guide-hero {
-		margin-bottom: 32px;
+		margin-bottom: 4px;
 	}
 	.guide-kicker {
 		text-transform: uppercase;
@@ -360,87 +306,51 @@ const pageSchemaGraph = [
 	.guide-meta {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 8px;
+		gap: 4px 16px;
 		font-size: 14px;
 		color: var(--ink-500);
 	}
-	.guide-howto {
-		margin: 0 0 40px;
-		padding: 28px;
-		border: 1px solid var(--brand-700);
-		border-radius: 16px;
-		background: linear-gradient(180deg, rgba(var(--brand-700-rgb), 0.06), rgba(var(--brand-700-rgb), 0.02));
-	}
-	.guide-howto h2 {
-		margin: 0 0 8px;
-		font-size: clamp(22px, 2.4vw, 28px);
-	}
-	.guide-howto-lead {
-		margin: 0 0 16px;
-		color: var(--ink-700);
-	}
-	.guide-howto-meta {
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-		gap: 12px;
-		margin: 0 0 20px;
-		padding: 12px 16px;
-		background: var(--surface-100);
-		border-radius: 12px;
-	}
-	.guide-howto-meta div {
-		display: grid;
-		gap: 2px;
-	}
-	.guide-howto-meta dt {
-		font-size: 12px;
-		font-weight: 700;
-		color: var(--ink-500);
-		text-transform: uppercase;
-		letter-spacing: 0.04em;
-	}
-	.guide-howto-meta dd {
-		margin: 0;
-		font-size: 14px;
-		color: var(--ink-900);
-	}
-	.guide-howto-steps {
-		display: grid;
-		gap: 12px;
-		margin: 0;
-		padding-left: 24px;
-		counter-reset: howto;
-	}
-	.guide-howto-steps li {
-		padding: 12px 16px;
-		background: var(--surface-100);
-		border-radius: 10px;
-	}
-	.guide-howto-steps li strong {
-		display: block;
-		font-size: 16px;
-		margin-bottom: 4px;
-	}
-	.guide-howto-steps li p {
-		margin: 0 0 6px;
-		font-size: 14px;
-		color: var(--ink-700);
-	}
-	.guide-howto-link {
-		font-size: 13px;
+	.guide-tools {
+		display: flex;
+		align-items: baseline;
+		flex-wrap: wrap;
+		gap: 10px 24px;
+		margin-top: 16px;
+		font-size: 15px;
+		font-weight: 650;
 		color: var(--brand-700);
-		text-decoration: none;
 	}
-	.guide-howto-link:hover {
-		text-decoration: underline;
+	.guide-tools summary { cursor: pointer; }
+	.guide-tools > a { color: inherit; text-underline-offset: 3px; }
+	.guide-tools details[open] { width: 100%; }
+	.guide-contents {
+		display: grid;
+		gap: 10px;
+		padding-left: 18px;
+		border-left: 3px solid var(--brand-700);
+		margin: 14px 0 6px;
 	}
-	:global(.dark-mode) .guide-howto {
-		border-color: var(--brand-500);
-		background: linear-gradient(180deg, rgba(46, 179, 122, 0.12), rgba(46, 179, 122, 0.04));
+	.guide-companies {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px 18px;
 	}
-	:global(.dark-mode) .guide-howto-meta,
-	:global(.dark-mode) .guide-howto-steps li {
-		background: var(--surface-200);
+	.guide-companies a, .guide-more, .guide-contents a {
+		width: fit-content;
+		color: var(--brand-700);
+		font-weight: 600;
+		text-underline-offset: 3px;
+	}
+	.guide-card, .guide-related-card, .guide-contents {
+		min-width: 0;
+		overflow-wrap: anywhere;
+	}
+	.guide-card, :global(#guide-offers-title) { scroll-margin-top: 96px; }
+	.guide-card p { line-height: 1.65; max-width: 77ch; }
+	.guide-faq :global([data-guide-offers]) { margin: 0; }
+	@media (max-width: 540px) {
+		.guide-card[id] { padding: 16px; }
+		.guide-contents { font-size: 15px; }
 	}
 	.guide-faq {
 		display: grid;
@@ -540,7 +450,7 @@ const pageSchemaGraph = [
 	}
 	.guide-related-grid {
 		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+		grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
 		gap: 12px;
 	}
 	.guide-related-card {

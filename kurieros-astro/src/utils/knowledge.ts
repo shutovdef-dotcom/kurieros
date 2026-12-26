@@ -14,7 +14,8 @@ export type KnowledgeItem = {
 	facts: KnowledgeFact[];
 	geo_scope: string[];
 	company_scope: string[];
-	confidence: number;
+	confidence?: number;
+	readMore?: string;
 };
 
 export type KnowledgeSource = {
@@ -28,6 +29,8 @@ export type KnowledgeSource = {
 export type KnowledgeBase = {
 	version: string;
 	generated: string;
+	updated: string;
+	reviewedTopics: Record<string, TopicMeta>;
 	sources: KnowledgeSource[];
 	items: KnowledgeItem[];
 };
@@ -38,19 +41,17 @@ export type TopicMeta = {
 	description: string;
 	/** Actual content-change date for this topic; falls back to KB date. */
 	contentUpdatedAt?: string;
+	newArticle?: boolean;
+	related?: string[];
 };
 
 export const TOPIC_META: Readonly<Record<string, TopicMeta>> = {
+	...knowledgeBase.reviewedTopics,
 	возраст: {
 		slug: 'vozrast',
 		title: 'Возраст курьера',
 		description: 'Со скольки лет можно работать курьером в разных сервисах: пеший, вело, авто и банковские форматы.',
 		contentUpdatedAt: '2026-07-10',
-	},
-	медкнижка: {
-		slug: 'medknizhka',
-		title: 'Медкнижка курьера',
-		description: 'Кому нужна медкнижка курьера, где и за сколько её оформить, как сэкономить время.',
 	},
 	документы: {
 		slug: 'dokumenty',
@@ -61,11 +62,6 @@ export const TOPIC_META: Readonly<Record<string, TopicMeta>> = {
 		slug: 'grazhdanstvo',
 		title: 'Гражданство курьера',
 		description: 'Какие гражданства принимают сервисы доставки и какой формат оформления допустим.',
-	},
-	оформление: {
-		slug: 'oformlenie',
-		title: 'Оформление курьера',
-		description: 'Самозанятость, ГПХ, ИП, ТК РФ — как оформиться курьером и какой режим выбрать.',
 	},
 	доход: {
 		slug: 'dohod',
@@ -82,25 +78,10 @@ export const TOPIC_META: Readonly<Record<string, TopicMeta>> = {
 		title: 'График курьера',
 		description: 'Гибкий график, смены, подработка — как устроен график работы курьера в разных сервисах.',
 	},
-	штрафы: {
-		slug: 'shtrafy',
-		title: 'Штрафы курьеру',
-		description: 'За что штрафуют курьеров в Яндекс Еде, Купере и других сервисах: список и суммы.',
-	},
-	транспорт: {
-		slug: 'transport',
-		title: 'Транспорт курьера',
-		description: 'Какой транспорт нужен курьеру и кому его выдают: велосипед, авто, термосумка.',
-	},
 	требования: {
 		slug: 'trebovaniya',
 		title: 'Требования к курьеру',
 		description: 'Базовые требования к курьеру: возраст, документы, медкнижка, опыт, внешний вид.',
-	},
-	сравнение: {
-		slug: 'sravnenie',
-		title: 'Сравнение работодателей',
-		description: 'Сравнение курьерских сервисов и работодателей по доходу, выплатам и графику.',
 	},
 };
 
@@ -109,6 +90,9 @@ export const TOPIC_META: Readonly<Record<string, TopicMeta>> = {
 // `as unknown as KnowledgeBase` double cast (which silently widened
 // the JSON's narrow literal types away with no structural check).
 export const knowledgeBaseData = knowledgeBase satisfies KnowledgeBase;
+
+export const isReviewedTopic = (topic: string) =>
+	Object.hasOwn(knowledgeBase.reviewedTopics, topic);
 
 export const getItemsByTopic = (topic: string): KnowledgeItem[] =>
 	knowledgeBaseData.items.filter((item) => item.topic === topic);
@@ -119,7 +103,9 @@ export const getSourceById = (id: string): KnowledgeSource | undefined =>
 const COMPANY_ROUTE_SLUGS: Readonly<Record<string, string | undefined>> = {
 	'yandex-eda': 'yandex-eda',
 	kuper: 'kuper-ex-sbermarket',
-	samokat: undefined,
+	samokat: 'samokat',
+	vkusvill: 'vkusvill',
+	'ozon-fresh': 'ozon-fresh',
 	ozon: undefined,
 	'alfa-bank': 'alfa-bank',
 	't-bank': 't-bank',
@@ -131,6 +117,8 @@ const COMPANY_DISPLAY_NAMES: Readonly<Record<string, string>> = {
 	'yandex-eda': 'Яндекс Еда',
 	kuper: 'Купер',
 	samokat: 'Самокат',
+	vkusvill: 'ВкусВилл',
+	'ozon-fresh': 'Ozon fresh',
 	ozon: 'Ozon',
 	'alfa-bank': 'Альфа-Банк',
 	't-bank': 'Т-Банк',

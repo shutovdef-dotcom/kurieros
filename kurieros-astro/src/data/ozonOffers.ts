@@ -433,6 +433,8 @@ const FRESH_COURIER_TEMPLATE: OzonRoleTemplate = {
   transport: 'foot',
   content: {
     title: 'Курьер Ozon fresh {cityPrep}',
+    // 'foot' is the historical URL key. The referral role is just express:courier.
+    labels: ['Доставка продуктов', '18+', 'Самозанятость'],
     shortDescription:
       'Доставка свежих продуктов из дарксторов Ozon fresh пешком или на велосипеде. Заказы рядом, выплаты раз в неделю, регистрация через Госуслуги.',
     description:
@@ -462,7 +464,7 @@ const FRESH_COURIER_TEMPLATE: OzonRoleTemplate = {
       'Ozon fresh',
       'Озон фреш',
       'курьер',
-      'пеший курьер',
+      'доставка продуктов',
       'продукты',
       'дарксторы',
       'самозанятость',

@@ -623,6 +623,16 @@ document.addEventListener('DOMContentLoaded', () => {
 			});
 			noMatchNotice?.classList.add('hidden');
 		}
+
+		// Group headings are siblings of the cards. A dropdown can hide
+		// every card in one group while keeping another group visible.
+		for (const heading of grid?.querySelectorAll('[data-job-group]') ?? []) {
+			let card = heading.nextElementSibling;
+			while (card?.classList.contains('job-card') && card.style.display === 'none') {
+				card = card.nextElementSibling;
+			}
+			heading.hidden = !card?.classList.contains('job-card');
+		}
 	}
 
 	let overflowMaterialisedForDropdowns = false;

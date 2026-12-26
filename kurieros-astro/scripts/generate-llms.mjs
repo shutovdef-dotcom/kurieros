@@ -72,7 +72,7 @@ lines.push('');
 lines.push('> Полная структурированная база знаний по работе курьером в России. Источник: https://kurerok.ru/llms.txt');
 lines.push('');
 lines.push(`**Версия:** ${kb.version}`);
-lines.push(`**Обновлено:** ${kb.generated}`);
+lines.push(`**Обновлено:** ${kb.updated}`);
 lines.push(`**Всего вопросов:** ${kb.items.length}`);
 lines.push(`**Источников:** ${kb.sources.length}`);
 lines.push('');
@@ -85,11 +85,11 @@ lines.push('');
 lines.push('---');
 lines.push('');
 
-for (const topic of TOPIC_ORDER) {
+for (const topic of new Set([...TOPIC_ORDER, ...Object.keys(kb.reviewedTopics)])) {
 	const items = itemsByTopic[topic] ?? [];
 	if (!items.length) continue;
-	const title = TOPIC_TITLES[topic] ?? topic;
-	const slug = TOPIC_SLUGS[topic] ?? topic;
+	const title = kb.reviewedTopics[topic]?.title ?? TOPIC_TITLES[topic] ?? topic;
+	const slug = kb.reviewedTopics[topic]?.slug ?? TOPIC_SLUGS[topic] ?? topic;
 	lines.push(`## ${title}`);
 	lines.push('');
 	lines.push(`Раздел гида: https://kurerok.ru/guide/${slug}/`);
@@ -118,7 +118,10 @@ for (const topic of TOPIC_ORDER) {
 		if (item.company_scope.length) {
 			lines.push(`**Работодатели:** ${item.company_scope.join(', ')}`);
 		}
-		lines.push(`**Достоверность:** ${Math.round(item.confidence * 100)}%`);
+		if (item.readMore) {
+			const next = kb.reviewedTopics[item.readMore];
+			lines.push(`[${next.title}](https://kurerok.ru/guide/${next.slug}/)`);
+		}
 		lines.push('');
 		lines.push('---');
 		lines.push('');

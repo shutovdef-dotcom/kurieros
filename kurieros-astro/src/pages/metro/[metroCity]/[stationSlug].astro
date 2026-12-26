@@ -1,11 +1,12 @@
 ---
-import VkusvillLocations from '../../../components/VkusvillLocations.astro';
+import MetroVkusvillPoints from '../../../components/MetroVkusvillPoints.astro';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import Header from '../../../components/Header.astro';
 import Footer from '../../../components/Footer.astro';
 import JobGrid from '../../../components/JobGrid.astro';
-import { getCityJobsFromMap } from '../../../utils/jobFilters';
-import { jobsByCity } from '../../../utils/jobsByCityIndex';
+import { getCityInventory } from '../../../utils/cityListingInventory';
+import { cityMonthlyCeiling } from '../../../utils/cityListingContent';
+import { getMetroVkusvillPoints } from '../../../utils/metroVkusvill';
 import {
   getRelatedMetroStations,
   metroStations,
@@ -13,9 +14,8 @@ import {
   type MetroStation,
 } from '../../../utils/metroStations';
 import { buildBreadcrumbSchema } from '../../../utils/schema';
-import { getVacancyPluralText } from '../../../utils/format';
+import { getVacancyPluralText, formatRussianPlural } from '../../../utils/format';
 import { getVacancyCanonicalUrl } from '../../../utils/vacancyUrl';
-import { parseSalaryValue } from '../../../utils/vacancyPage';
 import { getMetroQualityPilotPage } from '../../../data/metroQualityPilot';
 
 export async function getStaticPaths() {
@@ -29,7 +29,11 @@ export async function getStaticPaths() {
 }
 
 const { station } = Astro.props as { station: MetroStation };
-const jobs = getCityJobsFromMap(jobsByCity, station.jobsCityName);
+const jobs = getCityInventory(station.citySlug).couriers;
+const points = getMetroVkusvillPoints(station);
+const localPoints = points.filter(match => !match.isOtherCity);
+const pointCount = localPoints.length;
+const pointText = pointCount + ' ' + formatRussianPlural(pointCount, ['точка', 'точки', 'точек']);
 const {
   verifiedLocalOffers: verifiedLocalJobs,
   cityFallbackOffers: cityFallbackJobs,
@@ -37,40 +41,39 @@ const {
 const visibleJobsLimit = 12;
 const vacancyCountText = `${jobs.length} ${getVacancyPluralText(jobs.length)}`;
 const verifiedLocalCountText = `${verifiedLocalJobs.length} ${getVacancyPluralText(verifiedLocalJobs.length)}`;
-// The metro summary is monthly. VkusVill quotes per day or per order.
-const maxSalary = Math.max(0, ...jobs
-  .filter((job) => job.applyLink !== 'lead-form:vkusvill')
-  .map((job) => parseSalaryValue(job.salary)));
+const maxSalary = cityMonthlyCeiling(jobs);
 const formattedMaxSalary = maxSalary > 0
   ? new Intl.NumberFormat('ru-RU').format(maxSalary)
   : null;
-const companyNames = Array.from(new Set(jobs.map((job) => job.company))).slice(0, 4);
+const companyCount = new Set(jobs.map((job) => job.company)).size;
 const pilotPage = getMetroQualityPilotPage(station.citySlug, station.stationSlug);
 const isMetroTreatment = pilotPage?.cohort === 'treatment';
 const relatedStations = isMetroTreatment ? getRelatedMetroStations(station) : [];
-const title = verifiedLocalJobs.length > 0
-  ? `Работа у метро ${station.stationName} — ${verifiedLocalCountText} | КурьерОк`
-  : `Работа: метро ${station.stationName} как ориентир — ${vacancyCountText} | КурьерОк`;
-const description = (verifiedLocalJobs.length > 0
-  ? `${verifiedLocalCountText} с подтверждённой привязкой к станции ${station.stationName}; отдельно показан городской резерв ${station.cityName}.`
-  : `Метро ${station.stationName} как ориентир: ${vacancyCountText} по городу ${station.cityName} без подтверждённой привязки к станции.`
-).slice(0, 170);
+const title = pointCount
+  ? `Метро «${station.stationName}» — ${pointText} ВкусВилла | КурьерОк`
+  : verifiedLocalJobs.length > 0
+    ? `Работа у метро ${station.stationName} — ${verifiedLocalCountText} | КурьерОк`
+    : `Метро «${station.stationName}» — работа курьером в ${station.cityPrepositional} | КурьерОк`;
+const description = pointCount
+  ? `${station.cityName}, метро «${station.stationName}» — ${pointText} ВкусВилла для заявки. Сверьте адрес и расстояние по прямой. Наличие мест уточняйте при отклике.`
+  : verifiedLocalJobs.length > 0
+    ? `${verifiedLocalCountText} с проверенной привязкой к станции ${station.stationName}. Отдельно показаны вакансии по городу.`
+    : `Метро «${station.stationName}» — ориентир. В ${station.cityPrepositional} ${vacancyCountText} для курьеров без привязки к станции.`
+      + (points.length ? ' Отдельно указана точка ВкусВилла в Люберцах.' : '');
 const faqItems = [
+  ...(points.length ? [{
+    question: 'Можно ли выйти на смену по указанному адресу?',
+    answer: 'Адрес из программы ВкусВилла можно указать в заявке как предпочтительный. До первой смены согласуйте с представителем компании место, транспорт и график.',
+  }] : []),
   {
     question: `Какие вакансии показаны для станции ${station.stationName}?`,
     answer: verifiedLocalJobs.length > 0
-      ? `Сначала показаны ${verifiedLocalCountText} с проверенной привязкой к станции. Остальные предложения явно отделены как городской резерв ${station.cityName}.`
-      : `Пока здесь показан только городской резерв: ${vacancyCountText} в ${station.cityPrepositional}. Для этих карточек не подтверждена привязка к станции ${station.stationName}.`,
+      ? `Для ${verifiedLocalJobs.length} предложений подтверждена связь со станцией. Остальные предложения показаны отдельно по городу.`
+      : `В ${station.cityPrepositional} ${vacancyCountText} для курьеров. Для этих карточек не подтверждена привязка к станции ${station.stationName}.`,
   },
   {
-    question: `Это отдельные вакансии у станции ${station.stationName}?`,
-    answer: verifiedLocalJobs.length > 0
-      ? `Только блок с пометкой «Подтверждено источником». У таких предложений проверены адрес и измеренная связь со станцией.`
-      : `Нет. Мы не выдаём станцию за адрес работодателя: без источника и измеренной связи предложение остаётся в городском резерве.`,
-  },
-  {
-    question: 'Почему условия могут отличаться?',
-    answer: 'Доход, график, оформление и требования задаёт работодатель. Перед откликом откройте карточку вакансии и проверьте детали.',
+    question: 'Что уточнить до отклика?',
+    answer: 'Узнайте, где начинается смена и какие районы охватывает доставка. Спросите, как рассчитывают оплату и какие расходы компенсируют.',
   },
 ];
 const pageSchemaGraph = [
@@ -130,7 +133,7 @@ const pageSchemaGraph = [
   buildBreadcrumbSchema(
     [
       { name: 'Главная', url: '/' },
-      { name: `Работа курьером в ${station.cityName}`, url: station.cityHref },
+      { name: `Работа курьером в ${station.cityPrepositional}`, url: station.cityHref },
       { name: `Метро ${station.stationName}`, url: Astro.url.pathname },
     ],
     Astro.site,
@@ -151,29 +154,33 @@ const pageSchemaGraph = [
         <nav class="breadcrumbs" aria-label="Хлебные крошки">
           <a href="/">Главная</a>
           <span aria-hidden="true">›</span>
-          <a href={station.cityHref}>Работа курьером в {station.cityName}</a>
+          <a href={station.cityHref}>Работа курьером в {station.cityPrepositional}</a>
           <span aria-hidden="true">›</span>
           <span>Метро {station.stationName}</span>
         </nav>
 
         <div class="metro-hero-content">
-          <p class="eyebrow">Метро как ориентир</p>
-          <h1>Вакансии: метро {station.stationName}</h1>
+          <p class="eyebrow">{station.cityName} · Курьерская доставка</p>
+          <h1>Метро «{station.stationName}»</h1>
           <p class="lead">
-            {verifiedLocalJobs.length > 0
-              ? `${verifiedLocalCountText} имеют проверенную привязку к станции. Городские предложения показаны отдельно.`
-              : `${vacancyCountText} в ${station.cityPrepositional}. Это городской резерв без подтверждённой привязки к станции.`}
+            {pointCount > 0
+              ? `${pointText} ВкусВилла для заявки. Ниже можно сравнить курьерские вакансии по всему городу.`
+              : verifiedLocalJobs.length > 0
+                ? `${verifiedLocalCountText} с привязкой к станции. Городские предложения показаны отдельно.`
+                : `Вакансии курьеров в ${station.cityPrepositional} без привязки к станции.`}
           </p>
           <div class="metro-facts">
             <span>{vacancyCountText} по городу</span>
             {verifiedLocalJobs.length > 0 && <span>{verifiedLocalCountText} подтверждено</span>}
-            <span>{companyNames.length} компаний</span>
-            {formattedMaxSalary && <span>до {formattedMaxSalary} ₽/мес</span>}
+            <span>{companyCount} {formatRussianPlural(companyCount, ['компания', 'компании', 'компаний'])}</span>
+            {!points.length && formattedMaxSalary && <span>до {formattedMaxSalary} ₽/мес</span>}
             {station.lineNames.length > 0 && <span>{station.lineNames.slice(0, 2).join(', ')}</span>}
           </div>
         </div>
       </div>
     </section>
+
+    {points.length > 0 && <MetroVkusvillPoints stationName={station.stationName} matches={points} />}
 
     {verifiedLocalJobs.length > 0 && (
       <section class="container metro-section" aria-labelledby="verified-metro-vacancies-title">
@@ -203,7 +210,7 @@ const pageSchemaGraph = [
       <section class="container metro-section" aria-labelledby="metro-vacancies-title">
         <div class="section-heading">
           <div>
-            <p class="eyebrow">Городской резерв</p>
+            <p class="eyebrow">{station.cityName}</p>
             <h2 id="metro-vacancies-title">Городские вакансии без привязки к станции</h2>
           </div>
           <a href={station.cityHref}>Все вакансии в {station.cityPrepositional}</a>
@@ -223,15 +230,13 @@ const pageSchemaGraph = [
       </section>
     )}
 
-    <div class="container"><VkusvillLocations city={station.cityName} station={station.stationName} /></div>
     <section class="container metro-section metro-info-grid">
       <div>
-        <p class="eyebrow">Как читать страницу</p>
-        <h2>Станция не заменяет городскую страницу</h2>
+        <h2>Как выбрать район доставки</h2>
         <p>
-          Главная страница по городу остаётся <a href={station.cityHref}>работа курьером в {station.cityName}</a>.
-          Эта страница использует станцию как навигационный ориентир и не создаёт разметку вакансии
-          с фиктивным адресом.
+          Перед откликом проверьте маршрут от станции до места выдачи заказов.
+          Сравнить оплату и транспорт можно на странице
+          <a href={station.cityHref}>работы курьером в {station.cityPrepositional}</a>.
         </p>
       </div>
       <div>
@@ -434,6 +439,11 @@ const pageSchemaGraph = [
   }
 
   @media (max-width: 680px) {
+    .metro-hero-inner { padding: .8rem 1rem 1.1rem; }
+    .breadcrumbs { gap: .3rem; margin-bottom: 1rem; }
+    .lead { font-size: 1rem; margin-top: .65rem; }
+    .metro-facts { margin-top: .8rem; gap: .4rem; }
+    .metro-facts span { font-size: .82rem; padding: .36rem .55rem; }
     .section-heading {
       align-items: start;
       flex-direction: column;

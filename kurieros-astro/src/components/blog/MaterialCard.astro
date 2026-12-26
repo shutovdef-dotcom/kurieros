@@ -1,0 +1,98 @@
+---
+import Cover from './Cover.astro';
+import { type Material, formatDate } from './materials';
+interface Props { item: Material; featured?: boolean; }
+const {item, featured = false} = Astro.props;
+---
+<article class:list={['story', { featured }]} data-story data-category={item.category}
+  data-companies={item.companies.join('|')} data-keywords={item.keywords + ' ' + item.description}>
+  <div class="art"><Cover src={item.cover} priority={featured} /></div>
+  <div class="summary">
+    <div class="meta">
+      <span>{item.category}</span>
+      <span>{item.length}</span>
+    </div>
+    <h2><a href={item.href}>{item.title}</a></h2>
+    {featured && <p>{item.description}</p>}
+    <div class="end">
+      <time datetime={item.date}>{formatDate(item.date)}</time>
+      {featured && <span class="open" aria-hidden="true">Читать <span>→</span></span>}
+    </div>
+  </div>
+</article>
+
+<style>
+  .story { position: relative; align-content: start; min-width: 0; overflow-wrap: anywhere; }
+  .story[hidden] { display: none; }
+  .art { aspect-ratio: 1.8; overflow: hidden; border-radius: 12px; }
+  .summary { min-width: 0; margin-top: 15px; }
+  .meta, .end {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    font-size: 13px;
+    gap: 5px 12px;
+    line-height: 1.35;
+    color: var(--ink-500);
+  }
+  .meta span:first-child { color: var(--brand-500); font-weight: 600; }
+  .meta span + span::before {
+    content: ''; display: inline-block; vertical-align: middle;
+    width: 3px; height: 3px; margin-right: 12px; border-radius: 50%; background: var(--ink-400);
+  }
+  h2 { font-size: clamp(19px, 2.1vw, 23px); line-height: 1.22; margin: 8px 0 12px; text-wrap: pretty; }
+  h2 a { color: var(--ink-900); text-decoration: none; }
+  h2 a::after { content: ''; position: absolute; inset: 0; border-radius: 12px; }
+  h2 a:hover, h2 a:focus-visible { color: var(--brand-500); }
+  h2 a:focus-visible::after { outline: 3px solid var(--brand-500); outline-offset: 4px; }
+  .end { justify-content: space-between; }
+  .open, .summary p { display: none; }
+  @media (max-width: 620px) {
+    .story { display: grid; grid-template-columns: minmax(0, 1fr) clamp(86px, 26vw, 132px); gap: 14px; align-items: start; }
+    .art { grid-column: 2; grid-row: 1; width: 100%; aspect-ratio: 1; border-radius: 9px; }
+    .summary { grid-column: 1; grid-row: 1; margin: 0; }
+    h2 { font-size: clamp(17px, 4.7vw, 20px); margin-block: 6px 9px; }
+    .meta, .end { font-size: 12px; gap: 4px 8px; }
+    .meta span + span::before { margin-right: 8px; }
+  }
+  :global([data-front]) .featured {
+    grid-column: 1 / -1;
+    display: grid; grid-template-columns: 1.28fr 1fr; gap: 0;
+    align-items: stretch;
+    background: #e4f6ed; border-radius: 18px;
+  }
+  :global(.dark-mode [data-front]) .featured { background: #11392f; }
+  :global([data-front]) .featured .art {
+    grid-column: 2; grid-row: 1; aspect-ratio: auto;
+    border-radius: 0 18px 18px 0;
+  }
+  :global([data-front]) .featured .summary {
+    grid-column: 1; grid-row: 1; margin: 0; align-self: center;
+    padding: clamp(24px, 3.4vw, 42px) 0 clamp(24px, 3.4vw, 42px) clamp(24px, 3.4vw, 42px);
+  }
+  :global([data-front]) .featured .meta span:first-child { color: #116341; }
+  :global(.dark-mode [data-front]) .featured .meta span:first-child { color: #9fe5c3; }
+  :global([data-front]) .featured h2 {
+    font-size: clamp(28px, 3.5vw, 42px); line-height: 1.08; letter-spacing: -.04em;
+    text-wrap: balance; margin: 14px 0;
+  }
+  :global([data-front]) .featured p { display: block; font-size: clamp(15px, 1.5vw, 18px); line-height: 1.5; }
+  :global([data-front]) .featured .end { justify-content: start; gap: 18px; margin-top: 22px; }
+  :global([data-front]) .featured .open {
+    display: inline-flex; gap: 14px; align-items: center;
+    order: -1; border-radius: 8px; background: #106446; color: white;
+    font-weight: 600; padding: 11px 20px; font-size: 15px;
+  }
+  .open span { font-size: 19px; line-height: 1; }
+  :global([data-front]) .featured:hover .open { background: #064830; }
+  @media (max-width: 700px) {
+    :global([data-front]) .featured { grid-template-columns: 1fr; }
+    :global([data-front]) .featured .art {
+      grid-column: 1; grid-row: 1; border-radius: 18px 18px 0 0;
+      aspect-ratio: 2; max-height: 245px;
+    }
+    :global([data-front]) .featured .summary { grid-row: 2; padding: 18px 20px 22px; }
+    :global([data-front]) .featured h2 { font-size: clamp(24px, 6.4vw, 32px); margin-block: 8px 10px; text-wrap: pretty; }
+    :global([data-front]) .featured .end { margin-top: 16px; }
+  }
+</style>

@@ -2,8 +2,8 @@ import jobsData from '../data/jobs';
 import { CATEGORIES } from '../data/constants';
 import type { GeneratedJob } from '../data/vacancyTypes';
 import { citiesFromJobs } from './citiesIndex';
-import { filterJobsByCriteria, getCityJobsFromMap } from './jobFilters';
-import { jobsByCity } from './jobsByCityIndex';
+import { filterJobsByCriteria } from './jobFilters';
+import { getCityInventory } from './cityListingInventory';
 import { HUB_CONFIGS } from './transportHubs';
 
 export const LISTING_BATCH_SIZE = 24;
@@ -44,7 +44,7 @@ export function getListingBatchUrl(listingSlug: string, page: number): string {
 export function getJobsForListingSlug(listingSlug: string): GeneratedJob[] {
 	const city = cityByListingSlug.get(listingSlug);
 	if (city) {
-		return getCityJobsFromMap(jobsByCity, city.name);
+		return getCityInventory(city.slug).jobs;
 	}
 
 	const category = categoryByListingSlug.get(listingSlug);

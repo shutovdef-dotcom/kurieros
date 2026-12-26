@@ -40,6 +40,7 @@ interface Props {
 	 * Required for `revealable` grids that have more than `limit` jobs.
 	 */
 	listingSlug?: string;
+	groupHeadings?: Record<number, string>;
 }
 
 const {
@@ -52,6 +53,7 @@ const {
 	revealable = false,
 	jobs,
 	listingSlug,
+	groupHeadings,
 } = Astro.props;
 
 // Server-side frontmatter filter — single source of truth lives in
@@ -138,8 +140,13 @@ const vacancyWordAfterOf = (count: number) =>
 			data-initial-search={initialSearch}
 		>
 			{visibleJobs.length > 0 ? (
-				visibleJobs.map((job) => (
-					<JobCard job={toJobCardViewModel(job)} />
+				visibleJobs.map((job, index) => (
+					<>
+						{groupHeadings?.[index] && (
+							<h3 class="city-job-group" data-job-group>{groupHeadings[index]}</h3>
+						)}
+						<JobCard job={toJobCardViewModel(job)} />
+					</>
 				))
 			) : (
 				<div class="no-results">
@@ -197,6 +204,15 @@ const vacancyWordAfterOf = (count: number) =>
 		flex-direction: column;
 		gap: var(--space-4);
 	}
+
+	.city-job-group {
+		grid-column: 1 / -1;
+		font-size: var(--fs-18, 18px);
+		line-height: 1.35;
+		margin: var(--space-4) 0 0;
+		color: var(--ink-900);
+	}
+	.city-job-group:first-child { margin-top: 0; }
 
 	.jobs-grid {
 		display: grid;

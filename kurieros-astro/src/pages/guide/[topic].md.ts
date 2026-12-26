@@ -44,7 +44,10 @@ const renderItem = (item: KnowledgeItem, slug: string): string => {
 	if (item.company_scope.length) {
 		lines.push(`**Работодатели:** ${item.company_scope.join(', ')}  `);
 	}
-	lines.push(`**Достоверность:** ${Math.round(item.confidence * 100)}%`);
+	if (item.readMore) {
+		const next = TOPIC_META[item.readMore];
+		lines.push(`[${next.title}](https://kurerok.ru/guide/${next.slug}/)`);
+	}
 	return lines.join('\n');
 };
 
@@ -57,7 +60,7 @@ export const GET: APIRoute<Props> = ({ props }) => {
 	lines.push(`> ${meta.description}`);
 	lines.push('');
 	lines.push(`Полная страница: https://kurerok.ru/guide/${meta.slug}/`);
-	lines.push(`Источник: KB ${knowledgeBaseData.version} (обновлён ${knowledgeBaseData.generated})`);
+	lines.push(`Источник: KB ${knowledgeBaseData.version} (раздел обновлён ${meta.contentUpdatedAt ?? knowledgeBaseData.generated})`);
 	lines.push('');
 	lines.push('---');
 	lines.push('');

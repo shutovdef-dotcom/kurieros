@@ -119,8 +119,8 @@ describe('buildCitySummary', () => {
 
 	it('pluralises the employer count correctly', () => {
 		expect(buildCitySummary({ ...kazan, companyNames: ['Озон'] })).toContain(
-			'1 прямого работодателя',
+			'1 компании',
 		);
-		expect(buildCitySummary(kazan)).toContain('4 прямых работодателей');
+		expect(buildCitySummary(kazan)).toContain('4 компаний');
 	});
 });

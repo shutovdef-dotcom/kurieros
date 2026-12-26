@@ -1,0 +1,175 @@
+---
+import { calculateNetShift, parseShift, rubles, shiftDurations, shiftExample, shiftFields } from '../utils/netShift';
+
+const example = parseShift(shiftExample).values!;
+---
+<section class="net-shift" id="net-shift" aria-labelledby="net-shift-heading">
+  <h2 id="net-shift-heading">Сколько останется за смену</h2>
+  <p class="intro">
+    Сравните 3, 4 и 8 часов доставки. В примере час стоит 350 ₽, а 15 минут ожидания не оплачивают.
+    Это условный расчёт. Реальный доход зависит от заказов и договора.
+  </p>
+  <details data-editor hidden open={!Astro.props.compact}>
+    <summary>Изменить условия расчёта</summary>
+    <div class="fields">
+      {shiftFields.map(field => (
+        <label>
+          <span>{field.label}</span>
+          <input type="text" inputmode={field.key === 'points' || field.key === 'waiting' ? 'numeric' : 'decimal'}
+            autocomplete="off" data-field={field.key} value={field.sample} maxlength="14"
+            aria-describedby={'net-error-' + field.key} />
+          <small id={'net-error-' + field.key} data-error={field.key}></small>
+        </label>
+      ))}
+      <button type="button" class="reset" data-reset-shift>Вернуть пример</button>
+    </div>
+    <p class="hint">Все суммы, кроме часовой ставки, укажите за одну смену. Если ожидание оплачивают или расхода нет, впишите 0. Если налог уже удержали, поставьте 0%.</p>
+  </details>
+  <p role="status" data-shift-status></p>
+  <div data-results>
+    <div class="durations">
+      {shiftDurations.map(hours => {
+        const result = calculateNetShift(example, hours)!;
+        return (
+          <div class="duration" data-duration={hours}>
+            <strong>{hours} {hours === 8 ? 'часов' : 'часа'}</strong>
+            <span class="net" data-net>{rubles(result.net)}</span>
+            <span class="hour" data-hour>{rubles(result.perHour)} в час</span>
+          </div>
+        );
+      })}
+    </div>
+    <div data-breakdown hidden>
+      <label class="breakdown-heading">
+        Как получилась сумма
+        <select aria-label="Смена для подробного расчёта" data-hours>
+          {shiftDurations.map(hours => (
+            <option value={hours} selected={hours === 4}>за {hours} {hours === 8 ? 'часов' : 'часа'}</option>
+          ))}
+        </select>
+      </label>
+      <dl>
+        <div><dt>Оплаченное время</dt><dd data-paid></dd></div>
+        <div><dt>Доставка</dt><dd data-base></dd></div>
+        <div><dt>С доплатами</dt><dd data-gross></dd></div>
+        <div><dt>Налог</dt><dd data-tax></dd></div>
+        <div><dt>Аренда и расходы</dt><dd data-cost></dd></div>
+        <div><dt>На руки</dt><dd data-total></dd></div>
+      </dl>
+      <p class="hint" data-points></p>
+    </div>
+  </div>
+  <noscript>Включите JavaScript для изменения примера. В нём аренда стоит 100 ₽ за смену, другие расходы составляют 50 ₽, налог — 6%, денежных доплат нет.</noscript>
+  <details>
+    <summary>Формула и допущения</summary>
+    <p>Из времени смены вычитаем неоплаченное ожидание. Умножаем оплаченные часы на ставку и добавляем денежные доплаты. Если платят за заказ, оцените средний заработок за час без простоев.</p>
+    <p>Налог считаем со всей денежной суммы до вычета расходов. Для НПД базовые ставки по <a href="https://npd.nalog.ru/" target="_blank" rel="noopener noreferrer">данным ФНС</a> составляют 4% при оплате физлицом и 6% при оплате организацией или ИП. Укажите свою ставку. Вычет автоматически не применяем.</p>
+    <p>Вычитаем налог, аренду и другие расходы, например бензин или проезд. Делим остаток на все часы смены, включая ожидание. Для сравнения считаем, что у каждой смены одинаковые расходы, доплаты и время ожидания. Баллы отдельно показываем без пересчёта в деньги.</p>
+  </details>
+</section>
+<script>
+  import { calculateNetShift, parseShift, rubles, shiftDurations, shiftExample, type Field, type ShiftText } from '../utils/netShift';
+
+  const root = document.querySelector<HTMLElement>('#net-shift');
+  if (root) setupCalculator(root);
+
+  function setupCalculator(root: HTMLElement) {
+    const fields = Array.from(root.querySelectorAll<HTMLInputElement>('[data-field]'));
+    const detail = root.querySelector<HTMLSelectElement>('[data-hours]')!;
+    const report = root.querySelector<HTMLElement>('[data-results]')!;
+    const status = root.querySelector<HTMLElement>('[data-shift-status]')!;
+    const setText = (selector: string, value: string) => {
+      root.querySelector<HTMLElement>(selector)!.textContent = value;
+    };
+
+    function update() {
+      const raw = Object.fromEntries(fields.map(input => [input.dataset.field!, input.value])) as ShiftText;
+      const { values, errors } = parseShift(raw);
+      for (const input of fields) {
+        const field = input.dataset.field as Field;
+        input.setAttribute('aria-invalid', String(Boolean(errors[field])));
+        setText('[data-error="' + field + '"]', errors[field] || '');
+      }
+      report.hidden = !values;
+      if (!values) {
+        status.textContent = 'Для расчёта проверьте выделенные поля.';
+        return;
+      }
+      const results = shiftDurations.map(hours => calculateNetShift(values, hours));
+      const selected = results.find(item => item?.hours === Number(detail.value)) || results.find(Boolean)!;
+      for (const [index, hours] of shiftDurations.entries()) {
+        const result = results[index];
+        const selector = '[data-duration="' + hours + '"]';
+        setText(selector + ' [data-net]', result ? rubles(result.net) : '—');
+        setText(selector + ' [data-hour]', result ? rubles(result.perHour) + ' в час' : 'Вся смена ушла на ожидание');
+        detail.options[index].disabled = !result;
+        root.querySelector(selector)!.toggleAttribute('data-selected', selected.hours === hours);
+      }
+      detail.value = String(selected.hours);
+      setText('[data-paid]', selected.paidMinutes + ' мин');
+      setText('[data-base]', rubles(selected.base));
+      setText('[data-gross]', rubles(selected.gross));
+      setText('[data-tax]', rubles(selected.tax));
+      setText('[data-cost]', rubles(selected.cost));
+      setText('[data-total]', rubles(selected.net));
+      setText('[data-points]', 'Баллы за смену — ' + selected.points.toLocaleString('ru-RU') + '. В денежный итог не входят.');
+      status.textContent = selected.net < 0
+        ? 'За выбранную смену расходы и налог превышают начисления.'
+        : 'На руки за ' + selected.hours + (selected.hours === 8 ? ' часов — ' : ' часа — ') + rubles(selected.net);
+    }
+
+    for (const field of fields) field.addEventListener('input', update);
+    detail.addEventListener('change', update);
+    root.querySelector('[data-reset-shift]')!.addEventListener('click', () => {
+      for (const field of fields) field.value = shiftExample[field.dataset.field as Field];
+      detail.value = '4';
+      update();
+    });
+    root.querySelector<HTMLElement>('[data-editor]')!.hidden = false;
+    root.querySelector<HTMLElement>('[data-breakdown]')!.hidden = false;
+    update();
+  }
+</script>
+
+<style>
+  .net-shift {
+    border: 1px solid var(--ink-200); border-radius: 14px; padding: clamp(16px, 3vw, 28px);
+    scroll-margin-top: 90px; margin-block: 36px; overflow-wrap: anywhere;
+    color: var(--ink-700); background: var(--surface-100);
+  }
+  .net-shift [hidden], small:empty, [role=status]:empty { display: none; }
+  h2 { color: var(--ink-900); font-size: clamp(22px, 2.6vw, 29px); line-height: 1.18; }
+  .intro, details p { margin: 12px 0 0; line-height: 1.55; }
+  .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(224px,100%),1fr)); gap: 14px; margin-top: 20px; }
+  .fields label { min-width: 0; font-size: 14px; font-weight: 500; display: flex; flex-direction: column; }
+  .fields label span { flex: 1; margin-bottom: 5px; }
+  input, select {
+    display: block; min-width: 0; background: var(--surface-100); color: var(--ink-900); min-height: 44px;
+    font: inherit; font-size: 16px; border: 1px solid var(--ink-300); padding: 8px 10px; border-radius: 7px;
+  }
+  input { width: 100%; }
+  input[aria-invalid=true] { border-color: var(--danger-fg); }
+  small { font-size: 13px; margin-top: 5px; color: var(--danger-fg); }
+  button, a { color: var(--brand-500); }
+  .reset { align-self: end; border: none; background: var(--brand-50); cursor: pointer; border-radius: 7px; font: inherit; font-weight: 500; min-height: 44px; }
+  .hint, details { color: var(--ink-600); font-size: 14px; margin-top: 14px; line-height: 1.5; }
+  [role=status] { font-size: 16px; font-weight: 600; margin: 20px 0 12px; }
+  .durations { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; margin-top: 14px; }
+  .duration { padding: 12px; border: 1px solid var(--ink-200); border-radius: 10px; display: grid; align-content: start; gap: 5px; }
+  .duration[data-selected] { border-color: var(--brand-500); background: var(--brand-50); }
+  .duration strong, .hour { font-size: 14px; color: var(--ink-600); }
+  .net { font-size: clamp(18px, 2vw, 23px); font-weight: 600; line-height: 1.2; color: var(--ink-900); }
+  .breakdown-heading { font-size: 17px; font-weight: 600; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 22px 0 10px; }
+  dl div { display: flex; justify-content: space-between; gap: 14px; border-bottom: 1px solid var(--ink-150); padding: 6px 0; }
+  dd { text-align: right; font-variant-numeric: tabular-nums; }
+  dl div:last-child { font-weight: 600; }
+  summary { color: var(--brand-500); font-weight: 500; padding-block: 6px; cursor: pointer; }
+  @media (max-width: 620px) {
+    .durations { grid-template-columns: 1fr; }
+    .duration { grid-template-columns: minmax(0,1fr) minmax(0,2fr); align-items: center; }
+    .duration strong { grid-row: span 2; }
+    .net, .hour { text-align: right; }
+    dl { font-size: 14px; }
+    .fields { gap: 10px; }
+  }
+</style>

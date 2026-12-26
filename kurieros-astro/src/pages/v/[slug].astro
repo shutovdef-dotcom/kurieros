@@ -48,6 +48,8 @@ import {
 } from '../../utils/vacancyStructuredData';
 import { formatMoneyWithCurrency } from '../../utils/money';
 import { buildVacancySeoTitle } from '../../utils/vacancySeoTitle';
+import { isFreshCourier, reviewedSearchSnippet } from '../../utils/searchCtr';
+import { freshCourierSteps, presentFreshCourier } from '../../utils/freshCourierPresentation';
 import { buildVacancySeoBenefitHooks } from '../../utils/vacancySeoBenefits';
 import { getVacancyIndexability } from '../../utils/vacancyIndexability';
 import { getLeadFormEligibility } from '../../utils/leadFormEligibility';
@@ -61,7 +63,8 @@ export async function getStaticPaths() {
 	}));
 }
 
-const { job } = Astro.props;
+const job = presentFreshCourier(Astro.props.job);
+const freshCourier = isFreshCourier(job);
 const hasOwnerSuppliedDailyIncome = usesOwnerSuppliedOzonCourierIncome(job.sourceSlug);
 // `applyLink: 'lead-form:<provider>'` (the constant `OZON_LEAD_APPLY`
 // defined in src/data/partnerLinks.ts, wired onto offers in
@@ -157,7 +160,8 @@ const benefitHooks = buildVacancySeoBenefitHooks({
 });
 
 // Keep role, location and source-backed terms within the title budget.
-const vacancyTitle = getVacancyTitleOverride(job.slug) ?? buildVacancySeoTitle({
+const reviewed = reviewedSearchSnippet(job, matchingOffer?.isActive === true, Date.now());
+const vacancyTitle = getVacancyTitleOverride(job.slug) ?? reviewed?.title ?? buildVacancySeoTitle({
 	title: job.title,
 	salary: job.salary,
 	benefitHook: benefitHooks[0],
@@ -213,9 +217,9 @@ const trimAtWordBoundary = (s: string, max: number): string => {
 	const lastSpace = cut.lastIndexOf(' ');
 	return lastSpace > max - 40 ? `${cut.slice(0, lastSpace)}…` : `${cut}…`;
 };
-const fullDescription = hasOwnerSuppliedDailyIncome
+const fullDescription = reviewed?.description ?? (hasOwnerSuppliedDailyIncome
 	? `${job.title}. Возможный доход — до 8 000 ₽/день; зависит от смены и заказов. Тариф и условия уточняйте при оформлении.`
-	: buildVacancyDescription(true);
+	: buildVacancyDescription(true));
 const vacancyDescription = fullDescription.length <= 170
 	? fullDescription
 	: trimAtWordBoundary(hasOwnerSuppliedDailyIncome ? fullDescription : buildVacancyDescription(false), 170);
@@ -331,7 +335,7 @@ const pickKbItemsForVacancy = (limit: number): KnowledgeItem[] => {
 		.map((entry) => entry.item);
 };
 
-const selectedKbItems = isCargoPartnership || isVkusvill ? [] : pickKbItemsForVacancy(6);
+const selectedKbItems = isCargoPartnership || isVkusvill || freshCourier ? [] : pickKbItemsForVacancy(6);
 
 // Apply CTA — single source of truth in src/utils/applyCta.ts.
 // Drift between this and the JobCard copy of the computation directly
@@ -363,7 +367,7 @@ const howToTemplate = resolveVacancyHowToTemplate({
 	sourceSlug: matchingSource?.slug,
 	transport: job.transport,
 });
-const howToSteps = buildVacancyHowToSteps({
+const howToSteps = freshCourier ? freshCourierSteps : buildVacancyHowToSteps({
 	job,
 	jobCities,
 	template: howToTemplate,
@@ -382,7 +386,7 @@ const howToDescription = isVkusvill ? 'Выбор точки, заявка по 
 // `job.title` already includes the company + city, so we don't repeat
 // them in the opening sentence.
 const quickFactSummary = (() => {
-	if (isVkusvill) return job.shortDescription || job.title;
+	if (isVkusvill || freshCourier) return job.shortDescription || job.title;
 	const parts: string[] = [];
 	parts.push(`${job.title}.`);
 	parts.push(`Доход — ${job.salary}, выплаты ${job.details.payment_freq.toLowerCase()}.`);
@@ -509,13 +513,13 @@ const pageSchemaGraph = [
 		},
 	},
 	// The shared schema specifies a one-day turnaround, which is not established for referrals.
-	...(isVkusvill ? [] : [buildVacancyHowToSchema({
+	...(isVkusvill || freshCourier ? [] : [buildVacancyHowToSchema({
 		title: howToTitle,
 		description: howToDescription,
 		steps: howToSteps,
 	})]),
 	...(jobPostingSchema ? [jobPostingSchema] : []),
-	...(isCargoPartnership || isVkusvill ? [] : [buildVacancyFaqSchema(selectedKbItems)]),
+	...(isCargoPartnership || isVkusvill || freshCourier ? [] : [buildVacancyFaqSchema(selectedKbItems)]),
 	buildBreadcrumbSchema(
 		[
 			{ name: 'Главная', url: '/' },
@@ -592,7 +596,7 @@ const pageSchemaGraph = [
 						<div class="vacancy-main">
 							<VacancyContentSections job={job} />
 
-							{!isCargoPartnership && <VacancyKnowledgeBase
+							{!isCargoPartnership && !freshCourier && <VacancyKnowledgeBase
 								companyName={job.company}
 								updatedDate={updatedDate}
 								items={selectedKbItems}
@@ -600,11 +604,19 @@ const pageSchemaGraph = [
 
 							<VacancyQuickSummary summary={quickFactSummary} isPartnership={isCargoPartnership} />
 
-							<VacancyHowTo
-								title={howToTitle}
-								description={howToDescription}
-								steps={howToSteps}
-							/>
+							{freshCourier ? (
+								<section class="fresh-conditions">
+									<h2>Что уточнить до выхода на маршрут</h2>
+									{howToSteps.map(step => <p><strong>{step.name}.</strong> {step.text}</p>)}
+									<p>У Ozon fresh есть отдельные условия для <a href="https://career.ozon.ru/fresh/rabota_mass/courier_auto/">автокурьеров</a> и <a href="https://career.ozon.ru/fresh/rabota_mass/courier_p/">велокурьеров</a>. Набор на конкретной точке уточните у работодателя.</p>
+								</section>
+							) : (
+								<VacancyHowTo
+									title={howToTitle}
+									description={howToDescription}
+									steps={howToSteps}
+								/>
+							)}
 
 							{incomeScenarios && (
 								<VacancyIncomeScenarios
@@ -650,6 +662,19 @@ const pageSchemaGraph = [
 </BaseLayout>
 
 <style>
+	.fresh-conditions {
+		padding: clamp(1rem, 3vw, 1.8rem);
+		margin-bottom: 1.5rem;
+		background: var(--vacancy-card);
+		border: 1px solid var(--vacancy-border);
+		border-radius: 16px;
+		line-height: 1.55;
+		overflow-wrap: anywhere;
+	}
+	.fresh-conditions h2, .fresh-conditions p { margin: 0; }
+	.fresh-conditions p { margin-top: .75rem; }
+	.fresh-conditions a { color: var(--vacancy-action); text-decoration: underline; }
+
 	.vacancy-page {
 		/* All --vacancy-* tokens route through global design tokens
 		   (themes.css). Dark-mode values are overridden below in

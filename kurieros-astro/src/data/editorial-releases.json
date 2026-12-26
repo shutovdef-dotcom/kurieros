@@ -1,0 +1,226 @@
+[
+  {
+    "slug": "dostavista-vyplaty",
+    "firstPublishedAt": "2026-12-26T07:37:21+03:00",
+    "revision": 1,
+    "sourceCheckedAt": "2026-12-26T07:37:04+03:00",
+    "contentSha256": "57a7ab3523acb757cc40ebbcc4af95fba8b9aefad40a8b548d295f7eefa7567e"
+  },
+  {
+    "slug": "kuper-arenda-elektrovelosipeda",
+    "firstPublishedAt": "2026-12-26T07:37:21+03:00",
+    "revision": 1,
+    "sourceCheckedAt": "2026-12-26T07:37:04+03:00",
+    "contentSha256": "b73d793afa21e4ec4931a8a78a77c33c2d33b54dceb4a4e05a14003f795d7235"
+  },
+  {
+    "slug": "kuper-klient-otkazalsya-ot-zakaza",
+    "firstPublishedAt": "2026-12-26T07:37:21+03:00",
+    "revision": 1,
+    "sourceCheckedAt": "2026-12-26T07:37:04+03:00",
+    "contentSha256": "b2ffc233c02981bb7cb7cf45c2698fcaf31af8ee063fe47ec2ece472caa41ce0"
+  },
+  {
+    "slug": "kuper-net-slotov-i-zakazov",
+    "firstPublishedAt": "2026-12-26T07:37:21+03:00",
+    "revision": 1,
+    "sourceCheckedAt": "2026-12-26T07:22:31+03:00",
+    "contentSha256": "eae86fd1835261dbbc63582dd27a02e2d7eb113adbdf75de5cbca87d89a7bef3"
+  },
+  {
+    "slug": "kuper-tituly-i-bonusy",
+    "firstPublishedAt": "2026-12-26T07:37:21+03:00",
+    "revision": 1,
+    "sourceCheckedAt": "2026-12-26T07:20:16+03:00",
+    "contentSha256": "4b92da75dd3af3697760a33bed8a482ae4c67d92084ef36e827273474c57a6f1"
+  },
+  {
+    "slug": "kuper-vyplaty-na-kartu",
+    "firstPublishedAt": "2026-12-26T07:37:21+03:00",
+    "revision": 1,
+    "sourceCheckedAt": "2026-12-26T07:37:04+03:00",
+    "contentSha256": "24b62759a8230bbeaca443d34c608dcf769a19cb3c4c6af74607696af91d0e82"
+  },
+  {
+    "slug": "magnit-bonusy",
+    "firstPublishedAt": "2026-12-26T07:37:21+03:00",
+    "revision": 1,
+    "sourceCheckedAt": "2026-12-26T07:37:04+03:00",
+    "contentSha256": "d413d2ba39183e89e1ccd1cb3a47343ed194825ec8387fc4521d30f890c434c3"
+  },
+  {
+    "slug": "magnit-shtrafy",
+    "firstPublishedAt": "2026-12-26T07:37:21+03:00",
+    "revision": 1,
+    "sourceCheckedAt": "2026-12-26T07:37:04+03:00",
+    "contentSha256": "8b0a19842be5be797b4ae218e200ba88b9f8d66f653b3d16d23585cded20ce25"
+  },
+  {
+    "slug": "magnit-sloty",
+    "firstPublishedAt": "2026-12-26T07:37:21+03:00",
+    "revision": 1,
+    "sourceCheckedAt": "2026-12-26T07:26:49+03:00",
+    "contentSha256": "d30fe70d225ea94524243812ecf7196bebaee3c7a463caa8aef3ca7fc0990504"
+  },
+  {
+    "slug": "magnit-vyplaty",
+    "firstPublishedAt": "2026-12-26T07:37:21+03:00",
+    "revision": 1,
+    "sourceCheckedAt": "2026-12-26T07:28:48+03:00",
+    "contentSha256": "2b0d687332f572357b83899985cb2389a3764c0105066fd9f6712fb4c0878b1d"
+  },
+  {
+    "slug": "prilozheniya-dlya-kurerov",
+    "firstPublishedAt": "2026-12-26T07:37:21+03:00",
+    "revision": 1,
+    "sourceCheckedAt": "2026-12-26T07:37:04+03:00",
+    "contentSha256": "4e5f03aa2e52ae446036e1523fef0fe543a8a0d66087fe94ffd65787665e4afb"
+  },
+  {
+    "slug": "samokat-bonusy-pogoda",
+    "firstPublishedAt": "2026-12-26T07:37:21+03:00",
+    "revision": 1,
+    "sourceCheckedAt": "2026-12-26T07:37:04+03:00",
+    "contentSha256": "27803dd90b3d5b45ff53b3d53044b7c9b22b9191d39fd8a217824304dadbe1b7"
+  },
+  {
+    "slug": "samokat-shtrafy-i-otmena",
+    "firstPublishedAt": "2026-12-26T07:37:21+03:00",
+    "revision": 1,
+    "sourceCheckedAt": "2026-12-26T07:37:04+03:00",
+    "contentSha256": "516894b39fe33a2ee9e9770364f2ce605215ae75e7a0a9396c310f1eb8abb816"
+  },
+  {
+    "slug": "vkusvill-bonusy-medknizhka",
+    "firstPublishedAt": "2026-12-26T07:37:21+03:00",
+    "revision": 1,
+    "sourceCheckedAt": "2026-12-26T07:37:04+03:00",
+    "contentSha256": "5cd93fd348dc32a6675b55adcc5d1f4310f579b84ccb86a9287cb05cb0a9fda8"
+  },
+  {
+    "slug": "vkusvill-prilozhenie-kurera",
+    "firstPublishedAt": "2026-12-26T07:37:21+03:00",
+    "revision": 1,
+    "sourceCheckedAt": "2026-12-26T07:37:04+03:00",
+    "contentSha256": "7c6bd5fd93c9a5db909fa24738632b399e3ebdb353a81fee79529be292dde1f4"
+  },
+  {
+    "slug": "vkusvill-vecher-dohod",
+    "firstPublishedAt": "2026-12-26T07:37:21+03:00",
+    "revision": 1,
+    "sourceCheckedAt": "2026-12-26T07:37:04+03:00",
+    "contentSha256": "7f6e9706283ff9732540d3e1325118128884ab23393c967f510123a8c03fb6d6"
+  },
+  {
+    "slug": "x5-sloty-kurera",
+    "firstPublishedAt": "2026-12-26T07:37:21+03:00",
+    "revision": 1,
+    "sourceCheckedAt": "2026-12-26T07:37:04+03:00",
+    "contentSha256": "8a58d556e07a3dcb7d274cba6c2704b7bbbb8d8e465b5a6db56d0358d4de90c5"
+  },
+  {
+    "slug": "x5-vyplaty-i-chaevye",
+    "firstPublishedAt": "2026-12-26T07:37:21+03:00",
+    "revision": 1,
+    "sourceCheckedAt": "2026-12-26T07:37:04+03:00",
+    "contentSha256": "7b936145d7dec0106e79eb142f485da7eee1811274280195f6de31b3df51b6ba"
+  },
+  {
+    "slug": "yandex-bike-shtrafy-i-parkovka",
+    "firstPublishedAt": "2026-12-26T07:37:21+03:00",
+    "revision": 1,
+    "sourceCheckedAt": "2026-12-26T07:26:28+03:00",
+    "contentSha256": "f65103601c0fcaf65ad71365c3f82e65852af13dc384ce2a9c131882f90f353a"
+  },
+  {
+    "slug": "yandex-dostavka-otmena-i-vozvrat",
+    "firstPublishedAt": "2026-12-26T07:37:21+03:00",
+    "revision": 1,
+    "sourceCheckedAt": "2026-12-26T07:28:25+03:00",
+    "contentSha256": "25e3d95ab9ad23bb3554e58d4e5fcea68b24c88f2741e4ff4bded1a2e9a9c32d"
+  },
+  {
+    "slug": "yandex-dostavka-reyting-i-prioritet",
+    "firstPublishedAt": "2026-12-26T07:37:21+03:00",
+    "revision": 1,
+    "sourceCheckedAt": "2026-12-26T07:29:13+03:00",
+    "contentSha256": "c057a227824a3a2255d69ba79d97bdac8b4979ec3e614ca1e05c0db596dfa238"
+  },
+  {
+    "slug": "yandex-eda-bonusy-i-doplaty",
+    "firstPublishedAt": "2026-12-26T07:37:21+03:00",
+    "revision": 1,
+    "sourceCheckedAt": "2026-12-26T07:17:35+03:00",
+    "contentSha256": "96123035768a8245df837d7b08c509271353f9841d08f511267e7997bce9b968"
+  },
+  {
+    "slug": "yandex-eda-ili-dostavka",
+    "firstPublishedAt": "2026-12-26T07:37:21+03:00",
+    "revision": 1,
+    "sourceCheckedAt": "2026-12-26T07:27:23+03:00",
+    "contentSha256": "f49477837d2e06e1be01946262306d1904f4a2d72204c6bd64e0a1bb553cf04c"
+  },
+  {
+    "slug": "yandex-eda-ili-lavka",
+    "firstPublishedAt": "2026-12-26T07:37:21+03:00",
+    "revision": 1,
+    "sourceCheckedAt": "2026-12-26T07:29:13+03:00",
+    "contentSha256": "68719753fde57445c12f29ecf0341d90990f0c46a14fbc6d470f22e21025c0e0"
+  },
+  {
+    "slug": "yandex-eda-ili-samokat",
+    "firstPublishedAt": "2026-12-26T07:37:21+03:00",
+    "revision": 1,
+    "sourceCheckedAt": "2026-12-26T07:37:04+03:00",
+    "contentSha256": "32ee593a84a59b1aa1d6f0e3e797bfc74b4971b72f68bb8bde96866606a69fbb"
+  },
+  {
+    "slug": "yandex-eda-kogda-prihodyat-vyplaty",
+    "firstPublishedAt": "2026-12-26T07:37:21+03:00",
+    "revision": 1,
+    "sourceCheckedAt": "2026-12-26T07:37:04+03:00",
+    "contentSha256": "54e51fc07eb5817eb1b9ef500605e1b39ae8dd46fb19b73c7855ef4bb87724fb"
+  },
+  {
+    "slug": "yandex-eda-osporit-korrektirovku",
+    "firstPublishedAt": "2026-12-26T07:37:21+03:00",
+    "revision": 1,
+    "sourceCheckedAt": "2026-12-26T07:15:02+03:00",
+    "contentSha256": "7ad48f477ce4766b1d5ad5d7ad971a1c817d2a5cdce7125d403c43d06e491118"
+  },
+  {
+    "slug": "yandex-eda-pauza-na-slote",
+    "firstPublishedAt": "2026-12-26T07:37:21+03:00",
+    "revision": 1,
+    "sourceCheckedAt": "2026-12-26T07:16:18+03:00",
+    "contentSha256": "8e3491c33e831765e3465b6430778a49285098ee15d3cd2e818f8c2711830726"
+  },
+  {
+    "slug": "yandex-eda-platnoe-ozhidanie",
+    "firstPublishedAt": "2026-12-26T07:37:21+03:00",
+    "revision": 1,
+    "sourceCheckedAt": "2026-12-26T07:37:04+03:00",
+    "contentSha256": "1c25488284ea34f3ec219337728cbaf468d4550424c9cc43ec16682a301185e7"
+  },
+  {
+    "slug": "yandex-eda-reyting-i-prioritet",
+    "firstPublishedAt": "2026-12-26T07:37:21+03:00",
+    "revision": 1,
+    "sourceCheckedAt": "2026-12-26T07:15:32+03:00",
+    "contentSha256": "1058ef58cd8fa9028b19d91199f1af849f941d6abf909bd5a6f1d1e375c47e62"
+  },
+  {
+    "slug": "yandex-lavka-bonusy-i-doplaty",
+    "firstPublishedAt": "2026-12-26T07:37:21+03:00",
+    "revision": 1,
+    "sourceCheckedAt": "2026-12-26T07:29:13+03:00",
+    "contentSha256": "ce064a59d3f78f2926e22c1c23c7d30363e214bc4c1185efe176d6c3d72736e2"
+  },
+  {
+    "slug": "yandex-lavka-shtrafy",
+    "firstPublishedAt": "2026-12-26T07:37:21+03:00",
+    "revision": 1,
+    "sourceCheckedAt": "2026-12-26T07:13:50+03:00",
+    "contentSha256": "80b8ace94e209bb36601b4d9439dbbb809048b0f98a0d80b06bb8589f9b2761f"
+  }
+]

@@ -10,6 +10,8 @@ import type {
   BlogReleaseLedger,
   BlogReleaseRecord,
 } from '../src/utils/blogRelease';
+import { verifyEditorialEdition } from './verify-editorial';
+import { EDITORIAL_RELEASES } from '../src/utils/editorial';
 import { loadBlogContentDocuments } from './blog-content';
 
 const rootDir = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -45,6 +47,8 @@ try {
 const manifest = buildBlogReleaseManifest(calendar, ledger, candidate);
 const documents = await loadBlogContentDocuments(resolve(rootDir, 'src/content/blog'));
 assertReleasedBlogContentIntegrity({ releases: manifest.releases }, documents);
+await verifyEditorialEdition(rootDir, EDITORIAL_RELEASES,
+  new Set([...manifest.releases, ...EDITORIAL_RELEASES].map(row => row.slug)));
 const nextContent = `${JSON.stringify(manifest, null, 2)}\n`;
 const previousContent = await readFile(outputPath, 'utf8').catch(() => null);
 

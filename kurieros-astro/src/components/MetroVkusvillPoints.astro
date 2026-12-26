@@ -1,0 +1,82 @@
+---
+import { metroPointSources, type getMetroVkusvillPoints } from '../utils/metroVkusvill';
+import { street } from '../utils/vkusvillLocations';
+import VkusvillPointMap from './VkusvillPointMap.astro';
+
+interface Props {
+  stationName: string;
+  matches: ReturnType<typeof getMetroVkusvillPoints>;
+}
+const { stationName, matches } = Astro.props;
+const { checkedAt, programUrl, stationsUrl } = metroPointSources;
+const dateLabel = checkedAt.split('-').reverse().join('.');
+---
+<section class="container metro-points" id="metro-points" aria-labelledby="metro-points-title">
+  <h2 id="metro-points-title">ВкусВилл · {matches[0].isOtherCity ? 'Доставка в другом городе' : 'Адреса для заявки'}</h2>
+  <p>В заявке по рекомендации можно указать желаемую точку. Набор курьеров по этим адресам пока не подтверждён.</p>
+  <ul>
+    {matches.map(({ point, href, line, meters, isOtherCity }) => (
+      <li data-metro-point={point.id}>
+        <div>
+          <strong>{isOtherCity && 'Другой город · '}{point.city}, {street(point)}</strong>
+          <span>≈ {meters.toLocaleString('ru-RU')} м по прямой от метро «{stationName}» ({line})</span>
+        </div>
+        <a class="address-link" href={href} aria-label={'Выбрать адрес для заявки — ' + point.city + ', ' + street(point)}>
+          Выбрать адрес <span aria-hidden="true">→</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+  <details>
+    <summary>Показать на карте</summary>
+    <VkusvillPointMap rows={matches.map(({point}) => point)} />
+  </details>
+  <p class="sources">
+    Пеший маршрут может быть длиннее. <time datetime={checkedAt}>{dateLabel}</time> мы сверили адреса
+    <a href={programUrl}>в программе ВкусВилла</a> и координаты станций
+    <a href={stationsUrl}>в справочнике hh.ru</a>.
+  </p>
+</section>
+<style>
+  .metro-points {
+    padding: var(--space-6) var(--space-4);
+    scroll-margin-top: 85px;
+    color: var(--ink-800);
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+  h2 { font-size: clamp(1.35rem, 3vw, 1.8rem); margin: 0; line-height: 1.2; }
+  p { margin: .75rem 0 0; }
+  ul { padding: 0; margin: 1.25rem 0 .4rem; display: grid; gap: .75rem; list-style: none; }
+  li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .8rem;
+    flex-wrap: wrap;
+    padding: clamp(.85rem, 2.7vw, 1.35rem);
+    border-radius: 16px;
+    border: 1px solid var(--ink-200);
+    background-color: var(--surface-100);
+  }
+  li div { min-width: 0; }
+  div span { display: block; font-size: .94rem; margin-top: .25rem; color: var(--ink-700); }
+  .address-link {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: .6rem;
+    border-radius: 12px;
+    background: #08643f;
+    color: #fff;
+    padding: .65rem 1rem;
+    min-height: 44px;
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .address-link:hover { background: #075434; }
+  summary { cursor: pointer; min-height: 44px; padding-block: .6rem; font-weight: 700; }
+  .sources { color: var(--ink-700); font-size: .9rem; }
+  .sources a { color: inherit; text-decoration: underline; }
+  @media (max-width: 580px) { .address-link { flex: 1 1 100%; } }
+</style>

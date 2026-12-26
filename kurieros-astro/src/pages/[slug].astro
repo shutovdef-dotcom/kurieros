@@ -11,7 +11,7 @@ import ListingCityFilter from '../components/ListingCityFilter.astro';
 import jobsData from '../data/jobs';
 import { CATEGORIES } from '../data/constants';
 import { getCitiesFromJobs } from '../utils/cities';
-import { formatRussianPlural, parseSalary } from '../utils/format';
+import { parseSalary } from '../utils/format';
 import { formatMoneyWithCurrency } from '../utils/money';
 import {
 	buildFactCards,
@@ -24,10 +24,9 @@ import {
 	buildVacancyCountText,
 	cleanCategoryName,
 } from '../utils/cityListingPage';
-import {
-	filterJobsByCriteria,
-	getCityJobsFromMap,
-} from '../utils/jobFilters';
+import { filterJobsByCriteria } from '../utils/jobFilters';
+import { buildCityContent, cityMonthlyCeiling, cityRateInputs } from '../utils/cityListingContent';
+import { courierCities, getCityInventory } from '../utils/cityListingInventory';
 import { HUB_CONFIGS, extractHubCities, isHubEmpty } from '../utils/transportHubs';
 import { CATEGORY_CANONICAL_HUB } from '../utils/categoryCanonicalHub';
 import {
@@ -41,20 +40,9 @@ import {
 } from '../utils/citySeoClusters';
 import { getMetroStationsByCity, type MetroCitySlug } from '../utils/metroStations';
 import { getCourierSalaryComparisonPath } from '../utils/courierSalaryComparison';
-// `jobsByCity` is built ONCE at module load inside jobsByCityIndex.ts
-// (imports are module-cached). It is NOT rebuilt per page — a local
-// `const jobsByCity = buildJobsByCityMap(jobsData)` in this frontmatter
-// would re-run once per generated city/category listing page (audit
-// ref v3 NEW-2); the shared module binding avoids that. (audit ref v2
-// H12)
-import { jobsByCity } from '../utils/jobsByCityIndex';
-// `citiesFromJobs` is the module-cached city catalogue — same H3
-// rationale as `jobsByCity` above (audit ref v4 MEDIUM-1).
 import { citiesFromJobs } from '../utils/citiesIndex';
-// Z1.1 — unique per-city insights (Kuper shift rates + region + live counts).
 import { buildCitySalaryRows, buildCitySummary } from '../utils/cityInsights';
-import { getCityShiftRates, NATIONAL_AVG_SHIFT, KUPER_RATES_UPDATED_AT } from '../utils/kuperCityRates';
-import { getYandexCityShiftRates, YANDEX_RATES_UPDATED_AT } from '../utils/yandexCityRates';
+import { NATIONAL_AVG_SHIFT } from '../utils/kuperCityRates';
 import { getCityGeo, getNearbyCities } from '../utils/cityGeoIndex';
 
 // Build a lookup from hub path → HubConfig for the isHubEmpty guard.
@@ -66,8 +54,6 @@ export async function getStaticPaths() {
 	type CityProps = {
 		type: 'city';
 		data: ReturnType<typeof getCitiesFromJobs>[number];
-		title: string;
-		description: string;
 	};
 	type CategoryProps = {
 		type: 'category';
@@ -87,8 +73,6 @@ export async function getStaticPaths() {
 			props: {
 				type: 'city',
 				data: city,
-				title: `Работа курьером ${city.prep} — Вакансии 2026`,
-				description: `Свежие вакансии для курьеров ${city.prep}. Сравнивайте условия, компании и выплаты до отклика.`,
 			},
 		});
 	});
@@ -122,7 +106,7 @@ export async function getStaticPaths() {
 	return paths;
 }
 
-const { type, data, title } = Astro.props;
+const { type, data } = Astro.props;
 // Старый override `searchTerm = 'еженед'` для ezhednevnaya-oplata
 // удалён: теперь Y.Eda+Купер действительно помечены как «Ежедневно»
 // (см. buildPay() в src/data/sources/shared.ts) — мгновенные выплаты
@@ -137,36 +121,24 @@ const searchTerm = type === 'category' ? (data.query || '').toLowerCase() : '';
 const tagFilter = type === 'category' ? data.tag || 'all' : 'all';
 const listingSlug = `rabota-kurerom-${data.slug}`;
 
-// Single source of truth for the city/tag/search predicate lives in
-// `src/utils/jobFilters.ts` — sitemap emitter + JobGrid + this page
-// MUST agree on which jobs land where, so any drift would noindex
-// listings while still emitting them in the sitemap (or vice versa).
-//
-// For city pages we look up the per-city bucket from the module-level
-// `jobsByCity` Map (O(1)) and only run the tag/search filter on that
-// subset. For category pages there's no city criterion, so we filter
-// the full job list directly. Both branches converge on
-// `filterJobsByCriteria`, keeping the predicate semantics identical
-// to the sitemap emitter. (audit ref v2 H12)
-const filteredJobs =
-	type === 'city'
-		? filterJobsByCriteria(getCityJobsFromMap(jobsByCity, data.name), {
-			tag: tagFilter,
-			search: searchTerm,
-		})
-		: filterJobsByCriteria(jobsData, {
-			tag: tagFilter,
-			search: searchTerm,
-		});
+// Grid and overflow retain every role. City metadata, counts and salaries
+// must use only the principal section, never the entire job collection.
+const cityInventory = type === 'city' ? getCityInventory(data.slug) : undefined;
+const citySeoCluster = type === 'city' ? getCitySeoCluster(data.slug) : undefined;
+const cityContent = type === 'city' && cityInventory
+	? buildCityContent(data, cityInventory, citySeoCluster) : undefined;
+const gridJobs = cityInventory?.jobs ?? filterJobsByCriteria(jobsData, {
+	tag: tagFilter,
+	search: searchTerm,
+});
+const filteredJobs = cityContent?.primary ?? gridJobs;
+const hasCouriers = Boolean(cityInventory?.couriers.length);
 
 const companyNames = Array.from(new Set(filteredJobs.map((job) => job.company)));
 const paymentTypes = Array.from(new Set(filteredJobs.map((job) => job.details.payment_freq)));
 const transportTypes = buildTransportTypes(filteredJobs);
-// City pages are the primary geo layer: if a city has at least one active
-// vacancy, keep it indexable. Category/facet listings stay stricter because
-// they duplicate broader hubs more easily.
-const isEmptyListing =
-	type === 'city' ? filteredJobs.length === 0 : filteredJobs.length <= 1;
+const isEmptyListing = type === 'city' ? gridJobs.length === 0 : gridJobs.length <= 1;
+const noindex = cityInventory?.noindex ?? isEmptyListing;
 
 // Decision A: emit cross-canonical to hub page for the 4 canonicaled category
 // facets — but only when the hub itself is non-empty (a noindexed hub as
@@ -184,15 +156,9 @@ const canonicalURL =
 		? _hubPath
 		: undefined);
 
-// «Соседние города» — exit-ramp для search-визитёров (GSC 2026-05-03:
-// page_depth 2.49 → 1.62 без «куда ещё кликнуть»). Z1.1: вместо топ-12
-// по числу вакансий (одинаковый на всех страницах) — географически
-// ближайшие города с вакансиями, уникальный набор на каждый город.
 const cityGeo = type === 'city' ? getCityGeo(data.slug) : null;
-const citySeoCluster = type === 'city' ? getCitySeoCluster(data.slug) : undefined;
-const defaultCityNeighbours = type === 'city' ? getNearbyCities(data.slug) : [];
 const cityNeighbours = type === 'city'
-	? resolveCityClusterNeighbours(citySeoCluster, citiesFromJobs, defaultCityNeighbours)
+	? resolveCityClusterNeighbours(citySeoCluster, courierCities, getNearbyCities(data.slug, 18))
 	: [];
 const cityCohortVacancyLinks = type === 'city' && citySeoCluster?.growthCohort
 	? buildCityCohortVacancyLinks(filteredJobs, 6)
@@ -208,42 +174,27 @@ const metroStationLinks = metroCitySlug ? getMetroStationsByCity(metroCitySlug) 
 // because the number lives directly in the SERP and beats a generic count).
 const listingCurrencies = Array.from(new Set(filteredJobs.map((job) => job.currency ?? 'RUB')));
 const maxSalaryCurrency = listingCurrencies.length === 1 ? listingCurrencies[0] : null;
-const maxSalary = maxSalaryCurrency
-	? filteredJobs.reduce((acc, job) => {
+const maxSalary = !maxSalaryCurrency ? 0
+	: cityInventory ? cityMonthlyCeiling(cityInventory.couriers)
+	: filteredJobs.reduce((acc, job) => {
 			if (job.applyLink === "lead-form:vkusvill") return acc;
 			const value = parseSalary(job.salary);
 			return value > acc ? value : acc;
-		}, 0)
-	: 0;
+		}, 0);
 const formattedMaxSalary = maxSalary > 0 && maxSalaryCurrency
 	? formatMoneyWithCurrency(maxSalary, maxSalaryCurrency)
 	: null;
 const vacancyCountText = buildVacancyCountText(filteredJobs.length);
 
-// Z1.1 — unique per-city content block (city pages only, rendered below
-// the JobGrid). Kuper ships shift rates for ~412/958 cities; the summary
-// degrades gracefully (vacancy-derived salary, no rate table) otherwise.
-// Salary-rate source precedence for the city-insights block (Z1.1):
-// Купер (per-12h-shift, ~414 cities) → Yandex Eda (per-hour projected to a
-// 12h shift, fills the few cities Купер omits) → vacancy-derived single row.
-const kuperRates = type === 'city' ? getCityShiftRates(data.name) : null;
-const yandexRates =
-	type === 'city' && kuperRates === null ? getYandexCityShiftRates(data.name) : null;
-const cityRates = kuperRates ?? yandexRates;
-const rateSource: 'kuper' | 'yandex' | 'vacancies' = kuperRates
-	? 'kuper'
-	: yandexRates
-		? 'yandex'
-		: 'vacancies';
-const rateUpdatedAt = kuperRates ? KUPER_RATES_UPDATED_AT : YANDEX_RATES_UPDATED_AT;
+const { cityRates, rateSource, rateUpdatedAt } = cityRateInputs(cityInventory?.couriers ?? [], data.name);
 const citySalaryRows = buildCitySalaryRows(cityRates, maxSalary);
 const cityAutoShift = cityRates?.auto;
 const cityComparisonPct =
 	cityAutoShift !== undefined && NATIONAL_AVG_SHIFT.auto > 0
 		? Math.round(((cityAutoShift - NATIONAL_AVG_SHIFT.auto) / NATIONAL_AVG_SHIFT.auto) * 100)
 		: null;
-const defaultCitySummary =
-	type === 'city' && filteredJobs.length > 0
+const citySummary =
+	type === 'city' && hasCouriers
 		? buildCitySummary({
 			prep: data.prep,
 			population: data.population,
@@ -255,20 +206,11 @@ const defaultCitySummary =
 			nationalAutoAvg: NATIONAL_AVG_SHIFT.auto,
 		})
 		: '';
-const employerCountText = `${companyNames.length} ${formatRussianPlural(companyNames.length, [
-	'работодателя',
-	'работодателей',
-	'работодателей',
-])}`;
-const citySummary = type === 'city' && citySeoCluster?.growthCohort
-	? `Сейчас ${data.prep} доступно ${vacancyCountText} от ${employerCountText}: ${companyNames.slice(0, 3).join(', ')}. В карточках указаны точные роли и заявленные суммы — проверьте условия перед откликом.`
-	: defaultCitySummary;
-
 const cityPrep = type === 'city' ? data.prep : undefined;
 const categoryName = type === 'category' ? data.name : undefined;
 const categoryNameClean = type === 'category' ? cleanCategoryName(data.name) : undefined;
 
-const defaultSeoTitle = buildSeoTitle({
+const seoTitle = cityContent?.title ?? buildSeoTitle({
 	type,
 	cityPrep,
 	categoryNameClean,
@@ -277,8 +219,7 @@ const defaultSeoTitle = buildSeoTitle({
 	isEmptyListing,
 	isEzhednevLanding,
 });
-const seoTitle = citySeoCluster?.title ?? defaultSeoTitle;
-const defaultSeoDescription = buildSeoDescription({
+const seoDescription = cityContent?.description ?? buildSeoDescription({
 	type,
 	cityPrep,
 	categoryName,
@@ -291,13 +232,6 @@ const defaultSeoDescription = buildSeoDescription({
 	paymentTypes,
 	transportTypes,
 });
-const seoDescription = type === 'city' && citySeoCluster?.growthCohort
-	? [
-			`${vacancyCountText} ${data.prep}: ${companyNames.slice(0, 3).join(', ')}.`,
-			formattedMaxSalary ? `Заявленный доход до ${formattedMaxSalary}/мес.` : '',
-			'Сравните роли, выплаты и условия до отклика.',
-		].filter(Boolean).join(' ').slice(0, 170)
-	: defaultSeoDescription;
 const heroIntro = buildHeroIntro(type, isEzhednevLanding, vacancyCountText, cityPrep);
 const factCards = buildFactCards({
 	filteredJobsCount: filteredJobs.length,
@@ -308,7 +242,7 @@ const factCards = buildFactCards({
 const listingCities =
 	type === 'category' && !isEmptyListing ? extractHubCities(filteredJobs) : [];
 
-const defaultFaqItems = buildFaqItems({
+const faqItems = cityContent?.faqItems ?? buildFaqItems({
 	type,
 	isEzhednevLanding,
 	dataName: data.name,
@@ -318,29 +252,7 @@ const defaultFaqItems = buildFaqItems({
 	transportTypes,
 	vacancyCountText,
 });
-const faqItems = type === 'city' && citySeoCluster?.growthCohort
-	? [
-			{
-				question: `Какие вакансии есть ${data.prep}?`,
-				answer: `Сейчас доступно ${vacancyCountText}. Среди активных карточек: ${cityCohortVacancyLinks.slice(0, 3).map((vacancy) => vacancy.title).join('; ')}.`,
-			},
-			{
-				question: `Какие работодатели набирают ${data.prep}?`,
-				answer: `В текущей базе есть предложения от ${companyNames.join(', ')}. Состав может меняться по мере обновления карточек.`,
-			},
-			{
-				question: `Какой доход указан в вакансиях ${data.prep}?`,
-				answer: formattedMaxSalary
-					? `Максимальная заявленная сумма в текущих карточках — ${formattedMaxSalary}/мес. Фактический доход зависит от роли и условий.`
-					: 'Суммы указаны в каждой карточке; финальные условия нужно сверить перед откликом.',
-			},
-			{
-				question: 'Что проверить перед откликом?',
-				answer: 'Откройте точную карточку и сверьте роль, график, тип оформления, выплаты, документы и требования.',
-			},
-		]
-	: defaultFaqItems;
-const pageH1 = citySeoCluster?.h1 ?? (type === 'city' ? `Работа курьером ${data.prep}` : title);
+const pageH1 = Astro.props.type === 'category' ? Astro.props.title : cityContent!.h1;
 
 const pageSchemaGraph = buildPageSchemaGraph({
 	type,
@@ -360,7 +272,7 @@ const pageSchemaGraph = buildPageSchemaGraph({
 	title={seoTitle}
 	description={seoDescription}
 	schemaGraph={pageSchemaGraph}
-	robots={isEmptyListing ? 'noindex, follow' : undefined}
+	robots={noindex ? 'noindex, follow' : undefined}
 	canonicalURL={canonicalURL}
 >
 	<Header />
@@ -378,8 +290,9 @@ const pageSchemaGraph = buildPageSchemaGraph({
 				<h1>{pageH1}</h1>
 				{type === 'city' ? (
 					<div class="city-overview">
-						<span>{vacancyCountText}</span>
-						{!isEmptyListing && <a href="#city-info">{metroStationLinks.length ? 'Метро и зарплаты' : 'О работе в городе'}</a>}
+						<span>{cityContent?.intro}</span>
+						{hasCouriers && <a href="#city-info">{metroStationLinks.length ? 'Метро и зарплаты' : 'О работе в городе'}</a>}
+						{!hasCouriers && <a href={cityNeighbours.length ? '#courier-cities' : '/cities/'}>Найти доставку в другом городе</a>}
 					</div>
 				) : (
 					<>
@@ -416,13 +329,14 @@ const pageSchemaGraph = buildPageSchemaGraph({
 			initialCity={type === 'city' ? data.name : undefined}
 			initialTag={type === 'category' ? data.tag : undefined}
 			initialSearch={type === 'category' ? data.query : undefined}
-			jobs={filteredJobs}
+			jobs={gridJobs}
+			groupHeadings={cityInventory?.headings}
 			limit={24}
 			revealable
 			listingSlug={listingSlug}
 		/>
 
-		{type === 'city' && !isEmptyListing && (
+		{type === 'city' && hasCouriers && (
 			<section id="city-info" aria-label="О работе в городе">
 				<VkusvillLocations city={data.name} />
 				{metroStationLinks.length > 0 && (
@@ -468,7 +382,16 @@ const pageSchemaGraph = buildPageSchemaGraph({
 			</section>
 		)}
 
-		{type === 'city' && citySeoCluster && !isEmptyListing && (
+		{type === 'city' && !hasCouriers && cityNeighbours.length > 0 && (
+			<nav id="courier-cities" aria-label="Города с курьерскими вакансиями">
+				<h2>Курьерские вакансии в других городах</h2>
+				{cityNeighbours.map(city => (
+					<a href={`/rabota-kurerom-${city.slug}/`}>{city.name} · {buildVacancyCountText(city.vacancyCount)}</a>
+				))}
+			</nav>
+		)}
+
+		{type === 'city' && citySeoCluster && cityContent?.keepCluster && (
 			<CityClusterGuide
 				cluster={citySeoCluster}
 				cityName={data.name}
@@ -480,6 +403,13 @@ const pageSchemaGraph = buildPageSchemaGraph({
 			/>
 		)}
 
+		{cityContent && (
+			<section class="city-faq" aria-label="Вопросы о вакансиях">
+				{faqItems.map(item => (
+					<details><summary>{item.question}</summary><p>{item.answer}</p></details>
+				))}
+			</section>
+		)}
 	</main>
 
 	<Footer />
@@ -523,7 +453,21 @@ const pageSchemaGraph = buildPageSchemaGraph({
 		color: var(--ink-500);
 		font-size: 14px;
 	}
-	.city-overview a, .metro-station-links a { color: var(--action-blue); }
+	.city-overview a, .metro-station-links a, #courier-cities a { color: var(--action-blue); }
+	#courier-cities, .city-faq {
+		margin-block: 24px;
+		scroll-margin-top: 90px;
+		line-height: 1.5;
+	}
+	#courier-cities h2 { font-size: 20px; }
+	#courier-cities a {
+		display: inline-block;
+		margin-right: 20px;
+		padding-block: 10px;
+	}
+	.city-faq details { border-top: 1px solid var(--ink-200); }
+	.city-faq summary { cursor: pointer; font-weight: 600; padding-block: 14px; }
+	.city-faq p { margin: 0 0 14px; }
 	#city-info {
 		scroll-margin-top: 90px;
 		margin-block: 32px;

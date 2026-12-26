@@ -8,10 +8,8 @@ import { vkusvillContentDate } from '../src/data/sources/vkusvill';
 import { byCity, groups, pointHref } from '../src/utils/vkusvillLocations';
 import { INFO_GUIDES } from '../src/utils/infoGuides';
 import { knowledgeBaseData, TOPIC_META } from '../src/utils/knowledge';
-import {
-  BLOG_RELEASE_MANIFEST,
-  getSitemapDateForBlogRelease,
-} from '../src/utils/blogManifest';
+import { JOURNAL_RELEASES } from '../src/utils/editorial';
+import { getSitemapDateForBlogRelease } from '../src/utils/blogManifest';
 import {
   buildSitemapFreshnessManifest,
   type SitemapFreshnessSource,
@@ -38,14 +36,14 @@ const vacancyPaths = detailJobs
   .filter((path) => indexableVacancyPaths.has(path))
   .sort();
 const releasedBlogSources: SitemapFreshnessSource[] = [
-  ...(BLOG_RELEASE_MANIFEST.releases.length > 0
+  ...(JOURNAL_RELEASES.length > 0
     ? [{
         id: 'blog:index',
-        contentUpdatedAt: getSitemapDateForBlogRelease(BLOG_RELEASE_MANIFEST.releases.at(-1)!),
+        contentUpdatedAt: getSitemapDateForBlogRelease(JOURNAL_RELEASES.at(-1)!),
         paths: ['/blog/'],
       }]
     : []),
-  ...BLOG_RELEASE_MANIFEST.releases.map((release) => ({
+  ...JOURNAL_RELEASES.map((release) => ({
     id: `blog:${release.slug}`,
     contentUpdatedAt: getSitemapDateForBlogRelease(release),
     paths: [`/blog/${release.slug}/`],
@@ -57,6 +55,11 @@ const releasedBlogSources: SitemapFreshnessSource[] = [
 // visible CTA state and indexability policy are build-time content signals.
 // Non-vacancy aggregate pages still need their own explicit content dates.
 const sources: SitemapFreshnessSource[] = [
+  {
+    id: 'editorial:calendar-and-shift-calculator',
+    contentUpdatedAt: '2026-12-26',
+    paths: ['/calendar/', '/calculator/'],
+  },
   {
     // These pages do not receive the daily Google Jobs template refresh.
     id: 'vkusvill:locations',
@@ -71,7 +74,7 @@ const sources: SitemapFreshnessSource[] = [
   },
   {
     id: 'knowledge-base:index',
-    contentUpdatedAt: knowledgeBaseData.generated,
+    contentUpdatedAt: knowledgeBaseData.updated,
     paths: ['/guide/'],
   },
   ...Object.entries(TOPIC_META).map(([topicName, topic]) => ({

@@ -1,4 +1,5 @@
 ---
+import JournalLinks from '../blog/JournalLinks.astro';
 import type { CompanyEntity, ReviewLike } from '../../utils/companies';
 import type { CompanyGuide } from '../../data/companyGuides';
 import { getCityHref } from '../../utils/cities';
@@ -245,6 +246,8 @@ const decisionRows = [
         </div>
       </section>
     )}
+
+    <JournalLinks companySlug={company.slug} />
 
     <section class="eg-faq" id="company-guide-faq" aria-labelledby="company-guide-faq-heading">
       <div class="eg-section-head">

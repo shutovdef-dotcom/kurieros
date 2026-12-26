@@ -3,6 +3,7 @@ import {describe, expect, it} from 'vitest';
 import {detailJobs} from '../src/data/jobs';
 import points from '../src/data/vkusvill-points.json';
 import {byCity, groups, pointHref, street, type Point} from '../src/utils/vkusvillLocations';
+import {getMetroVkusvillPoints} from '../src/utils/metroVkusvill';
 import {metroStations} from '../src/utils/metroStations';
 import {getVacancyCanonicalPath} from '../src/utils/vacancyUrl';
 import {getCityHref} from '../src/utils/cities';
@@ -119,8 +120,19 @@ describe.skipIf(!existsSync('dist/index.html'))('ВкусВилл • собра
     }
     for (const group of groups) check(group.href, group.points);
     for (const station of metroStations) {
-      const rows = byCity.get(station.cityName)?.filter(p => p.metro?.kind === 'метро' && p.metro.name === station.stationName);
-      if (rows?.length) check(station.href, rows);
+      const matches = getMetroVkusvillPoints(station);
+      const html = read(station.href);
+      const rows = matches.map(({point}) => point);
+      expect(html.includes('data-vv-map'), station.href).toBe(rows.length > 0);
+      if (!rows.length) continue;
+      const map = html.match(/<div\b[^>]*\bdata-vv-map\b[^>]*>/)?.[0] ?? '';
+      expect(map, station.href).toContain(`data-city="${rows[0].city}"`);
+      const pins = map.match(/data-points="([^"]+)"/)?.[1] ?? '[]';
+      expect(JSON.parse(pins.replace(/&(?:quot|#34);/g, '"').replaceAll('&amp;', '&')), station.href)
+        .toEqual(rows.map(p => [p.id, p.lat, p.lon, street(p), pointHref(p)]));
+      const links = html.matchAll(/data-metro-point="([^"]+)"[^>]*>[\s\S]*?<a\b[^>]*href="([^"]+)"/g);
+      expect(Array.from(links, m => [m[1], m[2]]), station.href)
+        .toEqual(rows.map(p => [p.id, pointHref(p) + '#vv-apply']));
     }
   });
   it('surfaces both local jobs first with direct map links', () => {

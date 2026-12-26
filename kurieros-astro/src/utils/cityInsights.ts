@@ -112,9 +112,9 @@ export function buildCitySummary(args: CitySummaryArgs): string {
 	// 1. Спрос — SEO anchor «работа курьером {prep}».
 	const vacancyText = `${vacancyCount} ${getVacancyPluralText(vacancyCount)}`;
 	const employerText = `${companyNames.length} ${formatRussianPlural(companyNames.length, [
-		'прямого работодателя',
-		'прямых работодателей',
-		'прямых работодателей',
+		'компании',
+		'компаний',
+		'компаний',
 	])}`;
 	const topCompanies = companyNames.slice(0, 3);
 	sentences.push(
@@ -155,7 +155,7 @@ export function buildCitySummary(args: CitySummaryArgs): string {
 					? `на ${pct} % выше средней по России`
 					: `на ${Math.abs(pct)} % ниже средней по России`;
 		sentences.push(
-			`Зарплата курьера ${prep}: больше всего платят автокурьерам — ${formatMoney(autoShift)} ₽ за смену ` +
+			`Зарплата курьера ${prep} на автомобиле — ${formatMoney(autoShift)} ₽ за смену ` +
 				`(≈ ${formatMoney(autoShift * shiftsPerMonth)} ₽ в месяц при ${shiftsPerMonth} сменах), это ${comparison}.`,
 		);
 	}

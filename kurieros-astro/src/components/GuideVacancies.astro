@@ -1,0 +1,118 @@
+<section class="guide-offers" aria-labelledby="guide-offers-title" data-guide-offers>
+  <h2 id="guide-offers-title">Вакансии курьеров в вашем городе</h2>
+  <form hidden>
+    <label for="guide-offers-city">Где хотите работать?</label>
+    <div class="city-row">
+      <input id="guide-offers-city" type="search" placeholder="Начните вводить город"
+        autocomplete="off" spellcheck="false" maxlength="100" required />
+      <button type="submit">Показать</button>
+    </div>
+    <div class="suggestions" data-suggestions></div>
+  </form>
+  <p role="status" data-status></p>
+  <p class="referral" data-referral hidden>
+    <strong>ВкусВилл указывает, что у курьеров нет штрафов.</strong>
+    <a href="https://vkusvill.ru/job/courier/" rel="noopener noreferrer" target="_blank">Условия ВкусВилла</a>
+    <span>Отклик по рекомендации курьера. Он может получить вознаграждение.
+      Наличие мест и транспорта уточните на выбранной точке.</span>
+  </p>
+  <div class="offers" data-cards></div>
+  <a class="catalogue" href="/cities/">Смотреть вакансии по городам</a>
+  <template>
+    <a class="offer">
+      <img src="/logos/vkusvill.svg" width="40" height="40" loading="lazy" alt="" />
+      <span><strong></strong><span data-role></span></span>
+      <span class="arrow" aria-hidden="true">→</span>
+    </a>
+  </template>
+</section>
+
+<script>
+  import '../scripts/guideVacancies';
+</script>
+
+<style>
+  .guide-offers {
+    margin: 0 0 32px;
+    padding: clamp(16px, 3vw, 26px);
+    border-radius: 16px;
+    border: 1px solid rgba(var(--brand-700-rgb), .28);
+    background: rgba(var(--brand-700-rgb), .055);
+    color: var(--ink-900);
+    overflow-wrap: anywhere;
+  }
+  [hidden] { display: none; }
+  h2 { font-size: clamp(21px, 2.4vw, 26px); line-height: 1.2; margin: 0 0 16px; }
+  form { margin-bottom: 12px; }
+  label { display: block; font-size: 15px; font-weight: 600; margin-bottom: 6px; }
+  .city-row { display: flex; gap: 8px; max-width: 560px; }
+  input, button {
+    font: inherit;
+    font-size: 16px;
+    border-radius: 10px;
+    min-height: 46px;
+    padding: 10px 14px;
+  }
+  input {
+    flex: 1;
+    min-width: 0;
+    border: 1px solid var(--ink-400);
+    background: var(--surface-100);
+    color: inherit;
+  }
+  button {
+    cursor: pointer;
+    background: var(--brand-700);
+    color: var(--ink-0);
+    font-weight: 600;
+    border: 0;
+  }
+  button:hover { background: var(--brand-600); }
+  .suggestions { display: flex; flex-wrap: wrap; column-gap: 16px; }
+  .suggestions :global(button) {
+    background: transparent;
+    cursor: pointer;
+    font: inherit;
+    font-size: 14px;
+    text-align: left;
+    color: var(--brand-700);
+    min-height: 38px;
+    padding: 4px 0;
+    border: 0;
+    text-decoration: underline dotted;
+    text-underline-offset: 4px;
+  }
+  p { color: var(--ink-700); margin: 0 0 12px; line-height: 1.5; }
+  p:empty, .offers:empty { display: none; }
+  .referral strong { color: var(--ink-900); }
+  .referral span { display: block; margin-top: 5px; font-size: 14px; }
+  a { color: var(--brand-700); text-underline-offset: 3px; }
+  .catalogue, .referral a { font-size: 14px; }
+  .offers {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(255px, 100%), 1fr));
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .offer {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    padding: 14px;
+    background: var(--surface-100);
+    border: 1px solid var(--ink-100);
+    border-radius: 12px;
+    text-decoration: none;
+    font-size: 15px;
+    line-height: 1.35;
+    color: var(--ink-700);
+  }
+  .offer:hover { border-color: var(--brand-700); }
+  .offer img { flex: none; border-radius: 9px; object-fit: contain; background: white; }
+  .offer strong { display: block; color: var(--ink-900); margin-bottom: 3px; font-size: 17px; }
+  .arrow { flex: none; margin-left: auto; font-size: 22px; color: var(--brand-700); }
+  @media (max-width: 440px) {
+    .city-row { flex-direction: column; }
+    input { width: 100%; }
+  }
+</style>

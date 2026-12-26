@@ -52,9 +52,16 @@ const { city, selections } = Astro.props as {
 };
 
 const comparisonPath = getCourierSalaryComparisonPath(city.slug);
-const title = 'Сравнение зарплат курьеров — ' + city.name + ' | КурьерОк';
-const description =
-  'Сравните зарплаты курьеров в ' +
+const localFormats = COMPARISON_TRANSPORTS.flatMap(mode => selections[mode].filter(row => row.isLocal));
+const singleKgsEmployer = city.slug === 'bishkek' &&
+  COMPARISON_TRANSPORTS.every(mode => selections[mode].some(row => row.isLocal)) &&
+  new Set(localFormats.map(row => row.job.company)).size === 1 &&
+  localFormats.every(row => row.job.currency === 'KGS');
+const title = singleKgsEmployer ? 'Доход курьера в Бишкеке — пешком, на велосипеде и авто | КурьерОк'
+  : 'Сравнение зарплат курьеров — ' + city.name + ' | КурьерОк';
+const description = singleKgsEmployer
+  ? 'Бишкек, ' + localFormats[0].job.company + '. Сравните условия пешей, вело- и автодоставки, доход в сомах, график и порядок выплат.'
+  : 'Сравните зарплаты курьеров в ' +
   city.prep.replace(/^в\s+/i, '') +
   ': вакансии на велосипеде, авто и пешком от разных работодателей. Условия, выплаты и отклик.';
 const defaultSelections = selections.bicycle;
@@ -131,8 +138,10 @@ const pageSchemaGraph = [
     <section class="salary-comparison-seo-note" aria-labelledby="comparison-note-title">
       <h2 id="comparison-note-title">Как сравнить зарплату курьера {city.prep}</h2>
       <p>
-        В таблице собраны активные вакансии от разных работодателей с одинаковым
-        видом транспорта. Для каждой строки указаны зарплата из объявления,
+        {singleKgsEmployer
+          ? 'В Бишкеке есть местные предложения одного сервиса — ' + localFormats[0].job.company + '. Суммы указаны в сомах.'
+          : 'В таблице собраны активные вакансии по видам транспорта.'}
+        Для каждой строки указаны зарплата из объявления,
         ориентир за месяц, график и частота выплат.
         {fallbackRows > 0
           ? ' В ' +

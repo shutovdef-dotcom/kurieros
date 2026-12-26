@@ -1,314 +1,287 @@
 ---
-import { getCollection, render, type CollectionEntry } from 'astro:content';
+import { render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import GuideVacancies from '../../components/GuideVacancies.astro';
+import NetShiftCalculator from '../../components/NetShiftCalculator.astro';
 import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
-import {
-  BLOG_RELEASE_MANIFEST,
-  blogReleaseBySlug,
-  type BlogReleaseRecord,
-} from '../../utils/blogManifest';
-import { getBlogPrimarySources } from '../../utils/blogSourceRegistry';
+import Cover from '../../components/blog/Cover.astro';
+import MaterialCard from '../../components/blog/MaterialCard.astro';
+import { asMaterial, formatDate, journalMaterials, relatedMaterials, supportsShiftEstimate, type JournalPost, type Material } from '../../components/blog/materials';
+import { getJournalPosts } from '../../utils/journal';
 import { buildBreadcrumbSchema } from '../../utils/schema';
 
-type Props = {
-  entry: CollectionEntry<'blog'>;
-  release: BlogReleaseRecord;
-};
+interface Props { post: JournalPost; related: Material[]; }
 
 export async function getStaticPaths() {
-  const entries = await getCollection('blog');
-  const entriesBySlug = new Map(entries.map((entry) => [entry.id, entry]));
-
-  return BLOG_RELEASE_MANIFEST.releases.map((release) => {
-    const entry = entriesBySlug.get(release.slug);
-    if (!entry) {
-      throw new Error(
-        `Published blog release ${release.slug} has no matching markdown entry. Refusing to generate it.`,
-      );
-    }
-    return {
-      params: { slug: release.slug },
-      props: { entry, release },
-    };
-  });
+  const posts = await getJournalPosts();
+  const materials = journalMaterials(posts);
+  return posts.map(post => ({
+    params: { slug: post.entry.id },
+    props: { post, related: relatedMaterials(post, materials) },
+  }));
 }
 
-const { entry, release } = Astro.props;
-const { Content } = await render(entry);
-const primarySources = getBlogPrimarySources(entry.id);
-const allBlogEntries = await getCollection('blog');
-const allBlogEntriesBySlug = new Map(allBlogEntries.map((item) => [item.id, item]));
-const relatedPosts = entry.data.relatedSlugs
-  .map((slug) => {
-    const relatedRelease = blogReleaseBySlug.get(slug);
-    const relatedEntry = allBlogEntriesBySlug.get(slug);
-    return relatedRelease && relatedEntry
-      ? { slug, title: relatedEntry.data.title }
-      : undefined;
-  })
-  .filter((item): item is NonNullable<typeof item> => Boolean(item));
-
-const formatDate = (value: string) =>
-  new Intl.DateTimeFormat('ru-RU', {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-    timeZone: 'Europe/Moscow',
-  }).format(new Date(value));
-
-const canonicalURL = new URL(`/blog/${entry.id}/`, Astro.site);
-const displayAuthor = entry.data.author === 'КурьерОк' ? 'Арина Соколова' : entry.data.author;
-const vacanciesHref = entry.data.commercialHref ?? '/#vacancies';
+const { post, related } = Astro.props;
+const { entry, release, primarySources } = post;
+const { title, description, author, pillarHref, commercialHref } = entry.data;
+const { Content, headings } = await render(entry);
+const searchTitle = 'searchTitle' in entry.data && entry.data.searchTitle || title;
+const tabTitle = searchTitle.length <= 59 ? searchTitle + ' | КурьерОк' : searchTitle;
+const sections = headings.filter(heading => heading.depth === 2);
+const story = asMaterial(post);
+const showCalculator = supportsShiftEstimate(post);
+const canonicalURL = new URL(story.href, Astro.site);
 const pageSchemaGraph = [
   {
     '@type': 'BlogPosting',
-    headline: entry.data.title,
-    description: entry.data.description,
-    url: canonicalURL.toString(),
-    mainEntityOfPage: {
-      '@type': 'WebPage',
-      '@id': canonicalURL.toString(),
-    },
-    author: {
-      '@type': 'Person',
-      name: displayAuthor,
-    },
-    publisher: {
-      '@type': 'Organization',
-      name: 'КурьерОк',
-      url: new URL('/', Astro.site).toString(),
-    },
-    image: new URL('/og-default.png', Astro.site).toString(),
+    headline: title, description, url: canonicalURL.toString(),
+    mainEntityOfPage: { '@type': 'WebPage', '@id': canonicalURL.toString() },
+    author: { '@type': 'Organization', name: author, url: new URL('/', Astro.site).toString() },
+    publisher: { '@type': 'Organization', name: 'КурьерОк', url: new URL('/', Astro.site).toString() },
+    articleSection: story.category,
+    inLanguage: 'ru-RU',
+    image: new URL(story.cover, Astro.site).toString(),
     datePublished: release.firstPublishedAt,
     ...(release.modifiedAt ? { dateModified: release.modifiedAt } : {}),
-    citation: primarySources.map((source) => ({
-      '@type': 'WebPage',
-      name: source.publisher,
-      url: source.url,
+    citation: primarySources.map(source => ({
+      '@type': 'WebPage', name: source.publisher, url: source.url,
     })),
   },
-  buildBreadcrumbSchema(
-    [
-      { name: 'Главная', url: '/' },
-      { name: 'Блог', url: '/blog/' },
-      { name: entry.data.title, url: `/blog/${entry.id}/` },
-    ],
-    Astro.site,
-  ),
+  buildBreadcrumbSchema([
+    { name: 'Главная', url: '/' },
+    { name: 'Блог', url: '/blog/' },
+    { name: title, url: story.href },
+  ], Astro.site),
 ];
 ---
 
-<BaseLayout
-  title={`${entry.data.title} | КурьерОк`}
-  description={entry.data.description}
-  canonicalURL={canonicalURL}
-  schemaGraph={pageSchemaGraph}
-  ogType="article"
-  articleSection="Работа курьером"
-  articleAuthor={displayAuthor}
-  articlePublishedTime={release.firstPublishedAt}
-  articleModifiedTime={release.modifiedAt}
->
+<BaseLayout title={tabTitle} description={description} canonicalURL={canonicalURL}
+  image={story.cover} schemaGraph={pageSchemaGraph} ogType="article" articleSection={story.category}
+  articleAuthor={author} articlePublishedTime={release.firstPublishedAt} articleModifiedTime={release.modifiedAt}>
   <Header />
-
-  <main class="article-shell">
-    <nav class="breadcrumbs" aria-label="Хлебные крошки">
-      <a href="/">Главная</a><span aria-hidden="true">/</span><a href="/blog/">Блог</a><span aria-hidden="true">/</span><span>{entry.data.title}</span>
+  <main class="reading">
+    <nav class="crumbs" aria-label="Хлебные крошки">
+      <a href="/">Главная</a>
+      <span aria-hidden="true">/</span>
+      <a href="/blog/">Журнал курьера</a>
+      <span aria-hidden="true">/</span>
+      <a href={pillarHref}>{story.category}</a>
     </nav>
-
-    <article class="article">
-      <header class="article-header">
-        <p class="eyebrow">Практический разбор</p>
-        <h1>{entry.data.title}</h1>
-        <p class="article-lead">{entry.data.description}</p>
+    <article>
+      <header class="intro">
+        <div>
+          {story.companies.length > 0 && <p class="brand">{story.companies.join(' · ')}</p>}
+          <h1>{title}</h1>
+          <p class="lead">{description}</p>
+          <div class="byline">
+            <a href="/about/">Редакция {author}</a>
+            <time datetime={release.firstPublishedAt}>{formatDate(release.firstPublishedAt)}</time>
+            <span>{story.length} чтения</span>
+          </div>
+          {release.modifiedAt && <p class="updated">Обновлено <time datetime={release.modifiedAt}>{formatDate(release.modifiedAt)}</time></p>}
+        </div>
+        <div class="image"><Cover src={story.cover} priority /></div>
       </header>
 
-      <div class="article-layout">
-        <div class="article-body prose"><Content /></div>
-        <aside class="article-aside" aria-label="Навигация по материалу">
-          <section class="article-meta-card" aria-label="О материале">
-            <h2>О материале</h2>
-            <dl>
-              <div>
-                <dt>Автор</dt>
-                <dd>{displayAuthor}</dd>
-              </div>
-              <div>
-                <dt>Опубликовано</dt>
-                <dd><time datetime={release.firstPublishedAt}>{formatDate(release.firstPublishedAt)}</time></dd>
-              </div>
-              {release.modifiedAt && (
-                <div>
-                  <dt>Обновлено</dt>
-                  <dd><time datetime={release.modifiedAt}>{formatDate(release.modifiedAt)}</time></dd>
-                </div>
-              )}
-              <div>
-                <dt>Источники проверены</dt>
-                <dd><time datetime={release.sourceCheckedAt}>{formatDate(release.sourceCheckedAt)}</time></dd>
-              </div>
-            </dl>
-          </section>
-          <section class="article-cta-card" aria-label="Следующий шаг">
-            <a class="aside-link" href={entry.data.pillarHref}>Открыть справочник по теме</a>
-            <a class="aside-link aside-link-primary" href={vacanciesHref}>Посмотреть вакансии</a>
-            <p>Условия меняются. Перед откликом сверяйте исходный оффер и договор.</p>
-          </section>
+      <div class="reading-layout">
+        <aside aria-label="Навигация по статье">
+          <details open data-toc>
+            <summary>Содержание</summary>
+            <nav aria-label="Содержание статьи">
+              {sections.map(heading => <a href={'#' + heading.slug}>{heading.text}</a>)}
+              {showCalculator && <a href="#net-shift">Рассчитать доход за смену</a>}
+              <a href="#sources">Источники</a>
+            </nav>
+          </details>
+          <a class="job-link" id="blog-sticky-vacancies" href="#guide-offers-title" data-blog-vacancies-cta data-blog-slug={entry.id}>
+            Вакансии в моём городе <span aria-hidden="true">↓</span>
+          </a>
         </aside>
+
+        <div class="column">
+          <div class="prose" data-reading-body><Content /></div>
+          {showCalculator && <NetShiftCalculator compact />}
+          <section class="sources" aria-labelledby="sources">
+            <h2 id="sources">Источники</h2>
+            <p>Проверены <time datetime={release.sourceCheckedAt}>{formatDate(release.sourceCheckedAt)}</time></p>
+            <ol>
+              {primarySources.map(source => (
+                <li>
+                  <a href={source.url} target="_blank" rel="noopener noreferrer">
+                    {source.publisher}<span aria-hidden="true"> ↗</span>
+                  </a>
+                  {'scope' in source && typeof source.scope === 'string' && <span> — {source.scope}</span>}
+                </li>
+              ))}
+            </ol>
+          </section>
+          <nav class="next" aria-label="По теме">
+            <a href={pillarHref}>Справочник по теме →</a>
+            {commercialHref && <a href={commercialHref}>Посмотреть условия работы →</a>}
+          </nav>
+        </div>
       </div>
-
-      <section class="article-sources" aria-labelledby="article-sources-title">
-        <h2 id="article-sources-title">Источники и границы материала</h2>
-        <p>
-          Ссылки ниже показывают, на каких первичных или официальных страницах основан
-          материал. Они не заменяют проверку конкретной вакансии, договора или условий в вашем городе.
-        </p>
-        <ul>
-          {primarySources.map((source) => (
-            <li>
-              <a href={source.url} rel="noopener noreferrer" target="_blank">{source.publisher}</a>
-              <span> — {source.scope}</span>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      {relatedPosts.length > 0 && (
-        <section class="related-posts" aria-labelledby="related-posts-title">
-          <h2 id="related-posts-title">Читайте также</h2>
-          <ul>
-            {relatedPosts.map(({ slug, title }) => (
-              <li><a href={`/blog/${slug}/`}>{title}</a></li>
-            ))}
-          </ul>
-        </section>
-      )}
     </article>
+
+    <GuideVacancies />
+
+    {related.length > 0 && (
+      <section class="related" aria-labelledby="related-title">
+        <div class="related-head">
+          <h2 id="related-title">Читайте также</h2>
+          <a href="/blog/">Весь журнал →</a>
+        </div>
+        <div class="recommendations">
+          {related.map(item => <MaterialCard item={item} />)}
+        </div>
+      </section>
+    )}
   </main>
-
-  <a
-    id="blog-sticky-vacancies"
-    class="blog-sticky-vacancies hidden"
-    href={vacanciesHref}
-    aria-label="Посмотреть актуальные вакансии"
-    data-blog-vacancies-cta
-    data-blog-slug={entry.id}
-  >
-    <span class="blog-sticky-vacancies-icon" aria-hidden="true">💼</span>
-    <span>Посмотреть вакансии</span>
-    <span aria-hidden="true">→</span>
-  </a>
-
   <Footer />
 </BaseLayout>
 
+<script>
+  const toc = document.querySelector<HTMLDetailsElement>('[data-toc]')!;
+  const compact = window.matchMedia('(max-width: 840px)');
+  if (compact.matches) toc.open = false;
+  compact.addEventListener('change', () => { toc.open = !compact.matches; });
+
+  const links = Array.from(toc.querySelectorAll('a'));
+  const sections = links.map(link => document.getElementById(decodeURIComponent(link.hash.slice(1))));
+  let previous: HTMLAnchorElement | undefined;
+  let frame = 0;
+  function onScroll() {
+    frame = 0;
+    const index = sections.findLastIndex(section => section && section.getBoundingClientRect().top <= 145);
+    const current = links[index];
+    if (previous !== current) {
+      previous?.removeAttribute('aria-current');
+      current?.setAttribute('aria-current', 'location');
+      previous = current;
+    }
+  }
+  window.addEventListener('scroll', () => { if (!frame) frame = requestAnimationFrame(onScroll); }, { passive: true });
+  onScroll();
+
+  for (const quote of document.querySelectorAll<HTMLElement>('[data-reading-body] blockquote')) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'copy-quote';
+    button.textContent = 'Скопировать';
+    button.setAttribute('aria-live', 'polite');
+    quote.after(button);
+    let timer: number;
+    button.addEventListener('click', async () => {
+      clearTimeout(timer);
+      try {
+        await navigator.clipboard.writeText(quote.innerText.trim());
+        button.textContent = 'Скопировано';
+      } catch {
+        window.getSelection()?.selectAllChildren(quote);
+        button.textContent = 'Текст выделен. Скопируйте вручную';
+      }
+      timer = window.setTimeout(() => { button.textContent = 'Скопировать'; }, 3000);
+    });
+  }
+</script>
+
 <style>
-  .article-shell { max-width: var(--content-max-width); margin: 0 auto 4rem; padding: clamp(1rem, 2vw, 2rem); }
-  .breadcrumbs { color: var(--text-muted); font-size: 0.88rem; display: flex; flex-wrap: wrap; gap: 0.45rem; margin: 0.75rem auto 2rem; max-width: 74rem; }
-  .breadcrumbs a { color: inherit; }
-  .article { max-width: 74rem; margin: 0 auto; }
-  .article-header { max-width: 54rem; margin-bottom: 2.5rem; }
-  .eyebrow { color: var(--brand-700); font-size: 0.78rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; margin: 0 0 0.9rem; }
-  .article-header h1 { font-size: clamp(2.1rem, 5vw, 4rem); letter-spacing: -0.035em; line-height: 1.03; margin: 0 0 1.1rem; }
-  .article-lead { color: var(--text-muted); font-size: clamp(1.05rem, 2vw, 1.25rem); line-height: 1.65; margin: 0; }
-  .article-layout { align-items: start; display: grid; gap: clamp(2rem, 5vw, 4rem); grid-template-columns: minmax(0, 1fr) minmax(13rem, 17rem); }
-  .prose { color: var(--text); font-size: 1.06rem; line-height: 1.78; min-width: 0; }
-  .prose :global(h2) { font-size: clamp(1.5rem, 3vw, 2.1rem); line-height: 1.15; margin: 2.5rem 0 0.85rem; }
-  .prose :global(h3) { font-size: 1.2rem; line-height: 1.25; margin: 1.7rem 0 0.6rem; }
-  .prose :global(p), .prose :global(ul), .prose :global(ol) { margin: 0 0 1rem; }
-  .prose :global(ul), .prose :global(ol) { padding-left: 1.35rem; }
-  .prose :global(li + li) { margin-top: 0.4rem; }
-  .prose :global(a) { color: var(--brand-700); }
-  .article-aside { display: grid; gap: 1rem; position: sticky; top: 5.5rem; }
-  .article-meta-card,
-  .article-cta-card { border-radius: var(--radius-xl); padding: 1rem; }
-  .article-meta-card { background: color-mix(in srgb, var(--surface-color) 82%, transparent); border: 1px solid var(--ink-200); }
-  .article-meta-card h2 { font-size: 0.9rem; margin: 0 0 0.75rem; }
-  .article-meta-card dl { display: grid; gap: 0.65rem; margin: 0; }
-  .article-meta-card dt { color: var(--text-muted); font-size: 0.74rem; margin: 0 0 0.1rem; }
-  .article-meta-card dd { font-size: 0.92rem; font-weight: 800; margin: 0; }
-  .article-cta-card { background: var(--brand-50); border: 1px solid var(--brand-200); display: grid; gap: 0.75rem; }
-  .article-cta-card p { color: var(--ink-700); font-size: 0.88rem; line-height: 1.55; margin: 0.25rem 0 0; }
-  .aside-link { color: var(--brand-700); font-weight: 800; line-height: 1.35; text-decoration: none; }
-  .aside-link-primary { align-items: center; background: var(--brand-700); border-radius: 999px; color: var(--ink-0); display: inline-flex; justify-content: center; min-height: 2.9rem; padding: 0.75rem 1rem; text-align: center; }
-  .aside-link:hover, .aside-link:focus-visible { text-decoration: underline; }
-  .aside-link-primary:hover,
-  .aside-link-primary:focus-visible { background: var(--brand-800); color: var(--ink-0); text-decoration: none; }
-  .article-sources, .related-posts { border-top: 1px solid var(--ink-200); margin-top: 2.5rem; max-width: 54rem; padding-top: 1.5rem; }
-  .article-sources h2, .related-posts h2 { font-size: 1.35rem; margin: 0 0 0.75rem; }
-  .article-sources p { color: var(--text-muted); line-height: 1.65; }
-  .article-sources ul, .related-posts ul { padding-left: 1.25rem; }
-  .article-sources li + li, .related-posts li + li { margin-top: 0.55rem; }
-  .article-sources a, .related-posts a { color: var(--brand-700); }
-  .blog-sticky-vacancies {
-    align-items: center;
-    background: linear-gradient(135deg, var(--brand-700), var(--brand-800));
-    border: 1px solid color-mix(in srgb, var(--brand-200) 45%, transparent);
-    border-radius: 999px;
-    bottom: 1rem;
-    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.26);
-    color: var(--ink-0);
-    display: inline-flex;
-    font-weight: 900;
-    gap: 0.55rem;
-    justify-content: center;
-    left: 50%;
-    min-height: 3.25rem;
-    padding: 0.9rem 1.35rem;
-    position: fixed;
-    text-decoration: none;
-    transform: translate(-50%, 0);
-    transition: opacity 0.18s ease, transform 0.18s ease;
-    z-index: 92;
+  .reading { overflow-wrap: anywhere; }
+  .reading a { color: var(--brand-500); }
+  .crumbs, .byline, .next, .related-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+  .crumbs, .updated, .byline, .sources p { color: var(--ink-500); font-size: 14px; }
+  .crumbs { margin-bottom: 24px; }
+  .crumbs a { color: inherit; }
+  .crumbs a, .byline a, .next a, .related-head a { text-decoration: none; }
+  .reading a:hover { text-decoration: underline; }
+  .intro {
+    display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+    gap: clamp(24px, 4vw, 52px); align-items: center;
+    border-bottom: 1px solid var(--ink-200); padding-bottom: 30px; margin-bottom: 32px;
   }
-  .blog-sticky-vacancies:hover,
-  .blog-sticky-vacancies:focus-visible { background: linear-gradient(135deg, var(--brand-800), var(--brand-700)); color: var(--ink-0); text-decoration: none; }
-  .blog-sticky-vacancies.hidden {
-    opacity: 0;
-    pointer-events: none;
-    transform: translate(-50%, 120%);
+  .brand { color: var(--brand-500); font-size: 15px; font-weight: 600; margin-bottom: 10px; }
+  h1 { font-size: clamp(31px, 3.65vw, 46px); line-height: 1.1; color: var(--ink-900); text-wrap: pretty; }
+  .lead { font-size: clamp(17px, 1.6vw, 20px); line-height: 1.5; margin: 18px 0; color: var(--ink-600); }
+  .byline a { font-weight: 500; }
+  .byline span { white-space: nowrap; }
+  .byline span::before { content: '·'; margin-right: 12px; }
+  .updated { margin-top: 6px; }
+  .image { aspect-ratio: 1.3; overflow: hidden; border-radius: 14px; width: 100%; }
+  .reading-layout {
+    display: grid; grid-template-columns: minmax(0, var(--prose-max-width)) minmax(225px, 1fr);
+    gap: clamp(28px, 4.5vw, 58px); margin-bottom: 40px;
   }
-  .blog-sticky-vacancies-icon { font-size: 1.05rem; }
-  body.has-blog-sticky-vacancies main { padding-bottom: 5.25rem; }
-  @media (max-width: 820px) {
-    .article-layout { grid-template-columns: 1fr; }
-    .article-aside { position: static; }
+  .column { min-width: 0; grid-row: 1; grid-column: 1; }
+  aside {
+    grid-column: 2; grid-row: 1; min-width: 0; position: sticky; top: 90px; align-self: start;
+    max-height: calc(100dvh - 180px); overflow-y: auto; scrollbar-width: thin;
+    padding: 4px 5px 8px;
   }
-  @media (max-width: 768px) {
-    .blog-sticky-vacancies {
-      bottom: 65px;
-      left: 1rem;
-      right: 1rem;
-      width: auto;
-      transform: translateY(0);
-    }
-    .blog-sticky-vacancies.hidden {
-      transform: translateY(120%);
-    }
-    body.has-blog-sticky-vacancies main { padding-bottom: 8.25rem; }
+  summary { cursor: pointer; font-size: 18px; font-weight: 600; color: var(--ink-900); }
+  details nav { margin-block: 12px; }
+  details nav a {
+    display: block; border-left: 2px solid var(--ink-200); padding: 7px 8px 7px 15px;
+    color: var(--ink-600); text-decoration: none; font-size: 14px; line-height: 1.4;
   }
-  @media (max-width: 520px) {
-    .breadcrumbs { margin-bottom: 1.35rem; }
+  details nav a[aria-current] { color: var(--brand-500); border-color: currentColor; background: var(--brand-50); }
+  .reading .job-link {
+    display: flex; gap: 8px; align-items: center; justify-content: space-between;
+    font-weight: 500; font-size: 15px; margin-top: 16px; background: var(--action-blue);
+    color: white; text-decoration: none; padding: 13px 15px; border-radius: 8px;
+  }
+  .reading .job-link:hover { background: var(--action-blue-hover); text-decoration: none; }
+  .prose { font-size: clamp(17px, 1.8vw, 19px); line-height: 1.68; color: var(--ink-800); }
+  .prose :global(h2), .prose :global(h3), .sources h2, .reading :global(#guide-offers-title) { scroll-margin-top: 98px; }
+  .prose :global(h2), .sources h2, .related-head h2 {
+    font-size: clamp(23px, 2.45vw, 30px); line-height: 1.18; color: var(--ink-900); text-wrap: pretty;
+  }
+  .prose :global(h2) { margin: 1.6em 0 .6em; }
+  .prose :global(h2:first-child) { margin-top: 0; }
+  .prose :global(h3) { margin: 1.4em 0 .4em; line-height: 1.3; }
+  .prose :global(p), .prose :global(ul), .prose :global(ol), .prose :global(table) { margin-bottom: 1em; }
+  .prose :global(a) { color: var(--brand-500); }
+  .prose :global(ul), .prose :global(ol), .sources ol { padding-left: 1.3em; }
+  .prose :global(li), .sources li { margin-bottom: .45em; }
+  .prose :global(li::marker) { color: var(--brand-500); }
+  .prose :global(code) { font-family: var(--font-mono); background: var(--ink-50); padding: 2px; font-size: .9em; }
+  .prose :global(table) { width: 100%; border-collapse: collapse; font-size: .92em; line-height: 1.45; }
+  .prose :global(th), .prose :global(td) {
+    padding: 12px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--ink-200);
+  }
+  .prose :global(th) { background: var(--ink-50); }
+  .prose :global(blockquote) {
+    padding: 18px 20px; background: var(--brand-50); margin-top: 20px;
+    border-left: 3px solid var(--brand-500); border-radius: 0 10px 10px 0;
+  }
+  .prose :global(blockquote p:last-child) { margin: 0; }
+  .prose :global(.copy-quote) {
+    font: inherit; font-size: 15px; color: var(--brand-500); font-weight: 600; cursor: pointer;
+    background: transparent; padding: 10px 0; border: 0; min-height: 44px; margin: 2px 0 14px;
+  }
+  .sources { border-top: 1px solid var(--ink-200); margin-top: 32px; padding-top: 24px; }
+  .sources p { margin: 8px 0 14px; }
+  .sources li { color: var(--ink-600); line-height: 1.5; }
+  .next { gap: 10px 28px; margin-top: 22px; font-weight: 500; }
+  .related-head { justify-content: space-between; margin-bottom: 22px; }
+  .recommendations { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+  @media (max-width: 840px) {
+    .reading-layout { display: flex; flex-direction: column; gap: 22px; }
+    aside { position: static; width: 100%; max-height: none; overflow: visible; padding: 0; }
+    summary { padding: 10px 0; }
+    .reading .job-link { margin-top: 5px; background: transparent; color: var(--brand-500); display: inline-flex; padding: 6px 0; }
+    .reading .job-link:hover { background: transparent; text-decoration: underline; }
+  }
+  @media (max-width: 700px) {
+    .intro { display: block; padding: 0; border: none; margin-bottom: 10px; }
+    .image { aspect-ratio: 1.96; margin-top: 18px; }
+    .lead { margin: 14px 0; }
+    h1 { font-size: clamp(26px, 7.3vw, 36px); }
+    .crumbs { margin-bottom: 16px; }
+    .byline { gap: 3px 8px; }
+    .byline a { width: 100%; }
+    .recommendations { grid-template-columns: 1fr; }
+    .prose :global(th), .prose :global(td) { padding: 9px 7px; }
+    .prose :global(table) { font-size: 15px; }
   }
 </style>
-
-<script is:inline>
-  (() => {
-    const bar = document.getElementById('blog-sticky-vacancies');
-    const header = document.querySelector('.article-header');
-    if (!bar || !header) return;
-
-    document.body.classList.add('has-blog-sticky-vacancies');
-
-    if (typeof IntersectionObserver === 'function') {
-      const io = new IntersectionObserver((entries) => {
-        const headerVisible = entries.some((entry) => entry.isIntersecting);
-        bar.classList.toggle('hidden', headerVisible);
-      }, { threshold: 0 });
-      io.observe(header);
-    } else {
-      bar.classList.remove('hidden');
-    }
-  })();
-</script>

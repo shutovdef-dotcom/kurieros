@@ -11,7 +11,7 @@ import { getCitiesFromJobs } from './cities';
 import { citiesFromJobs } from './citiesIndex';
 import { getVacancyPluralText } from './format';
 import { buildBreadcrumbSchema, buildPlaceSchema } from './schema';
-import { getVacancyCanonicalUrl } from './vacancyUrl';
+import { getVacancyCanonicalUrl, getVacancyDetailPath } from './vacancyUrl';
 
 // ---------------------------------------------------------------------------
 // Shared types
@@ -368,7 +368,7 @@ export function buildPageSchemaGraph(args: SchemaGraphArgs): unknown[] {
 					'@type': 'ListItem',
 					position: index + 1,
 					name: job.title,
-					url: getVacancyCanonicalUrl(job, siteUrl),
+					url: type === 'city' ? new URL(getVacancyDetailPath(job), siteUrl ?? 'https://kurerok.ru').href : getVacancyCanonicalUrl(job, siteUrl),
 				})),
 			},
 		},

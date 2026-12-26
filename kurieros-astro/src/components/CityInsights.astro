@@ -82,7 +82,7 @@ const showRateTable = rateSource !== 'vacancies';
 		</div>
 	)}
 	<div class="ci-stat">
-		<dt class="ci-k">Вакансий</dt>
+		<dt class="ci-k">Курьерских вакансий</dt>
 		<dd class="ci-v">{vacancyCount}</dd>
 		<dd class="ci-u">от {companyCount}&nbsp;{companiesWord}</dd>
 	</div>
@@ -162,10 +162,15 @@ const showRateTable = rateSource !== 'vacancies';
 					{' '}Данные обновлены: {updatedAt}.
 				</p>
 			</>
-		) : (
+		) : maxSalary > 0 ? (
 			<>
 				<h2 class="ci-h3">Оценка дохода</h2>
-				<p class="ci-note">По&nbsp;активным вакансиям города; смена — оценка при&nbsp;22&nbsp;сменах.</p>
+				<p class="ci-note">Расчёт за смену основан на верхней границе дохода за месяц при&nbsp;22&nbsp;сменах.</p>
+			</>
+		) : (
+			<>
+				<h2 class="ci-h3">Как уточнить доход</h2>
+				<p class="ci-note">Проверьте в карточке, за какой период указана оплата. Уточните ставку и график при отклике.</p>
 			</>
 		)}
 	</div>

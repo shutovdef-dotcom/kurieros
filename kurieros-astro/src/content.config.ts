@@ -1,6 +1,7 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { editorialSchema } from './utils/editorial';
 
 const isIsoDate = (value: string): boolean =>
   /^\d{4}-\d{2}-\d{2}$/.test(value) &&
@@ -27,4 +28,9 @@ const blog = defineCollection({
   }),
 });
 
-export const collections = { blog };
+const editorial = defineCollection({
+  loader: glob({ pattern: '*.md', base: './src/content/editorial' }),
+  schema: editorialSchema,
+});
+
+export const collections = { blog, editorial };
