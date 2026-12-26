@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "timezone": "Europe/Moscow",
-  "generatedAt": "2026-07-24T04:35:31+00:00",
+  "generatedAt": "2026-12-26T12:49:08+00:00",
   "releases": [
     {
       "sequence": 1,
@@ -13,6 +13,16 @@
       "revision": 2,
       "contentSha256": "5154492c8cac85853556b95b4a3f07b33cdb63a68b938896a0e43f9c3bab01be",
       "deploySha": "6f1ecf9925bb62744639b7bc35856fdedeb1f111"
+    },
+    {
+      "sequence": 2,
+      "slug": "kurer-na-lichnom-avto-rashody-i-pribyl",
+      "releasedAt": "2026-12-26T12:49:08+00:00",
+      "firstPublishedAt": "2026-12-26T12:49:08+00:00",
+      "sourceCheckedAt": "2026-12-26T07:51:44+03:00",
+      "revision": 1,
+      "contentSha256": "7683ffc4909d18d9e25b6a7a9d3d7c38fa645a86d8501ccf1be78c7b30d1bcb0",
+      "deploySha": "897a7ce2dd68f741643ae19da3bafbbb6bd6c108"
     }
   ]
 }
