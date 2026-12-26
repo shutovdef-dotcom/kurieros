@@ -105,7 +105,7 @@ export function journalMaterials(posts: JournalPost[]) {
       || Date.parse(b.date) - Date.parse(a.date));
   const pending = [...new Map(ordered.map(item => [item.href, item])).values()];
   // Vary the company and topic within each day's edition, keeping other dates in order.
-  const picks = ['prilozheniya-dlya-kurerov', 'x5-sloty-kurera', 'yandex-eda-bonusy-i-doplaty',
+  const picks = ['vkusvill-ili-yandex-eda', 'prilozheniya-dlya-kurerov', 'x5-sloty-kurera', 'vkusvill-ili-kuper', 'yandex-eda-bonusy-i-doplaty',
     'magnit-vyplaty', 'samokat-shtrafy-i-otmena', 'kuper-arenda-elektrovelosipeda'];
   const selected: Material[] = [];
   while (pending.length) {

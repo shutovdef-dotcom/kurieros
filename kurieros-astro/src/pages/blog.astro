@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import PairPicker from '../components/blog/PairPicker.astro';
 import MaterialCard from '../components/blog/MaterialCard.astro';
 import { employers, journalMaterials } from '../components/blog/materials';
 import { getJournalPosts } from '../utils/journal';
@@ -68,6 +69,7 @@ const pageSchemaGraph = [
       {topics.map(topic => <button type="button" aria-pressed="false" data-topic={topic}>{topic}</button>)}
     </div>
 
+    <div data-picker><PairPicker /></div>
     <div class="filter-result" hidden>
       <span role="status" aria-live="polite"></span>
       <button type="button" data-reset>Сбросить фильтры</button>
@@ -132,6 +134,7 @@ const pageSchemaGraph = [
     const filtered = Boolean(words.length || topic.value || company.value);
     feed.toggleAttribute('data-front', !filtered);
     result.hidden = !filtered;
+    page.querySelector<HTMLElement>('[data-picker]')!.hidden = filtered && topic.value !== 'Сравнение';
     result.querySelector('[role="status"]')!.textContent = shown
       ? shown + ' ' + formatRussianPlural(shown, ['материал', 'материала', 'материалов'])
       : 'Ничего не нашли. Попробуйте другую тему или службу.';

@@ -1,0 +1,131 @@
+---
+import { journalBrands, type JournalBrand } from '../../utils/journalBrands';
+
+interface Props {
+  pair: [JournalBrand, JournalBrand];
+}
+const { pair } = Astro.props;
+const [left, right] = pair.map(id => journalBrands[id]);
+const icons: Partial<Record<JournalBrand, string>> = {
+  vkusvill: '/logos/vkusvill.svg',
+  'yandex-eda': '/logos/yandex-eda.svg',
+  samokat: '/logos/samokat.svg',
+  ozon: '/logos/ozon.svg',
+};
+---
+<div class="pair-cover" aria-hidden="true" style={{ '--west': left.paper, '--east': right.paper }}>
+  <svg class="route" viewBox="0 0 360 200" preserveAspectRatio="none" fill="none" focusable="false">
+    <path d="M202 -5C202 39 158 66 180 100S158 164 158 205H365V-5Z" fill="var(--east)" />
+    <path d="M202 -5C202 39 158 66 180 100S158 164 158 205"
+      stroke="white" stroke-width="8" opacity=".65" />
+    <path d="M-8 85C22 84 -3 144 22 144S130 184 163 99S306 56 338 56S345 120 368 115"
+      stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-dasharray="4 9" opacity=".76" />
+    <path class="spark" d="M12 45h14m-7-7v14M334 155h14m-7-7v14"
+      stroke="currentColor" stroke-width="3.5" stroke-linecap="round" />
+  </svg>
+  {pair.map((id, i) => {
+    const brand = journalBrands[id];
+    const icon = icons[id];
+    const short = id === 'x5' ? 'X5' : id === 'magnit' ? 'Магнит' : brand.name.replace('Яндекс ', '');
+    return (
+      <div class:list={['side', { right: i === 1 }]} style={{ '--ink': brand.color }}>
+        <div class="device">
+          <div class:list={['tile', { word: brand.mark.length > 3 }]}>
+            {icon ? <img src={icon} width="64" height="64" alt="" decoding="async" />
+              : id === 'yandex-dostavka' ? 'Я→' : brand.mark}
+          </div>
+          <div class="caption">{brand.name}</div>
+          <div class="compact">{short}</div>
+        </div>
+      </div>
+    );
+  })}
+  <div class="or">или</div>
+</div>
+<style>
+  .pair-cover {
+    --line: #202441;
+    container-type: size;
+    width: 100%;
+    height: 100%;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    pointer-events: none;
+    background: var(--west);
+    color: var(--line);
+    font: 700 1rem/1.04 var(--font-heading, system-ui);
+    text-align: center;
+    letter-spacing: -.035em;
+  }
+  .route { position: absolute; inset: 0; width: 100%; height: 100%; }
+  /* WebKit can resolve a size container's 100% height to zero inside
+     aspect-ratio grid items. Fill the actual card or article frame. */
+  :global(.art:has(> .pair-cover)), :global(.image:has(> .pair-cover)) { position: relative; }
+  :global(.art) > .pair-cover, :global(.image) > .pair-cover {
+    position: absolute; inset: 0; width: auto; height: auto;
+  }
+  .side { position: absolute; inset: 0 50% 0 0; }
+  .right { inset: 0 0 0 50%; }
+  .side::before, .side::after, .device::before, .device::after {
+    content: '';
+    position: absolute;
+    border-radius: 100vmax;
+  }
+  .side::before {
+    width: 42cqw; aspect-ratio: 1;
+    background: var(--ink); opacity: .09;
+    left: 50%; top: 50%; transform: translate(-50%, -50%);
+  }
+  .side::after {
+    width: 3.8cqw; aspect-ratio: 1; background: white;
+    border: .82cqw solid var(--ink); top: 72%; left: 12%;
+    transform: translate(-50%, -50%);
+  }
+  .right::after { top: 28%; left: 88%; }
+  .device {
+    --angle: -7deg;
+    position: absolute; left: 52%; top: 50%;
+    width: 30cqw; height: min(47cqw, 79cqh);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 1.65cqw;
+    border: 1.08cqw solid var(--line); border-radius: 4.3cqw;
+    background: #fffefa; box-shadow: 0 1.2cqw 0 var(--line);
+    transform: translate(-50%, -50%) rotate(var(--angle));
+  }
+  .right .device { --angle: 7deg; left: 48%; }
+  .device::before, .device::after { background: var(--line); width: 8cqw; height: .85cqw; top: 2cqw; }
+  .device::after { top: auto; bottom: 1.7cqw; height: .6cqw; }
+  .tile {
+    display: grid; place-items: center;
+    width: min(16cqw, 27cqh); aspect-ratio: 1; border-radius: 24%;
+    background: var(--ink); color: white; font-size: min(7cqw, 12cqh);
+    white-space: nowrap; letter-spacing: -.05em;
+  }
+  .tile.word { font-size: min(4.4cqw, 7.6cqh); }
+  .tile img { width: 100%; height: 100%; border-radius: inherit; background: white; }
+  .caption, .compact { font-size: min(4.2cqw, 7.4cqh); letter-spacing: -.035em; overflow-wrap: normal; }
+  .caption { max-width: 26.5cqw; text-wrap: balance; }
+  .compact { display: none; }
+  .or {
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    display: grid; place-items: center; width: 15cqw; aspect-ratio: 1;
+    border: .9cqw solid var(--line); border-radius: 50%;
+    background: var(--line); color: white; font-size: 5.2cqw; letter-spacing: -.04em;
+  }
+  /* The square thumbnail uses two wordmarks instead of tiny phone screens. */
+  @container (max-width: 170px) {
+    .route { width: 100cqh; height: 100cqw; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(90deg); }
+    .side { inset: 0 0 50%; }
+    .right { inset: 50% 0 0; }
+    .spark, .side::before, .side::after, .tile, .caption, .device::before, .device::after { display: none; }
+    .side .device {
+      width: 88cqw; height: 26cqh; top: 42%; left: 50%;
+      border: 1.65cqw solid var(--line); border-radius: 7cqw; box-shadow: 0 1.6cqw 0 var(--line);
+      --angle: -4deg;
+    }
+    .right .device { top: 57%; --angle: 4deg; }
+    .compact { display: block; font-size: min(12cqw, 17cqh); white-space: nowrap; color: var(--ink); }
+    .or { width: min(30cqw, 39cqh); aspect-ratio: auto; height: 22cqh; border-width: 0; font-size: min(10cqw, 14cqh); border-radius: 100vmax; }
+  }
+</style>

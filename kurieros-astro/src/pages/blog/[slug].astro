@@ -1,4 +1,8 @@
 ---
+import LinkedCopy from '../../components/blog/LinkedCopy.astro';
+import ArticleApplications from '../../components/blog/ArticleApplications.astro';
+import { comparisonPair } from '../../utils/journalBrands';
+import PairPicker from '../../components/blog/PairPicker.astro';
 import { render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import GuideVacancies from '../../components/GuideVacancies.astro';
@@ -30,6 +34,7 @@ const searchTitle = 'searchTitle' in entry.data && entry.data.searchTitle || tit
 const tabTitle = searchTitle.length <= 59 ? searchTitle + ' | КурьерОк' : searchTitle;
 const sections = headings.filter(heading => heading.depth === 2);
 const story = asMaterial(post);
+const pair = story.category === 'Сравнение' ? comparisonPair(story.companies) : null;
 const showCalculator = supportsShiftEstimate(post);
 const canonicalURL = new URL(story.href, Astro.site);
 const pageSchemaGraph = [
@@ -71,9 +76,9 @@ const pageSchemaGraph = [
     <article>
       <header class="intro">
         <div>
-          {story.companies.length > 0 && <p class="brand">{story.companies.join(' · ')}</p>}
-          <h1>{title}</h1>
-          <p class="lead">{description}</p>
+          {story.companies.length > 0 && <p class="brand"><LinkedCopy>{story.companies.join(' · ')}</LinkedCopy></p>}
+          <h1><LinkedCopy companies={story.companies}>{title}</LinkedCopy></h1>
+          <p class="lead"><LinkedCopy companies={story.companies}>{description}</LinkedCopy></p>
           <div class="byline">
             <a href="/about/">Редакция {author}</a>
             <time datetime={release.firstPublishedAt}>{formatDate(release.firstPublishedAt)}</time>
@@ -81,9 +86,10 @@ const pageSchemaGraph = [
           </div>
           {release.modifiedAt && <p class="updated">Обновлено <time datetime={release.modifiedAt}>{formatDate(release.modifiedAt)}</time></p>}
         </div>
-        <div class="image"><Cover src={story.cover} priority /></div>
+        <div class="image"><Cover src={story.cover} priority pair={pair} /></div>
       </header>
 
+      <p class="disclosure">По названию службы можно перейти к отклику или условиям. За часть рекомендаций КурьерОК может получить вознаграждение.</p>
       <div class="reading-layout">
         <aside aria-label="Навигация по статье">
           <details open data-toc>
@@ -100,7 +106,7 @@ const pageSchemaGraph = [
         </aside>
 
         <div class="column">
-          <div class="prose" data-reading-body><Content /></div>
+          <div class="prose" data-reading-body><LinkedCopy companies={story.companies}><Content /></LinkedCopy></div>
           {showCalculator && <NetShiftCalculator compact />}
           <section class="sources" aria-labelledby="sources">
             <h2 id="sources">Источники</h2>
@@ -124,7 +130,9 @@ const pageSchemaGraph = [
       </div>
     </article>
 
+    <ArticleApplications />
     <GuideVacancies />
+    {pair && <PairPicker current={pair} />}
 
     {related.length > 0 && (
       <section class="related" aria-labelledby="related-title">
@@ -200,6 +208,7 @@ const pageSchemaGraph = [
     gap: clamp(24px, 4vw, 52px); align-items: center;
     border-bottom: 1px solid var(--ink-200); padding-bottom: 30px; margin-bottom: 32px;
   }
+  .disclosure { margin: -12px 0 24px; color: var(--ink-500); font-size: 14px; line-height: 1.45; }
   .brand { color: var(--brand-500); font-size: 15px; font-weight: 600; margin-bottom: 10px; }
   h1 { font-size: clamp(31px, 3.65vw, 46px); line-height: 1.1; color: var(--ink-900); text-wrap: pretty; }
   .lead { font-size: clamp(17px, 1.6vw, 20px); line-height: 1.5; margin: 18px 0; color: var(--ink-600); }
@@ -250,6 +259,25 @@ const pageSchemaGraph = [
     padding: 12px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--ink-200);
   }
   .prose :global(th) { background: var(--ink-50); }
+  .prose :global(table) { overflow-wrap: normal; hyphens: auto; }
+  .prose :global(.column-label) { display: none; }
+  @media (max-width: 640px) {
+    .prose :global(table:has(.column-label)), .prose :global(table:has(.column-label) tbody) {
+      display: block; overflow-wrap: anywhere; hyphens: manual;
+    }
+    .prose :global(table:has(.column-label) thead) { display: none; }
+    .prose :global(tr:has(.column-label)) {
+      display: block; border: 1px solid var(--ink-200); border-radius: 12px; overflow: hidden; margin-bottom: 14px;
+    }
+    .prose :global(tr td:has(.column-label)) {
+      display: block; padding: 11px 14px; font-size: 16px; text-align: left; border: none;
+    }
+    .prose :global(td:has(.column-label):first-child) { background: var(--ink-50); font-weight: 600; }
+    .prose :global(tr td:has(.column-label) + td) { border-top: 1px solid var(--ink-200); }
+    .prose :global(.column-label) {
+      display: block; color: var(--ink-600); font-weight: 600; font-size: 14px; margin-bottom: 3px;
+    }
+  }
   .prose :global(blockquote) {
     padding: 18px 20px; background: var(--brand-50); margin-top: 20px;
     border-left: 3px solid var(--brand-500); border-radius: 0 10px 10px 0;
@@ -273,6 +301,7 @@ const pageSchemaGraph = [
     .reading .job-link:hover { background: transparent; text-decoration: underline; }
   }
   @media (max-width: 700px) {
+    .disclosure { margin-block: 10px 20px; font-size: 13px; }
     .intro { display: block; padding: 0; border: none; margin-bottom: 10px; }
     .image { aspect-ratio: 1.96; margin-top: 18px; }
     .lead { margin: 14px 0; }

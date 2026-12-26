@@ -122,6 +122,10 @@ async function setup(root: HTMLElement) {
     }
   });
   form.hidden = false;
+  document.addEventListener('journal-city-selected', () => {
+    const chosen = safeLocalStorage.get(cityKey);
+    if (chosen && cities.includes(chosen)) show(chosen);
+  });
   const saved = safeLocalStorage.get(cityKey);
   if (saved && cities.includes(saved)) show(saved);
   else suggest();

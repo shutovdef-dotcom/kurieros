@@ -65,7 +65,7 @@ const resolveSources = (sourceIds: readonly string[]) =>
         </thead>
         <tbody>
           {AGE_GUIDE.rows.map((row) => (
-            <tr id={row.id}>
+            <tr id={row.id} data-picker-role={row.roleId === 'picker' ? '' : undefined}>
               <th scope="row">
                 <strong>{row.brand}</strong>
                 <span>{row.role}</span>
@@ -100,7 +100,7 @@ const resolveSources = (sourceIds: readonly string[]) =>
     {AGE_GUIDE.roleSections.map((section) => {
       const rows = AGE_GUIDE.rows.filter((row) => row.roleId === section.id);
       return (
-        <article class="age-role-card" id={'age-' + section.id}>
+        <article class="age-role-card" data-picker-role={section.id === 'picker' ? '' : undefined} id={'age-' + section.id}>
           <p class="age-eyebrow">{roleLabels[section.id]}</p>
           <h2>{section.heading}</h2>
           <p>{section.body}</p>
@@ -147,7 +147,7 @@ const resolveSources = (sourceIds: readonly string[]) =>
     <h2 id="age-faq-heading">Частые вопросы о возрасте</h2>
     <div class="age-faq-list">
       {AGE_GUIDE.faqItems.map((item) => (
-        <article class="age-faq-card" id={'faq-' + item.id}>
+        <article class="age-faq-card" data-picker-role={item.id === 'picker-from-16' ? '' : undefined} id={'faq-' + item.id}>
           <h3>{item.question}</h3>
           <p>{item.answer}</p>
           <p class="age-citations">

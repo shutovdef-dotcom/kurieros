@@ -3,6 +3,8 @@ import JournalLinks from '../../components/blog/JournalLinks.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
+import LinkedCopy from '../../components/blog/LinkedCopy.astro';
+import ArticleApplications from '../../components/blog/ArticleApplications.astro';
 import GuideVacancies from '../../components/GuideVacancies.astro';
 import { formatRussianPlural } from '../../utils/format';
 import AgeGuide from '../../components/AgeGuide.astro';
@@ -147,8 +149,10 @@ const pageSchemaGraph = [
 
 			<header class="guide-hero">
 				{!reviewed && <div class="guide-kicker">Гид для курьера</div>}
-				<h1>{meta.title}</h1>
-				<p class="guide-lead">{meta.description}</p>
+				<h1><LinkedCopy>{meta.title}</LinkedCopy></h1>
+				<p class="guide-lead"><LinkedCopy>{meta.description}</LinkedCopy></p>
+        <p class="guide-disclosure">За часть рекомендаций КурьерОК может получить вознаграждение.</p>
+        <ArticleApplications />
 				<div class="guide-meta">
 					<span>{reviewed ? 'Проверено' : 'Обновлено'} <time datetime={modifiedDate}>{displayDate}</time></span>
 					<span>{usedSources.length} {formatRussianPlural(usedSources.length, ['источник', 'источника', 'источников'])}</span>
@@ -167,7 +171,7 @@ const pageSchemaGraph = [
 				)}
 			</header>
 
-			{isAgeGuide && <AgeGuide />}
+			{isAgeGuide && <LinkedCopy><AgeGuide /></LinkedCopy>}
 
 			{!isAgeGuide && <section class="guide-faq">
 				{items.map((item, index) => {
@@ -177,9 +181,9 @@ const pageSchemaGraph = [
 					return (
 						<>
 							<article class="guide-card" id={item.id}>
-								<h2><a href={`#${item.id}`} class="guide-anchor">{item.question}</a></h2>
-								<p class="guide-card-short"><strong>{item.answer_short}</strong></p>
-								{item.answer_long.split('\n\n').map(paragraph => <p class="guide-card-long">{paragraph}</p>)}
+								<h2><LinkedCopy>{item.question}</LinkedCopy> <a href={`#${item.id}`} class="guide-anchor" aria-label="Ссылка на вопрос">#</a></h2>
+								<p class="guide-card-short"><strong><LinkedCopy>{item.answer_short}</LinkedCopy></strong></p>
+								{item.answer_long.split('\n\n').map(paragraph => <p class="guide-card-long"><LinkedCopy>{paragraph}</LinkedCopy></p>)}
 								{more && <a class="guide-more" href={`/guide/${more.slug}/`}>{more.title} →</a>}
 								{item.facts.length > 0 && (
 									<details class="guide-facts">
@@ -189,7 +193,7 @@ const pageSchemaGraph = [
 												const source = getSourceById(fact.source_id);
 												return (
 													<li>
-														{fact.value}
+														<LinkedCopy>{fact.value}</LinkedCopy>
 														{source && (
 															<>
 																{' — '}
@@ -214,7 +218,7 @@ const pageSchemaGraph = [
 														link.href ? (
 															<li><a href={link.href}>{link.name}</a></li>
 														) : (
-															<li><span>{link.name}</span></li>
+															<li><LinkedCopy>{link.name}</LinkedCopy></li>
 														),
 													)}
 												</ul>
@@ -265,6 +269,7 @@ const pageSchemaGraph = [
 </BaseLayout>
 
 <style>
+  .guide-disclosure { color: var(--ink-500); font-size: 13px; line-height: 1.45; }
 	.guide-page {
 		padding: clamp(20px, 4vw, 40px) 0 60px;
 	}

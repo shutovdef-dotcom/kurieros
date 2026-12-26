@@ -1,0 +1,78 @@
+---
+import { getJournalPosts } from '../../utils/journal';
+import { brandKeys, comparisonPair, journalBrands, type JournalBrand } from '../../utils/journalBrands';
+interface Props { current?: [JournalBrand, JournalBrand] }
+const { current } = Astro.props;
+const links: Record<string, string> = {};
+for (const post of await getJournalPosts()) {
+  if (post.category !== 'Сравнение') continue;
+  const pair = comparisonPair(post.company.split(' и '));
+  if (!pair) continue;
+  const key = pair.sort().join(':');
+  if (links[key]) throw new Error('Duplicate comparison: ' + key);
+  links[key] = '/blog/' + post.entry.id + '/';
+}
+const start = current?.[0] ?? 'vkusvill';
+const other = brandKeys.find(id => id !== start && id !== current?.[1] && links[[start,id].sort().join(':')]);
+---
+{other && (
+  <section class="pair-picker" aria-label="Сравнить службы доставки" data-pairs={JSON.stringify(links)} hidden>
+    <div><h2>{current ? 'Другое сравнение' : 'Где лучше работать?'}</h2>
+      <p>{Object.keys(links).length} сравнений для курьеров</p>
+    </div>
+    <div class="choices">
+      {[start, other].map((value, i) => (
+        <select aria-label={i === 0 ? 'Первая служба' : 'Вторая служба'}>
+          {brandKeys.map(id => <option value={id} selected={id === value}>{journalBrands[id].name}</option>)}
+        </select>
+      ))}
+    </div>
+    <a data-comparison-link href={links[[start,other].sort().join(':')]}>Читать сравнение <span aria-hidden="true">→</span></a>
+  </section>
+)}
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('[data-pairs]')) {
+    const links: Record<string,string> = JSON.parse(root.dataset.pairs!);
+    const [a,b] = Array.from(root.querySelectorAll('select'));
+    const link = root.querySelector<HTMLAnchorElement>('[data-comparison-link]')!;
+    const path = (left:string, right:string) => links[[left,right].sort().join(':')];
+    const sync = () => {
+      for (const opt of b.options) opt.disabled = !path(a.value,opt.value);
+      if (!path(a.value,b.value)) b.value = Array.from(b.options).find(opt => !opt.disabled)?.value || '';
+      const dest = path(a.value,b.value);
+      link.hidden = !dest;
+      if (dest) link.href = dest;
+      root.hidden = false;
+    };
+    root.addEventListener('change', sync);
+    window.addEventListener('pageshow',sync);
+    sync();
+  }
+</script>
+<style>
+  .pair-picker[hidden] {display: none}
+  .pair-picker {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px;
+    background: var(--ink-50); border-radius: 16px; padding: 18px 22px;
+    margin: 0 0 26px; border: 1px solid var(--ink-200);
+  }
+  h2 { font-size: 19px; line-height: 1.24; margin: 0 0 3px; color: var(--ink-900); }
+  p { color: var(--ink-600); font-size: 14px; margin: 0; }
+  .choices {display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; flex: 1; min-width: min(390px,100%); }
+  select { min-width: 0; background: var(--surface-100); font: inherit; color: var(--ink-900);
+    width: 100%; padding: 0 10px; border: 1px solid var(--ink-300); border-radius: 9px; height: 45px; font-size: 16px;}
+  .pair-picker a { background:var(--action-blue); color: white; font-size: 16px; padding: 12px 18px;
+    border-radius: 9px; text-align:center; font-weight:600; text-decoration:none; }
+  .pair-picker a:hover { background: var(--action-blue-hover); }
+  span { margin-left: 6px; }
+  @media(max-width: 900px) {
+    .pair-picker { gap: 12px; padding: 15px; }
+    .pair-picker>div:first-child { flex-basis: 100%; }
+  }
+  @media(max-width: 690px){
+    .pair-picker a { width: 100%; }
+    .choices { min-width:100%; gap:8px; }
+    .pair-picker p { display:none; }
+  }
+  @media(max-width: 450px) { .choices { grid-template-columns: 1fr; } }
+</style>

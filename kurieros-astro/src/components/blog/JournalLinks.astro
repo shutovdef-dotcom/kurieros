@@ -5,6 +5,7 @@ import { asMaterial } from './materials';
 interface Props { companySlug?: string; guide?: string }
 const { companySlug, guide } = Astro.props;
 const brands: Record<string, string> = {
+  'ozon': 'Ozon', 'ozon-fresh': 'Ozon fresh',
   'vkusvill': 'ВкусВилл', 'kuper-ex-sbermarket': 'Купер', 'samokat': 'Самокат',
   'yandex-eda': 'Яндекс Еда', 'yandeks-dostavka': 'Яндекс Доставка', 'x5-dostavka': 'X5 Доставка',
 };

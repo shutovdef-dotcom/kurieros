@@ -1,0 +1,6 @@
+---
+import { linkMentions } from '../../utils/journalMentions';
+interface Props { companies?: string[] }
+const result = linkMentions(await Astro.slots.render('default'), Astro.props.companies);
+---
+<Fragment set:html={result} />

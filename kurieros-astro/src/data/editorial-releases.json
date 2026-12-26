@@ -226,5 +226,369 @@
     "revision": 1,
     "sourceCheckedAt": "2026-12-26T07:13:50+03:00",
     "contentSha256": "80b8ace94e209bb36601b4d9439dbbb809048b0f98a0d80b06bb8589f9b2761f"
+  },
+  {
+    "slug": "vkusvill-ili-yandex-eda",
+    "firstPublishedAt": "2026-12-26T08:48:10+03:00",
+    "revision": 1,
+    "sourceCheckedAt": "2026-12-26T08:48:10+03:00",
+    "contentSha256": "b743bc37411a4b941f2ab9aa5213ddaca7c69138d2ee6342872af93453b4363e"
+  },
+  {
+    "slug": "vkusvill-ili-yandex-lavka",
+    "firstPublishedAt": "2026-12-26T08:48:10+03:00",
+    "revision": 1,
+    "sourceCheckedAt": "2026-12-26T08:45:02+03:00",
+    "contentSha256": "901653bd7f36863fd5d90bfcf530c589a38a4ae8c40a51ee6c2bf130b0d5ecde"
+  },
+  {
+    "slug": "vkusvill-ili-yandex-dostavka",
+    "firstPublishedAt": "2026-12-26T08:48:10+03:00",
+    "revision": 1,
+    "sourceCheckedAt": "2026-12-26T08:48:10+03:00",
+    "contentSha256": "f2a4404ea91f575395aa380ae233cf1afe814fd1ab62939853831235313eb933"
+  },
+  {
+    "slug": "vkusvill-ili-samokat",
+    "firstPublishedAt": "2026-12-26T08:48:10+03:00",
+    "revision": 1,
+    "sourceCheckedAt": "2026-12-26T08:48:10+03:00",
+    "contentSha256": "43ca66914d8692e9916ab03c46cd5d67e2b4651eefa8b97a47b5a10be44cb5c3"
+  },
+  {
+    "slug": "vkusvill-ili-kuper",
+    "firstPublishedAt": "2026-12-26T08:48:10+03:00",
+    "revision": 1,
+    "sourceCheckedAt": "2026-12-26T08:48:10+03:00",
+    "contentSha256": "db37bbab470ddd3c77973c86af4394c166f482beffe7278266366b93f99b3f26"
+  },
+  {
+    "slug": "vkusvill-ili-x5",
+    "firstPublishedAt": "2026-12-26T08:48:10+03:00",
+    "revision": 1,
+    "sourceCheckedAt": "2026-12-26T08:48:10+03:00",
+    "contentSha256": "35e21c74b7b5fc52cb7f79a4d7612f164697df8732888987b9083234c071128d"
+  },
+  {
+    "slug": "vkusvill-ili-magnit",
+    "firstPublishedAt": "2026-12-26T08:48:10+03:00",
+    "revision": 1,
+    "sourceCheckedAt": "2026-12-26T08:48:10+03:00",
+    "contentSha256": "20295b427c0cfbf9d0945bfb91d07b7e719928aea649ef28547c74a6492db6f6"
+  },
+  {
+    "slug": "vkusvill-ili-dostavista",
+    "firstPublishedAt": "2026-12-26T08:48:10+03:00",
+    "revision": 1,
+    "sourceCheckedAt": "2026-12-26T08:48:10+03:00",
+    "contentSha256": "2d5c7d9f57100986508253a37541b4c1a21cc05286c7548bf919ebea9e34a468"
+  },
+  {
+    "slug": "vkusvill-ili-ozon",
+    "firstPublishedAt": "2026-12-26T08:48:10+03:00",
+    "revision": 1,
+    "sourceCheckedAt": "2026-12-26T08:48:10+03:00",
+    "contentSha256": "7e9b6d802e80bc6937a772f4d1e774be704e2239ad12f11db2c79e1aa7b2d928"
+  },
+  {
+    "slug": "vkusvill-ili-ozon-fresh",
+    "firstPublishedAt": "2026-12-26T08:48:10+03:00",
+    "revision": 1,
+    "sourceCheckedAt": "2026-12-26T08:48:10+03:00",
+    "contentSha256": "090aa891399f73c540d240dd95b9bf9fc80f5c6d2f1cf8e3843c7c1e76b7ea1e"
+  },
+  {
+    "slug": "yandex-eda-ili-kuper",
+    "firstPublishedAt": "2026-12-26T08:48:10+03:00",
+    "revision": 1,
+    "sourceCheckedAt": "2026-12-26T08:30:11+03:00",
+    "contentSha256": "5034521fe4d1119e060af33c9c9847fb7579dae024df344e3c97454d5f0c8937"
+  },
+  {
+    "slug": "yandex-eda-ili-x5",
+    "firstPublishedAt": "2026-12-26T08:48:10+03:00",
+    "revision": 1,
+    "sourceCheckedAt": "2026-12-26T08:39:17+03:00",
+    "contentSha256": "70fd87b8bc9d3ea55b1471184530f48aa7bd28d410c5be00cd232a5740d1f225"
+  },
+  {
+    "slug": "yandex-eda-ili-magnit",
+    "firstPublishedAt": "2026-12-26T08:48:10+03:00",
+    "revision": 1,
+    "sourceCheckedAt": "2026-12-26T08:39:17+03:00",
+    "contentSha256": "2bb60a9863ead58999658bf0090ed9d0a20a163dd6b2463a2774cc5c3f3659af"
+  },
+  {
+    "slug": "yandex-eda-ili-dostavista",
+    "firstPublishedAt": "2026-12-26T08:48:10+03:00",
+    "revision": 1,
+    "sourceCheckedAt": "2026-12-26T08:45:02+03:00",
+    "contentSha256": "bd3283ce35c84928b3665f5dcc28a9fc5e3166895b9ab4da388e6cc2558fb097"
+  },
+  {
+    "slug": "yandex-eda-ili-ozon",
+    "firstPublishedAt": "2026-12-26T08:48:10+03:00",
+    "revision": 1,
+    "sourceCheckedAt": "2026-12-26T08:29:25+03:00",
+    "contentSha256": "9eb03585e9ab9591b087dfc456257497551012e2d4c4c399b7c642356343863a"
+  },
+  {
+    "slug": "yandex-eda-ili-ozon-fresh",
+    "firstPublishedAt": "2026-12-26T08:48:10+03:00",
+    "revision": 1,
+    "sourceCheckedAt": "2026-12-26T08:36:25+03:00",
+    "contentSha256": "27c098e012ddaa85c6136c92fa3469f69c965a160b997539ca177450b972b8f5"
+  },
+  {
+    "slug": "yandex-lavka-ili-yandex-dostavka",
+    "firstPublishedAt": "2026-12-26T08:48:10+03:00",
+    "revision": 1,
+    "sourceCheckedAt": "2026-12-26T08:35:43+03:00",
+    "contentSha256": "6372310fe11992bf47a9fdb31038e7ce5d870e6c9eff7852bcc7ac6fe20ae94d"
+  },
+  {
+    "slug": "yandex-lavka-ili-samokat",
+    "firstPublishedAt": "2026-12-26T08:48:10+03:00",
+    "revision": 1,
+    "sourceCheckedAt": "2026-12-26T08:32:14+03:00",
+    "contentSha256": "d68a38b06ab70191b8fe9d3f0e6fafce2022d25933162dd34bdbb77a505ad482"
+  },
+  {
+    "slug": "yandex-lavka-ili-kuper",
+    "firstPublishedAt": "2026-12-26T08:48:10+03:00",
+    "revision": 1,
+    "sourceCheckedAt": "2026-12-26T08:39:17+03:00",
+    "contentSha256": "7fd7dcf49e3262bb60b8f1d3f0ba6aa7c2a329b0a7a2b4c09fe87cf4441df5be"
+  },
+  {
+    "slug": "yandex-lavka-ili-x5",
+    "firstPublishedAt": "2026-12-26T08:48:10+03:00",
+    "revision": 1,
+    "sourceCheckedAt": "2026-12-26T08:39:17+03:00",
+    "contentSha256": "ac95a6cf8fb1c3bb303c5ad3087b39dbdd16a7c2af16a324813af10518c06559"
+  },
+  {
+    "slug": "yandex-lavka-ili-magnit",
+    "firstPublishedAt": "2026-12-26T08:48:10+03:00",
+    "revision": 1,
+    "sourceCheckedAt": "2026-12-26T08:35:24+03:00",
+    "contentSha256": "e8aab9e43186c178fe9ccbb21ad39c9a1695602594c0ff5608db0b438310f767"
+  },
+  {
+    "slug": "yandex-lavka-ili-dostavista",
+    "firstPublishedAt": "2026-12-26T08:48:10+03:00",
+    "revision": 1,
+    "sourceCheckedAt": "2026-12-26T08:39:17+03:00",
+    "contentSha256": "0a6d26ae0d05952407377ea9b6ec5b25f7923484aa572b4638a56822d806ce30"
+  },
+  {
+    "slug": "yandex-lavka-ili-ozon",
+    "firstPublishedAt": "2026-12-26T08:48:10+03:00",
+    "revision": 1,
+    "sourceCheckedAt": "2026-12-26T08:36:16+03:00",
+    "contentSha256": "9c9a3fd700d7c03a949f5b10a25443c63b590481fd2849d105915b8e797bae87"
+  },
+  {
+    "slug": "yandex-lavka-ili-ozon-fresh",
+    "firstPublishedAt": "2026-12-26T08:48:10+03:00",
+    "revision": 1,
+    "sourceCheckedAt": "2026-12-26T08:36:25+03:00",
+    "contentSha256": "289d781b8caa7225b9f071e9961083034670f0725eda4d77955ce32123c9bb77"
+  },
+  {
+    "slug": "yandex-dostavka-ili-samokat",
+    "firstPublishedAt": "2026-12-26T08:48:10+03:00",
+    "revision": 1,
+    "sourceCheckedAt": "2026-12-26T08:36:38+03:00",
+    "contentSha256": "54309bde24e1624d8b5d0c1ed0030b8559ef97f056e21bdabc3150f6d5298885"
+  },
+  {
+    "slug": "yandex-dostavka-ili-kuper",
+    "firstPublishedAt": "2026-12-26T08:48:10+03:00",
+    "revision": 1,
+    "sourceCheckedAt": "2026-12-26T08:37:13+03:00",
+    "contentSha256": "46b5cabd140c098797d36f3a6f2a1da9b215755f00891af28b17aefb7a638f23"
+  },
+  {
+    "slug": "yandex-dostavka-ili-x5",
+    "firstPublishedAt": "2026-12-26T08:48:10+03:00",
+    "revision": 1,
+    "sourceCheckedAt": "2026-12-26T08:45:02+03:00",
+    "contentSha256": "a6c5e1683955bb1513dcacabbbedaa71509deaa805da37333a0933f57399e7e3"
+  },
+  {
+    "slug": "yandex-dostavka-ili-magnit",
+    "firstPublishedAt": "2026-12-26T08:48:10+03:00",
+    "revision": 1,
+    "sourceCheckedAt": "2026-12-26T08:45:02+03:00",
+    "contentSha256": "2ac65898887a8c6bb2f5631edc328da1f3b167b1397cb9e543b2311a30dddf9f"
+  },
+  {
+    "slug": "yandex-dostavka-ili-dostavista",
+    "firstPublishedAt": "2026-12-26T08:48:10+03:00",
+    "revision": 1,
+    "sourceCheckedAt": "2026-12-26T08:38:48+03:00",
+    "contentSha256": "cafe2c8cf0bc6520d671af629c792963a31d0d5c289153c0a6f397e4bb7567a0"
+  },
+  {
+    "slug": "yandex-dostavka-ili-ozon",
+    "firstPublishedAt": "2026-12-26T08:48:10+03:00",
+    "revision": 1,
+    "sourceCheckedAt": "2026-12-26T08:36:16+03:00",
+    "contentSha256": "a76c4a282455089ddbf46095339fb9e0418ccf08b252b21a98ad3089f56ed558"
+  },
+  {
+    "slug": "yandex-dostavka-ili-ozon-fresh",
+    "firstPublishedAt": "2026-12-26T08:48:10+03:00",
+    "revision": 1,
+    "sourceCheckedAt": "2026-12-26T08:36:16+03:00",
+    "contentSha256": "03e5151bde9fb49d8aaaca1fcff6efabf86f26fd890e02987b2e24dd44ade176"
+  },
+  {
+    "slug": "samokat-ili-kuper",
+    "firstPublishedAt": "2026-12-26T08:48:10+03:00",
+    "revision": 1,
+    "sourceCheckedAt": "2026-12-26T08:37:05+03:00",
+    "contentSha256": "740391280925a65f0dfbec6149506461f61e0807af9e88c69562eea9a3d24901"
+  },
+  {
+    "slug": "samokat-ili-x5",
+    "firstPublishedAt": "2026-12-26T08:48:10+03:00",
+    "revision": 1,
+    "sourceCheckedAt": "2026-12-26T08:37:05+03:00",
+    "contentSha256": "20ce2ffe56e95121baec3a8963f94d7260f80de6b4b865f77c612eb005edfa3f"
+  },
+  {
+    "slug": "samokat-ili-magnit",
+    "firstPublishedAt": "2026-12-26T08:48:10+03:00",
+    "revision": 1,
+    "sourceCheckedAt": "2026-12-26T08:37:05+03:00",
+    "contentSha256": "22f5edbea74838c27cd045b7d0eac0584683df2a09cca1f43c1a18107a526abf"
+  },
+  {
+    "slug": "samokat-ili-dostavista",
+    "firstPublishedAt": "2026-12-26T08:48:10+03:00",
+    "revision": 1,
+    "sourceCheckedAt": "2026-12-26T08:37:05+03:00",
+    "contentSha256": "f29e11d61fb763102dfc5cc7a41cd7d2016a953ea9a6fa11f8562da3da90cf35"
+  },
+  {
+    "slug": "samokat-ili-ozon",
+    "firstPublishedAt": "2026-12-26T08:48:10+03:00",
+    "revision": 1,
+    "sourceCheckedAt": "2026-12-26T08:36:25+03:00",
+    "contentSha256": "a4badd85ffb72b3adf50d2a470ab24e231ca157e01094e16777678497d59a7bc"
+  },
+  {
+    "slug": "samokat-ili-ozon-fresh",
+    "firstPublishedAt": "2026-12-26T08:48:10+03:00",
+    "revision": 1,
+    "sourceCheckedAt": "2026-12-26T08:45:02+03:00",
+    "contentSha256": "f6825a0454c97918957d9c7dcd851ad03a537c478148b7313e97f74836bf0384"
+  },
+  {
+    "slug": "kuper-ili-x5",
+    "firstPublishedAt": "2026-12-26T08:48:10+03:00",
+    "revision": 1,
+    "sourceCheckedAt": "2026-12-26T08:37:05+03:00",
+    "contentSha256": "b690a86585f190f620ed3a98ac8c5e50da8ed753fc30b934b93ddce99733f47b"
+  },
+  {
+    "slug": "kuper-ili-magnit",
+    "firstPublishedAt": "2026-12-26T08:48:10+03:00",
+    "revision": 1,
+    "sourceCheckedAt": "2026-12-26T08:45:02+03:00",
+    "contentSha256": "890956d34f0eda73889454ee3c613a7821ec5de101248270c6ede5c3fe87fe7b"
+  },
+  {
+    "slug": "kuper-ili-dostavista",
+    "firstPublishedAt": "2026-12-26T08:48:10+03:00",
+    "revision": 1,
+    "sourceCheckedAt": "2026-12-26T08:45:02+03:00",
+    "contentSha256": "e8993a123476dcfaa12c3a227d6a23304136fb9001030472bc3a0c473f75169a"
+  },
+  {
+    "slug": "kuper-ili-ozon",
+    "firstPublishedAt": "2026-12-26T08:48:10+03:00",
+    "revision": 1,
+    "sourceCheckedAt": "2026-12-26T08:36:16+03:00",
+    "contentSha256": "c764c5fb011cd4ec47551a93ed963aed9bffd1ab6f5c0b8bbfe39947d7430341"
+  },
+  {
+    "slug": "kuper-ili-ozon-fresh",
+    "firstPublishedAt": "2026-12-26T08:48:10+03:00",
+    "revision": 1,
+    "sourceCheckedAt": "2026-12-26T08:36:16+03:00",
+    "contentSha256": "6563a949a62f97e87247b64b72d8496d6e187491359288f089745f3f0aaee139"
+  },
+  {
+    "slug": "x5-ili-magnit",
+    "firstPublishedAt": "2026-12-26T08:48:10+03:00",
+    "revision": 1,
+    "sourceCheckedAt": "2026-12-26T08:38:01+03:00",
+    "contentSha256": "0b6e8b24c43010a16dbab8b7a77daf54494ef54baccd649b63489ab1b1e10536"
+  },
+  {
+    "slug": "x5-ili-dostavista",
+    "firstPublishedAt": "2026-12-26T08:48:10+03:00",
+    "revision": 1,
+    "sourceCheckedAt": "2026-12-26T08:38:18+03:00",
+    "contentSha256": "61788446f67ed0daaddcc84c7f41eef9333e29d4d522d7505ba895469304e4ec"
+  },
+  {
+    "slug": "x5-ili-ozon",
+    "firstPublishedAt": "2026-12-26T08:48:10+03:00",
+    "revision": 1,
+    "sourceCheckedAt": "2026-12-26T08:36:25+03:00",
+    "contentSha256": "9f67df8f560a5a08ef3256625ba270d3f92f9f96967ed67e2bb7a257d46bb894"
+  },
+  {
+    "slug": "x5-ili-ozon-fresh",
+    "firstPublishedAt": "2026-12-26T08:48:10+03:00",
+    "revision": 1,
+    "sourceCheckedAt": "2026-12-26T08:36:25+03:00",
+    "contentSha256": "d1f731a0c903c8da47b1b96ba51285a1ac6f1c897421b4216e9c53532d6f9e52"
+  },
+  {
+    "slug": "magnit-ili-dostavista",
+    "firstPublishedAt": "2026-12-26T08:48:10+03:00",
+    "revision": 1,
+    "sourceCheckedAt": "2026-12-26T08:38:01+03:00",
+    "contentSha256": "19b06029f051b307dc39a8b7417bc38498bb5b7e50fd9958e9f932a268ca575f"
+  },
+  {
+    "slug": "magnit-ili-ozon",
+    "firstPublishedAt": "2026-12-26T08:48:10+03:00",
+    "revision": 1,
+    "sourceCheckedAt": "2026-12-26T08:36:16+03:00",
+    "contentSha256": "aebba35145cd8eb1cb40d612c77fee89cd19250f553c6b1bdfa2428d2fba562a"
+  },
+  {
+    "slug": "magnit-ili-ozon-fresh",
+    "firstPublishedAt": "2026-12-26T08:48:10+03:00",
+    "revision": 1,
+    "sourceCheckedAt": "2026-12-26T08:36:25+03:00",
+    "contentSha256": "cff456f1b933efa168c597bfa3deb67078df6e07daf3b4985971c8742be57c77"
+  },
+  {
+    "slug": "dostavista-ili-ozon",
+    "firstPublishedAt": "2026-12-26T08:48:10+03:00",
+    "revision": 1,
+    "sourceCheckedAt": "2026-12-26T08:45:02+03:00",
+    "contentSha256": "96a1789eae23ef657c01d870d6332412fdc012895fac5ee1e5e2e4ad275d9286"
+  },
+  {
+    "slug": "dostavista-ili-ozon-fresh",
+    "firstPublishedAt": "2026-12-26T08:48:10+03:00",
+    "revision": 1,
+    "sourceCheckedAt": "2026-12-26T08:38:01+03:00",
+    "contentSha256": "c0b9b6c04bc2af7995a9fa2a57a3551856edcca5ec35b3d61a1b4829027f27a4"
+  },
+  {
+    "slug": "ozon-ili-ozon-fresh",
+    "firstPublishedAt": "2026-12-26T08:48:10+03:00",
+    "revision": 1,
+    "sourceCheckedAt": "2026-12-26T08:45:02+03:00",
+    "contentSha256": "70a459cd019a563eebdbdf72b830f81652a0af784a3464a6a853ef338d6f3923"
   }
 ]

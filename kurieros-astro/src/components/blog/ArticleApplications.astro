@@ -1,0 +1,58 @@
+---
+import { KUPER_AUTO_APPLY, KUPER_BIKE_APPLY, KUPER_FOOT_APPLY } from '../../data/partnerLinks';
+const options = [
+  ['Пешком', 'foot', KUPER_FOOT_APPLY],
+  ['На велосипеде', 'bicycle', KUPER_BIKE_APPLY],
+  ['На автомобиле', 'auto', KUPER_AUTO_APPLY],
+];
+---
+<dialog id="article-application" aria-labelledby="job-service">
+  <button type="button" class="dismiss" aria-label="Закрыть" data-dismiss>×</button>
+  <h2 id="job-service">Отклик на вакансию</h2>
+  <p data-job-note role="status"></p>
+  <label hidden>Город для доставки
+    <select data-job-city></select>
+  </label>
+  <div data-job-actions></div>
+  <div data-kuper hidden>
+    {options.map(([label, transport, href]) => (
+      <a href={href} target="_blank" rel="sponsored nofollow noopener" data-apply-cta
+        data-apply-position="journal" data-apply-company="Купер" data-apply-transport={transport}
+        data-apply-source-slug={'kuper-' + transport + '-courier'}>{label} ↗</a>
+    ))}
+  </div>
+  <a class="company-page" data-company-page>Все вакансии компании</a>
+</dialog>
+<script>
+  import '../../scripts/journalApplications';
+</script>
+<style>
+  #article-application {
+    box-sizing: border-box; margin: auto; padding: 26px; border: 1px solid var(--ink-200);
+    width: min(440px, calc(100vw - 28px)); border-radius: 20px; background: var(--surface-100);
+    color: var(--ink-900); max-height: 88dvh; overflow: auto;
+  }
+  #article-application::backdrop { background: rgb(6 20 43 / 54%); }
+  [hidden] { display: none !important; }
+  .dismiss { position: absolute; top: 12px; right: 12px; width: 42px; height: 42px; font-size: 24px;
+    background: var(--ink-50); color: inherit; border: none; border-radius: 50%; cursor: pointer; }
+  h2 { font-size: 24px; padding-right: 36px; line-height: 1.15; }
+  p, label { display: block; margin-top: 16px; font-size: 16px; line-height: 1.45; }
+  select { background: var(--surface-100); color: inherit; padding: 12px; border: 1px solid var(--ink-300);
+    width: 100%; margin-top: 6px; border-radius: 9px; font: inherit; }
+  [data-job-actions] :global(a), [data-kuper] a {
+    display: block; font-size: 16px; padding: 14px; margin-top: 12px; border-radius: 10px;
+    text-decoration: none; color: white; font-weight: 600; background: var(--action-blue);
+  }
+  [data-job-actions] :global(a:hover), [data-kuper] a:hover { background: var(--action-blue-hover); }
+  .company-page { display: inline-block; font-size: 15px; color: var(--brand-500); margin-top: 20px; }
+  :global(a[data-journal-brand]) {
+    color: var(--brand-500); text-decoration-line: underline; text-decoration-thickness: 1px;
+    text-underline-offset: .17em; text-decoration-color: color-mix(in srgb, currentColor 50%, transparent);
+  }
+  :global(a[data-journal-brand]:hover) { text-decoration-color: currentColor; }
+  :global(:is(h1,h2,h3,th) a[data-journal-brand]) {
+    color: inherit !important; text-decoration-style: dotted; text-decoration-color: var(--ink-400);
+  }
+  :global(:is(h1,h2,h3,th) a[data-journal-brand]:hover) { color: var(--brand-500) !important; }
+</style>

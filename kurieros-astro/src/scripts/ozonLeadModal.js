@@ -1,4 +1,4 @@
-import { trackEvent } from './analyticsAdapter';
+import { trackOptionalEvent as trackEvent } from './optionalMetrics';
 
 (function () {
 	const modal = document.getElementById('ozon-lead-modal');

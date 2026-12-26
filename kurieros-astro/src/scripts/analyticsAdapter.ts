@@ -11,6 +11,7 @@ export type AnalyticsEventName =
 	| 'grid_reveal_more'
 	| 'guide_offer_view'
 	| 'guide_offer_click'
+	| 'journal_company_click'
 	| 'vkusvill_lead_accepted'
 	| 'ozon_lead_open'
 	| 'ozon_lead_submit'
@@ -117,6 +118,7 @@ const EVENT_KEYS: Record<AnalyticsEventName, readonly string[]> = {
 	],
 	guide_offer_view: GUIDE_OFFER_KEYS,
 	guide_offer_click: GUIDE_OFFER_KEYS,
+	journal_company_click: ['article_path', 'recommendation_type', 'partner_domain'],
 	vkusvill_lead_accepted: [],
 	ozon_lead_open: [
 		'vacancy_slug',

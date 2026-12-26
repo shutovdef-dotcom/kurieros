@@ -1,4 +1,5 @@
 ---
+import { comparisonPair } from '../../utils/journalBrands';
 import Cover from './Cover.astro';
 import { type Material, formatDate } from './materials';
 interface Props { item: Material; featured?: boolean; }
@@ -6,7 +7,7 @@ const {item, featured = false} = Astro.props;
 ---
 <article class:list={['story', { featured }]} data-story data-category={item.category}
   data-companies={item.companies.join('|')} data-keywords={item.keywords + ' ' + item.description}>
-  <div class="art"><Cover src={item.cover} priority={featured} /></div>
+  <div class="art"><Cover src={item.cover} priority={featured} pair={item.category === 'Сравнение' ? comparisonPair(item.companies) : null} /></div>
   <div class="summary">
     <div class="meta">
       <span>{item.category}</span>
