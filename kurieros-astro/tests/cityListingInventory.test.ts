@@ -19,6 +19,16 @@ const content = (slug: string) => buildCityContent(
 );
 
 describe('city listings', () => {
+  it('uses the reviewed city names in location phrases', () => {
+    const forms = new Map(citiesFromJobs.map(city => [city.name, city.prep]));
+    for (const [city, prep] of Object.entries({
+      'Нижний Тагил': 'в Нижнем Тагиле', Симферополь: 'в Симферополе',
+      Орёл: 'в Орле', Елец: 'в Ельце', 'Улан-Удэ': 'в Улан-Удэ',
+      'Комсомольск-на-Амуре': 'в Комсомольске-на-Амуре', Березники: 'в Березниках',
+    })) expect(forms.get(city), city).toBe(prep);
+    for (const prep of forms.values()) expect(prep).not.toMatch(/(?:йе|эе|еце)$/u);
+  });
+
   it('uses the same local couriers for the guide, SSR grid, count, schema and lazy-loaded cards', () => {
     const routes = new Set(detailJobs.map(job => job.slug));
     for (const { name, slug } of citiesFromJobs) {
