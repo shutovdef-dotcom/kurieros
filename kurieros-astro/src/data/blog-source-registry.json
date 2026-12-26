@@ -7,7 +7,7 @@
       "publisher": "ФНС России",
       "url": "https://www.nalog.gov.ru/rn77/taxation/princtax/",
       "category": "regulatory",
-      "verifiedAt": "2026-07-10",
+      "verifiedAt": "2026-12-26",
       "scope": "Федеральный режим налога на профессиональный доход.",
       "allowedClaims": [
         "кто может применять НПД при соблюдении условий закона",
@@ -20,7 +20,7 @@
       "publisher": "ФНС России",
       "url": "https://npd.nalog.ru/faq/",
       "category": "regulatory",
-      "verifiedAt": "2026-07-10",
+      "verifiedAt": "2026-12-26",
       "scope": "Официальная база знаний ФНС по НПД.",
       "allowedClaims": [
         "способы регистрации плательщика НПД",
@@ -31,13 +31,13 @@
     {
       "id": "fns-npd-receipts",
       "publisher": "ФНС России",
-      "url": "https://www.nalog.gov.ru/rn53/news/activities_fts/14618624/",
+      "url": "https://npd.nalog.ru/app/",
       "category": "regulatory",
-      "verifiedAt": "2026-07-10",
-      "scope": "Формирование и передача чеков плательщиком НПД.",
+      "verifiedAt": "2026-12-26",
+      "scope": "Формирование и отправка чека в приложении «Мой налог».",
       "allowedClaims": [
-        "обязанность формировать чек при расчёте по НПД",
-        "использование приложения или уполномоченного оператора для чека"
+        "как сформировать чек в приложении ФНС",
+        "как отправить чек заказчику"
       ]
     },
     {
@@ -82,7 +82,7 @@
       "publisher": "Яндекс Про",
       "url": "https://taxi.yandex.ru/rabota/delivery",
       "category": "official_recruitment",
-      "verifiedAt": "2026-07-10",
+      "verifiedAt": "2026-12-26",
       "scope": "Публичная страница работы курьером у партнёров Яндекс Про.",
       "allowedClaims": [
         "существование пешего, велосипедного, самокатного и автомобильного форматов",
@@ -109,7 +109,7 @@
       "publisher": "Яндекс",
       "url": "https://yandex.ru/legal/termsofuse_eda/ru/",
       "category": "official_terms",
-      "verifiedAt": "2026-07-10",
+      "verifiedAt": "2026-12-26",
       "scope": "Пользовательские условия сервиса Яндекс Еда.",
       "allowedClaims": [
         "нельзя смешивать роли сервиса, ресторана, магазина и доставщика",
@@ -121,7 +121,7 @@
       "publisher": "Ozon",
       "url": "https://job.ozon.ru/perm/courier/vakansiya-kuryer",
       "category": "official_careers",
-      "verifiedAt": "2026-07-10",
+      "verifiedAt": "2026-12-26",
       "scope": "Публичная страница вакансии курьера Ozon в Перми; локальные условия.",
       "allowedClaims": [
         "на странице представлены форматы курьерского сотрудничества Ozon",
@@ -157,12 +157,13 @@
       "publisher": "Купер",
       "url": "https://kuper.ru/rabota",
       "category": "official_recruitment",
-      "verifiedAt": "2026-07-10",
+      "verifiedAt": "2026-12-26",
       "scope": "Публичная страница сотрудничества курьеров и сборщиков Купера.",
       "allowedClaims": [
         "на странице заявлены пешая, велосипедная, автомобильная и сборочная роли",
         "условия, калькулятор и доход требуют проверки города и даты",
-        "у страницы есть собственные требования к оформлению и документам"
+        "у страницы есть собственные требования к оформлению и документам",
+        "верхние рекламные суммы по способам доставки при указании города и даты проверки"
       ]
     },
     {
@@ -285,6 +286,30 @@
         "сам факт существования официального сайта бренда",
         "никакие обязанности или условия работы без актуальной первичной вакансии"
       ]
+    },
+    {
+      "id": "tk-employment-contract",
+      "publisher": "Трудовой кодекс РФ · статья 57",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_34683/2debf15d9e8f632d1a9626d60877f94e84c1cb7c/",
+      "category": "regulatory",
+      "verifiedAt": "2026-12-26",
+      "scope": "Стороны и обязательные условия трудового договора.",
+      "allowedClaims": [
+        "сведения о работодателе",
+        "место работы, условия оплаты и режим труда по трудовому договору"
+      ]
+    },
+    {
+      "id": "cbr-job-fraud",
+      "publisher": "Банк России",
+      "url": "https://www.cbr.ru/information_security/pmp/typical_fraudulent_schemes/l06122024/",
+      "category": "regulatory",
+      "verifiedAt": "2026-12-26",
+      "scope": "Признаки мошенничества под видом трудоустройства и стажировки.",
+      "allowedClaims": [
+        "запрос платёжных данных у кандидата",
+        "проверка объявления через официальные контакты компании"
+      ]
     }
   ],
   "articleSources": [
@@ -306,7 +331,7 @@
         "yandex-pro-delivery",
         "ozon-courier-careers",
         "kuper-courier-work",
-        "rostrud-employment-relations",
+        "tk-employment-contract",
         "fns-npd-faq",
         "fns-npd-receipts"
       ],
@@ -379,7 +404,8 @@
       "sequence": 9,
       "slug": "kak-proverit-vakansiyu-kurera",
       "sourceIds": [
-        "rostrud-employment-relations"
+        "tk-employment-contract",
+        "cbr-job-fraud"
       ],
       "sourceGate": "required_before_release",
       "requiresInternalDataset": false

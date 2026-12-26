@@ -1,4 +1,4 @@
-import { trackEvent } from './analyticsAdapter';
+import { trackOptionalEvent } from './optionalMetrics';
 
 const dialog = document.getElementById('vkusvill-lead-modal');
 if (dialog) {
@@ -119,7 +119,7 @@ if (dialog) {
 			const data = await response.json();
 			if (response.status === 200 && data.ok === true) {
 				finish('ВкусВилл получил анкету. При звонке уточните условия работы и способ доставки.');
-				trackEvent('vkusvill_lead_accepted', { company: 'ВкусВилл', city: selection.city, transport: selection.transport });
+				trackOptionalEvent('vkusvill_lead_accepted', { company: 'ВкусВилл', city: selection.city, transport: selection.transport });
 			} else if (response.status === 400 && dialog.open && fields.pointId.options.length) {
 				status.textContent = '';
 				fieldset.disabled = false;

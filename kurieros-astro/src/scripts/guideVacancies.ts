@@ -1,5 +1,5 @@
 import type { GuideCatalogue, GuideOffer } from '../utils/guideVacancies';
-import { trackEvent } from './analyticsAdapter';
+import { trackOptionalEvent } from './optionalMetrics';
 import { safeLocalStorage } from './safeStorage.js';
 
 const cityKey = 'kurieros-selected-city';
@@ -57,7 +57,7 @@ async function setup(root: HTMLElement) {
     const view = () => {
       if (seen.has(offer.href)) return;
       seen.add(offer.href);
-      trackEvent('guide_offer_view', payload);
+      trackOptionalEvent('guide_offer_view', payload);
     };
     if ('IntersectionObserver' in window && !seen.has(offer.href)) {
       const observer = new IntersectionObserver(([entry]) => {
@@ -71,7 +71,7 @@ async function setup(root: HTMLElement) {
     }
     card.addEventListener('click', () => {
       view();
-      trackEvent('guide_offer_click', payload);
+      trackOptionalEvent('guide_offer_click', payload);
     });
   }
 
