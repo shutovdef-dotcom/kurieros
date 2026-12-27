@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "timezone": "Europe/Moscow",
-  "generatedAt": "2026-12-26T12:49:08+00:00",
+  "generatedAt": "2026-12-27T12:59:59+00:00",
   "releases": [
     {
       "sequence": 1,
@@ -23,6 +23,16 @@
       "revision": 1,
       "contentSha256": "7683ffc4909d18d9e25b6a7a9d3d7c38fa645a86d8501ccf1be78c7b30d1bcb0",
       "deploySha": "897a7ce2dd68f741643ae19da3bafbbb6bd6c108"
+    },
+    {
+      "sequence": 3,
+      "slug": "kak-proyti-pervuyu-nedelyu-kurerom",
+      "releasedAt": "2026-12-27T12:59:59+00:00",
+      "firstPublishedAt": "2026-12-27T12:59:59+00:00",
+      "sourceCheckedAt": "2026-12-26T07:51:44+03:00",
+      "revision": 1,
+      "contentSha256": "bae58d7da5f1677eb8efd918c4041d0b29d6e0e72758f3e0b79b7ff68e0c31e3",
+      "deploySha": "185d03a61169e35cd1a2c72fe483949bdadb4a34"
     }
   ]
 }
