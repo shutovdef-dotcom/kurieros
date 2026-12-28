@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "timezone": "Europe/Moscow",
-  "generatedAt": "2026-12-27T12:59:59+00:00",
+  "generatedAt": "2026-12-28T16:15:08+00:00",
   "releases": [
     {
       "sequence": 1,
@@ -33,6 +33,16 @@
       "revision": 1,
       "contentSha256": "bae58d7da5f1677eb8efd918c4041d0b29d6e0e72758f3e0b79b7ff68e0c31e3",
       "deploySha": "185d03a61169e35cd1a2c72fe483949bdadb4a34"
+    },
+    {
+      "sequence": 4,
+      "slug": "nuzhen-li-elektrovelosiped-kureru",
+      "releasedAt": "2026-12-28T16:15:08+00:00",
+      "firstPublishedAt": "2026-12-28T16:15:08+00:00",
+      "sourceCheckedAt": "2026-12-26T07:51:44+03:00",
+      "revision": 1,
+      "contentSha256": "0aedfc812cd37c60f77cd7b7e3bed4a53eb153fe56cc6f3f155b12935951f15c",
+      "deploySha": "c1f18944a124e3ea534d91939da90e592a3c0935"
     }
   ]
 }
